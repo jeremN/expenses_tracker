@@ -1,5 +1,5 @@
 import JSZip from 'jszip'
-import type { BaseSQLiteDatabase } from 'drizzle-orm/sqlite-core'
+import type { SQLiteAsyncDatabase } from 'drizzle-orm/sqlite-core/async'
 import {
   getTransactions,
   getCategories,
@@ -9,7 +9,7 @@ import {
 } from '@tracker/db'
 import { toCSV } from './csv-writer'
 
-type DB = BaseSQLiteDatabase<'async', any, any>
+type DB = SQLiteAsyncDatabase<'async', any, any>
 
 /**
  * Fetch every D1 table and return a zip of one CSV per table.

@@ -1,8 +1,8 @@
 import { eq, and, or, like, desc, sql, count } from 'drizzle-orm'
-import type { BaseSQLiteDatabase } from 'drizzle-orm/sqlite-core'
+import type { SQLiteAsyncDatabase } from 'drizzle-orm/sqlite-core/async'
 import * as schema from './schema'
 
-type DB = BaseSQLiteDatabase<'async', any, typeof schema>
+type DB = SQLiteAsyncDatabase<'async', any, any>
 
 type TxType = 'income' | 'expense'
 type Frequency = 'weekly' | 'monthly' | 'yearly'
@@ -188,6 +188,10 @@ export function deleteTransaction(db: DB, id: number) {
 }
 
 // --- Recurring Rules ---
+export function getRecurringRuleById(db: DB, id: number) {
+  return db.select().from(schema.recurringRules).where(eq(schema.recurringRules.id, id)).get()
+}
+
 export function getRecurringRules(db: DB) {
   return db.select().from(schema.recurringRules)
     .leftJoin(schema.categories, eq(schema.recurringRules.categoryId, schema.categories.id))

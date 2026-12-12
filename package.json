@@ -14,7 +14,9 @@
   },
   "pnpm": {
     "overrides": {
-      "esbuild": ">=0.25.0"
+      "esbuild": ">=0.25.0",
+      "effect": "4.2.1",
+      "drizzle-orm": "1.0.0-rc.5"
     }
   },
   "packageManager": "pnpm@9.15.0"

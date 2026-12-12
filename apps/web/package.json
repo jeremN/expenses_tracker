@@ -3,13 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite dev",
-    "build": "vite build",
+    "dev": "alchemy dev",
+    "build": "alchemy build",
     "start": "node .output/server/index.mjs",
     "test": "vitest run",
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
-    "deploy": "pnpm build && wrangler deploy"
+    "deploy": "alchemy deploy"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
@@ -31,7 +31,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
-    "drizzle-orm": "^0.45.4",
+    "drizzle-orm": "1.0.0-rc.5",
     "jose": "^6.3.0",
     "jszip": "^3.10.2",
     "lucide-react": "^1.88.0",
@@ -41,7 +41,12 @@
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
     "tailwindcss": "^4.3.5",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "effect": "4.2.1",
+    "@effect/sql-d1": "^4.2.1",
+    "alchemy": "2.0.0-beta.88",
+    "@alchemy.run/cloudflare": "2.0.0-beta.88",
+    "@alchemy.run/drizzle": "2.0.0-beta.88"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.72.1",

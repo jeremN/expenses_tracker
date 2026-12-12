@@ -9,11 +9,11 @@
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
-    "drizzle-orm": "^0.45.4"
+    "drizzle-orm": "1.0.0-rc.5"
   },
   "devDependencies": {
     "@libsql/client": "^0.18.0",
-    "drizzle-kit": "^0.31.11",
+    "drizzle-kit": "1.0.0-rc.5",
     "typescript": "^6.0.3"
   }
 }
