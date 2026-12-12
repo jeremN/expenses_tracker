@@ -6,6 +6,7 @@ import { getTransactionById, updateTransaction } from '@tracker/db'
 import { updateTransactionSchema, AppError, assertFound } from '@tracker/shared'
 import type { Category, Transaction, UpdateTransaction } from '@tracker/shared'
 import { z } from 'zod'
+import { svWithId } from '~/server/schema-validator'
 import { TransactionForm } from '~/components/transactions/transaction-form'
 import { TransactionFormSkeleton } from '~/components/transactions/transaction-form-skeleton'
 import { RouteError } from '~/components/route-error'
@@ -27,7 +28,7 @@ const getServerTransaction = createServerFn({ method: 'GET' })
   }))
 
 const updateServerTransaction = createServerFn({ method: 'POST' })
-  .validator(updateTransactionSchema.extend({ id: z.number() }))
+  .validator(svWithId(updateTransactionSchema))
   .handler(withServerFn('server-fn:updateServerTransaction', async ({ data }) => {
     const { id, ...rest } = data
     const db = getDB()

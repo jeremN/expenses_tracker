@@ -4,10 +4,11 @@ import { getDB } from '~/server/db'
 import { createTransfer, deleteTransfer } from '@tracker/db'
 import { createTransferSchema, assertFound, AppError } from '@tracker/shared'
 import { withServerFn } from '~/server/logger'
+import { sv } from '~/server/schema-validator'
 
 // Shared by the /accounts panel and the dedicated /transfers page.
 export const createServerTransfer = createServerFn({ method: 'POST' })
-  .validator(createTransferSchema)
+  .validator(sv(createTransferSchema))
   .handler(withServerFn('server-fn:createServerTransfer', async ({ data }) => {
     const result = await createTransfer(getDB(), {
       amount: data.amount,

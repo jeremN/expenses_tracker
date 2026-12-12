@@ -4,6 +4,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { getDB } from '~/server/db'
 import { createTransaction } from '@tracker/db'
 import { createTransactionSchema } from '@tracker/shared'
+import { sv } from '~/server/schema-validator'
 import type { Category, CreateTransaction } from '@tracker/shared'
 import { TransactionForm } from '~/components/transactions/transaction-form'
 import { TransactionFormSkeleton } from '~/components/transactions/transaction-form-skeleton'
@@ -15,7 +16,7 @@ import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
 
 const createServerTransaction = createServerFn({ method: 'POST' })
-  .validator(createTransactionSchema)
+  .validator(sv(createTransactionSchema))
   .handler(withServerFn('server-fn:createServerTransaction', async ({ data }) => {
     const db = getDB()
     return createTransaction(db, data)

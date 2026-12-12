@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { getDB } from '~/server/db'
 import { getTransactionById, updateTransaction, deleteTransaction } from '@tracker/db'
-import { updateTransactionSchema, assertFound } from '@tracker/shared'
+import { updateTransactionSchema, assertFound, safeParse } from '@tracker/shared'
 import { jsonResponse, errorResponse } from '~/server/api-helpers'
 import { withAuthApiHandler } from '~/server/logger'
 
@@ -27,7 +27,7 @@ export const Route = createFileRoute('/api/transactions/$id')({
           return errorResponse('Invalid transaction ID', 400, 'INVALID_ID')
         }
         const body = await request.json()
-        const parsed = updateTransactionSchema.safeParse(body)
+        const parsed = safeParse(updateTransactionSchema, body)
         if (!parsed.success) {
           return errorResponse(parsed.error.issues[0].message, 400, 'VALIDATION')
         }

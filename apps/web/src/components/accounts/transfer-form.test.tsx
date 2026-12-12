@@ -6,7 +6,7 @@ import type { Account } from '@tracker/shared'
 import { TransferForm } from './transfer-form'
 
 vi.mock('~/i18n', () => ({ useTranslation: () => ({ t: (k: string) => k }) }))
-vi.mock('~/i18n/use-zod-resolver', () => ({ useZodResolver: () => undefined }))
+vi.mock('~/i18n/use-schema-resolver', () => ({ useSchemaResolver: () => undefined }))
 
 const acct = (id: number, name: string): Account => ({
   id, name, kind: 'asset', type: 'checking', valuation: 'manual', currentValue: 0,

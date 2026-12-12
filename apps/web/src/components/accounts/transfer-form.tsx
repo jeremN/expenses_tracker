@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form'
-import { useZodResolver } from '~/i18n/use-zod-resolver'
-import { z } from 'zod'
+import { useSchemaResolver } from '~/i18n/use-schema-resolver'
+import { Schema } from 'effect'
 import type { Account, CreateTransfer } from '@tracker/shared'
 import { ArrowLeftRight } from 'lucide-react'
 import { Button } from '~/components/ui/button'
@@ -27,16 +27,18 @@ import { useTranslation } from '~/i18n'
 // carried by this sentinel and mapped back to null on submit.
 const EXTERNAL = 'external'
 
-const formSchema = z.object({
-  fromAccountId: z.string(),
-  toAccountId: z.string(),
-  amount: z.string().min(1, 'error.form.amountRequired'),
-  date: z.string().optional(),
-  note: z.string().optional(),
-  countAsCashFlow: z.boolean(),
+const formSchema = Schema.Struct({
+  fromAccountId: Schema.String,
+  toAccountId: Schema.String,
+  amount: Schema.String.check(
+    Schema.makeFilter((s) => s.length >= 1 ? undefined : { path: [], issue: "error.form.amountRequired" }),
+  ),
+  date: Schema.optionalKey(Schema.String),
+  note: Schema.optionalKey(Schema.String),
+  countAsCashFlow: Schema.Boolean,
 })
 
-type FormValues = z.infer<typeof formSchema>
+type FormValues = typeof formSchema.Type
 
 interface TransferFormProps {
   accounts: Account[]
@@ -51,7 +53,7 @@ export function TransferForm({ accounts, onSubmit, isSubmitting }: TransferFormP
   const legAccounts = accounts.filter((a) => a.isActive && a.valuation === 'manual')
 
   const form = useForm<FormValues>({
-    resolver: useZodResolver(formSchema),
+    resolver: useSchemaResolver(formSchema),
     defaultValues: {
       fromAccountId: legAccounts[0] ? String(legAccounts[0].id) : EXTERNAL,
       toAccountId: legAccounts[1] ? String(legAccounts[1].id) : EXTERNAL,

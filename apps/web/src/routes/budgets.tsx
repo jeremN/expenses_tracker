@@ -16,6 +16,7 @@ import { useTranslation, type Locale } from '~/i18n'
 import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
+import { sv } from '~/server/schema-validator'
 
 const LOCALE_TAGS: Record<Locale, string> = { en: 'en-US', fr: 'fr-FR' }
 
@@ -59,7 +60,7 @@ const getBudgetData = createServerFn({ method: 'GET' }).handler(
 )
 
 const setServerBudget = createServerFn({ method: 'POST' })
-  .validator(upsertBudgetSchema)
+  .validator(sv(upsertBudgetSchema))
   .handler(withServerFn('server-fn:setServerBudget', async ({ data }) => {
     const db = getDB()
     return upsertBudget(db, data.categoryId, data.amount)

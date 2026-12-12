@@ -1,4 +1,3 @@
-import { z } from 'zod'
 import type {
   createTransactionSchema,
   updateTransactionSchema,
@@ -17,27 +16,26 @@ import type {
   createTransferSchema,
 } from './validators'
 
-export type CreateTransaction = z.infer<typeof createTransactionSchema>
-export type UpdateTransaction = z.infer<typeof updateTransactionSchema>
-export type CreateCategory = z.infer<typeof createCategorySchema>
-export type UpdateCategory = z.infer<typeof updateCategorySchema>
-export type CreateRecurringRule = z.infer<typeof createRecurringRuleSchema>
-export type UpdateRecurringRule = z.infer<typeof updateRecurringRuleSchema>
-export type CreateInvestmentSnapshot = z.infer<typeof createInvestmentSnapshotSchema>
-export type UpsertBudget = z.infer<typeof upsertBudgetSchema>
-export type CreateAccount = z.infer<typeof createAccountSchema>
-export type UpdateAccount = z.infer<typeof updateAccountSchema>
-export type CreateHolding = z.infer<typeof createHoldingSchema>
-export type UpdateHolding = z.infer<typeof updateHoldingSchema>
-export type CreateNetWorthSnapshot = z.infer<typeof createNetWorthSnapshotSchema>
-export type ReconcileAccount = z.infer<typeof reconcileAccountSchema>
-export type CreateTransfer = z.infer<typeof createTransferSchema>
+export type CreateTransaction = typeof createTransactionSchema.Type
+export type UpdateTransaction = typeof updateTransactionSchema.Type
+export type CreateCategory = typeof createCategorySchema.Type
+export type UpdateCategory = typeof updateCategorySchema.Type
+export type CreateRecurringRule = typeof createRecurringRuleSchema.Type
+export type UpdateRecurringRule = typeof updateRecurringRuleSchema.Type
+export type CreateInvestmentSnapshot = typeof createInvestmentSnapshotSchema.Type
+export type UpsertBudget = typeof upsertBudgetSchema.Type
+export type CreateAccount = typeof createAccountSchema.Type
+export type UpdateAccount = typeof updateAccountSchema.Type
+export type CreateHolding = typeof createHoldingSchema.Type
+export type UpdateHolding = typeof updateHoldingSchema.Type
+export type CreateNetWorthSnapshot = typeof createNetWorthSnapshotSchema.Type
+export type ReconcileAccount = typeof reconcileAccountSchema.Type
+export type CreateTransfer = typeof createTransferSchema.Type
 
 export type TransactionType = 'income' | 'expense'
 export type Frequency = 'weekly' | 'monthly' | 'yearly'
 export type ImportStatus = 'pending' | 'completed' | 'partial'
 
-// API response types
 export interface Transaction {
   id: number
   type: TransactionType
@@ -176,8 +174,6 @@ export interface AssetTransfer {
   createdAt: string
 }
 
-// A recorded balance for an account on a date (from reconciliations). Distinct
-// from the `AccountValuation` mode enum ('manual' | 'tracked') above.
 export interface AccountValuationEntry {
   id: number
   accountId: number

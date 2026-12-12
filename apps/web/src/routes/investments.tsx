@@ -35,6 +35,7 @@ import { useTranslation } from '~/i18n'
 import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
+import { sv } from '~/server/schema-validator'
 
 // --- Server Functions ---
 
@@ -46,7 +47,7 @@ const getServerSnapshots = createServerFn({ method: 'GET' }).handler(
 )
 
 const createServerSnapshot = createServerFn({ method: 'POST' })
-  .validator(createInvestmentSnapshotSchema)
+  .validator(sv(createInvestmentSnapshotSchema))
   .handler(withServerFn('server-fn:createServerSnapshot', async ({ data }) => {
     const db = getDB()
     return createInvestmentSnapshot(db, data)

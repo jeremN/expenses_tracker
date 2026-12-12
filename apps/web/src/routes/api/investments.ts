@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { getDB } from '~/server/db'
 import { getInvestmentSnapshots, createInvestmentSnapshot } from '@tracker/db'
-import { createInvestmentSnapshotSchema } from '@tracker/shared'
+import { createInvestmentSnapshotSchema, safeParse } from '@tracker/shared'
 import { jsonResponse, errorResponse } from '~/server/api-helpers'
 import { withAuthApiHandler } from '~/server/logger'
 
@@ -18,7 +18,7 @@ export const Route = createFileRoute('/api/investments')({
       }),
       POST: withAuthApiHandler('api:POST /api/investments', async ({ request }) => {
         const body = await request.json()
-        const parsed = createInvestmentSnapshotSchema.safeParse(body)
+        const parsed = safeParse(createInvestmentSnapshotSchema, body)
         if (!parsed.success) {
           return errorResponse(parsed.error.issues[0].message, 400, 'VALIDATION')
         }

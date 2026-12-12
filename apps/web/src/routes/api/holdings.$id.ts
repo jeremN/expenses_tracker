@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { getDB } from '~/server/db'
 import { updateHolding, deleteHolding } from '@tracker/db'
-import { updateHoldingSchema, assertFound } from '@tracker/shared'
+import { updateHoldingSchema, assertFound, safeParse } from '@tracker/shared'
 import { jsonResponse, errorResponse } from '~/server/api-helpers'
 import { withAuthApiHandler } from '~/server/logger'
 
@@ -14,7 +14,7 @@ export const Route = createFileRoute('/api/holdings/$id')({
           return errorResponse('Invalid holding ID', 400, 'INVALID_ID')
         }
         const body = await request.json()
-        const parsed = updateHoldingSchema.safeParse(body)
+        const parsed = safeParse(updateHoldingSchema, body)
         if (!parsed.success) {
           return errorResponse(parsed.error.issues[0].message, 400, 'VALIDATION')
         }

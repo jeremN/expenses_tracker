@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { getDB } from '~/server/db'
 import { getCategoryById, updateCategory, deleteCategory } from '@tracker/db'
-import { updateCategorySchema, assertFound } from '@tracker/shared'
+import { updateCategorySchema, assertFound, safeParse } from '@tracker/shared'
 import { jsonResponse, errorResponse } from '~/server/api-helpers'
 import { withAuthApiHandler } from '~/server/logger'
 
@@ -26,7 +26,7 @@ export const Route = createFileRoute('/api/categories/$id')({
           return errorResponse('Invalid category ID', 400, 'INVALID_ID')
         }
         const body = await request.json()
-        const parsed = updateCategorySchema.safeParse(body)
+        const parsed = safeParse(updateCategorySchema, body)
         if (!parsed.success) {
           return errorResponse(parsed.error.issues[0].message, 400, 'VALIDATION')
         }

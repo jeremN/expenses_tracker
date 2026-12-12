@@ -6,6 +6,7 @@ import { createCategory, updateCategory, deleteCategory } from '@tracker/db'
 import { z } from 'zod'
 import { createCategorySchema, updateCategorySchema, assertFound } from '@tracker/shared'
 import { withServerFn } from '~/server/logger'
+import { sv, svWithId } from '~/server/schema-validator'
 import type { Category, CreateCategory } from '@tracker/shared'
 import { Plus } from 'lucide-react'
 import { Button } from '~/components/ui/button'
@@ -28,14 +29,14 @@ import { translateApiError } from '~/i18n/errors'
 // --- Server Functions ---
 
 const createServerCategory = createServerFn({ method: 'POST' })
-  .validator(createCategorySchema)
+  .validator(sv(createCategorySchema))
   .handler(withServerFn('server-fn:createServerCategory', async ({ data }) => {
     const db = getDB()
     return await createCategory(db, data)
   }))
 
 const updateServerCategory = createServerFn({ method: 'POST' })
-  .validator(updateCategorySchema.extend({ id: z.number() }))
+  .validator(svWithId(updateCategorySchema))
   .handler(withServerFn('server-fn:updateServerCategory', async ({ data }) => {
     const { id, ...rest } = data
     const db = getDB()

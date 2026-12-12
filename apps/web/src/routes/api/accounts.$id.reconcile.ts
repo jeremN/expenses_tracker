@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { getDB } from '~/server/db'
 import { reconcileAccount } from '@tracker/db'
-import { reconcileAccountSchema, assertFound } from '@tracker/shared'
+import { reconcileAccountSchema, assertFound, safeParse } from '@tracker/shared'
 import { jsonResponse, errorResponse } from '~/server/api-helpers'
 import { withAuthApiHandler } from '~/server/logger'
 
@@ -14,7 +14,7 @@ export const Route = createFileRoute('/api/accounts/$id/reconcile')({
           return errorResponse('Invalid account ID', 400, 'INVALID_ID')
         }
         const body = await request.json()
-        const parsed = reconcileAccountSchema.safeParse(body)
+        const parsed = safeParse(reconcileAccountSchema, body)
         if (!parsed.success) {
           return errorResponse(parsed.error.issues[0].message, 400, 'VALIDATION')
         }

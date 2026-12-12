@@ -33,6 +33,7 @@ import { useTranslation } from '~/i18n'
 import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
+import { sv, svWithId } from '~/server/schema-validator'
 
 // --- Server Functions ---
 
@@ -48,14 +49,14 @@ const getServerRecurringRules = createServerFn({ method: 'GET' }).handler(
 )
 
 const createServerRecurringRule = createServerFn({ method: 'POST' })
-  .validator(createRecurringRuleSchema)
+  .validator(sv(createRecurringRuleSchema))
   .handler(withServerFn('server-fn:createServerRecurringRule', async ({ data }) => {
     const db = getDB()
     return createRecurringRule(db, data)
   }))
 
 const updateServerRecurringRule = createServerFn({ method: 'POST' })
-  .validator(updateRecurringRuleSchema.extend({ id: z.number() }))
+  .validator(svWithId(updateRecurringRuleSchema))
   .handler(withServerFn('server-fn:updateServerRecurringRule', async ({ data }) => {
     const { id, ...rest } = data
     const db = getDB()

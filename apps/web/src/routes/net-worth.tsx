@@ -25,6 +25,7 @@ import { useTranslation } from '~/i18n'
 import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
+import { sv } from '~/server/schema-validator'
 
 // --- Server Functions ---
 
@@ -47,7 +48,7 @@ const getServerNetWorth = createServerFn({ method: 'GET' }).handler(
 )
 
 const createServerSnapshot = createServerFn({ method: 'POST' })
-  .validator(createNetWorthSnapshotSchema)
+  .validator(sv(createNetWorthSnapshotSchema))
   .handler(withServerFn('server-fn:createServerNetWorthSnapshot', async ({ data }) => {
     const db = getDB()
     // Totals computed server-side — a snapshot always reflects real state.

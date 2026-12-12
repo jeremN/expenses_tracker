@@ -1,5 +1,5 @@
 import { useForm } from 'react-hook-form'
-import { useZodResolver } from '~/i18n/use-zod-resolver'
+import { useSchemaResolver } from '~/i18n/use-schema-resolver'
 import { createCategorySchema } from '@tracker/shared'
 import type { CreateCategory, Category } from '@tracker/shared'
 import { Button } from '~/components/ui/button'
@@ -38,7 +38,7 @@ interface CategoryFormProps {
 export function CategoryForm({ defaultValues, onSubmit, isSubmitting }: CategoryFormProps) {
   const { t } = useTranslation()
   const form = useForm<CreateCategory>({
-    resolver: useZodResolver(createCategorySchema),
+    resolver: useSchemaResolver(createCategorySchema),
     defaultValues: {
       name: defaultValues?.name ?? '',
       color: defaultValues?.color ?? '#3b82f6',

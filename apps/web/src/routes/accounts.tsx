@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { createFileRoute, useRouter, Link } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
+import { Schema } from 'effect'
 import { getDB } from '~/server/db'
 import {
   getAccounts,
@@ -50,6 +51,7 @@ import { useTranslation } from '~/i18n'
 import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
+import { sv, svWithId } from '~/server/schema-validator'
 
 // --- Server Functions ---
 
@@ -76,13 +78,20 @@ const getServerAccountValuations = createServerFn({ method: 'GET' })
   }))
 
 const createServerAccount = createServerFn({ method: 'POST' })
-  .validator(createAccountSchema)
+  .validator(sv(createAccountSchema))
   .handler(withServerFn('server-fn:createServerAccount', async ({ data }) => {
     return createAccount(getDB(), data)
   }))
 
 const updateServerAccount = createServerFn({ method: 'POST' })
-  .validator(z.object({ id: z.number(), data: updateAccountSchema }))
+  .validator((input: unknown): { id: number; data: typeof updateAccountSchema.Type } => {
+    const obj = input as Record<string, unknown>
+    const id = Number(obj.id)
+    if (!Number.isInteger(id) || id <= 0) throw new Error('Invalid id')
+    const result = Schema.decodeUnknownResult(updateAccountSchema as any)(obj.data)
+    if (result._tag !== 'Success') throw new Error('Validation failed')
+    return { id, data: result.success as typeof updateAccountSchema.Type }
+  })
   .handler(withServerFn('server-fn:updateServerAccount', async ({ data }) => {
     return assertFound(await updateAccount(getDB(), data.id, data.data), 'Account not found')
   }))
@@ -95,7 +104,7 @@ const deleteServerAccount = createServerFn({ method: 'POST' })
   }))
 
 const reconcileServerAccount = createServerFn({ method: 'POST' })
-  .validator(reconcileAccountSchema.extend({ id: z.number() }))
+  .validator(svWithId(reconcileAccountSchema))
   .handler(withServerFn('server-fn:reconcileServerAccount', async ({ data }) => {
     const result = await reconcileAccount(getDB(), data.id, {
       value: data.value,
@@ -106,7 +115,7 @@ const reconcileServerAccount = createServerFn({ method: 'POST' })
   }))
 
 const createServerHolding = createServerFn({ method: 'POST' })
-  .validator(createHoldingSchema)
+  .validator(sv(createHoldingSchema))
   .handler(withServerFn('server-fn:createServerHolding', async ({ data }) => {
     return createHolding(getDB(), data)
   }))

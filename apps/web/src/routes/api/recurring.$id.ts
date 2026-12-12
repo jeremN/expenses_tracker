@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { getDB } from '~/server/db'
 import { getRecurringRuleById, updateRecurringRule, deleteRecurringRule } from '@tracker/db'
-import { updateRecurringRuleSchema, assertFound } from '@tracker/shared'
+import { updateRecurringRuleSchema, assertFound, safeParse } from '@tracker/shared'
 import { jsonResponse, errorResponse } from '~/server/api-helpers'
 import { withAuthApiHandler } from '~/server/logger'
 
@@ -26,7 +26,7 @@ export const Route = createFileRoute('/api/recurring/$id')({
           return errorResponse('Invalid recurring rule ID', 400, 'INVALID_ID')
         }
         const body = await request.json()
-        const parsed = updateRecurringRuleSchema.safeParse(body)
+        const parsed = safeParse(updateRecurringRuleSchema, body)
         if (!parsed.success) {
           return errorResponse(parsed.error.issues[0].message, 400, 'VALIDATION')
         }

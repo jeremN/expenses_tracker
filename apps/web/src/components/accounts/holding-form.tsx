@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form'
-import { useZodResolver } from '~/i18n/use-zod-resolver'
-import { z } from 'zod'
+import { useSchemaResolver } from '~/i18n/use-schema-resolver'
+import { Schema } from 'effect'
 import type { CreateHolding } from '@tracker/shared'
 import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
@@ -15,14 +15,18 @@ import {
 import { parseToCents } from '~/lib/utils'
 import { useTranslation } from '~/i18n'
 
-const formSchema = z.object({
-  name: z.string().min(1, 'error.form.nameRequired'),
-  symbol: z.string().optional(),
-  quantity: z.string().optional(),
-  marketValue: z.string().min(1, 'error.form.marketValueRequired'),
+const formSchema = Schema.Struct({
+  name: Schema.String.check(
+    Schema.makeFilter((s) => s.length >= 1 ? undefined : { path: [], issue: "error.form.nameRequired" }),
+  ),
+  symbol: Schema.optionalKey(Schema.String),
+  quantity: Schema.optionalKey(Schema.String),
+  marketValue: Schema.String.check(
+    Schema.makeFilter((s) => s.length >= 1 ? undefined : { path: [], issue: "error.form.marketValueRequired" }),
+  ),
 })
 
-type FormValues = z.infer<typeof formSchema>
+type FormValues = typeof formSchema.Type
 
 interface HoldingFormProps {
   accountId: number
@@ -33,7 +37,7 @@ interface HoldingFormProps {
 export function HoldingForm({ accountId, onSubmit, isSubmitting }: HoldingFormProps) {
   const { t } = useTranslation()
   const form = useForm<FormValues>({
-    resolver: useZodResolver(formSchema),
+    resolver: useSchemaResolver(formSchema),
     defaultValues: { name: '', symbol: '', quantity: '', marketValue: '' },
   })
 
