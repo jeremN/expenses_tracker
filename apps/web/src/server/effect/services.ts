@@ -1,13 +1,10 @@
-import { Context, Data, Effect, Layer } from "effect";
+import { Context, Effect, Layer } from "effect";
 import { drizzle } from "drizzle-orm/d1";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { env } from "cloudflare:workers";
 import type { AccessUser } from "../access";
 import { verifyAccessJwt } from "../access";
-
-export class UnauthorizedError extends Data.TaggedError("UnauthorizedError")<{
-  readonly message: string;
-}> {}
+import { UnauthorizedError } from "@tracker/shared";
 
 class DbService extends Context.Service<DbService, DrizzleD1Database>()(
   "DbService",
