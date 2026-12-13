@@ -7,7 +7,8 @@ export function useSchemaResolver<T extends FieldValues>(
 ): Resolver<T> {
   const { t } = useTranslation()
   return (values): ResolverResult<T> => {
-    const result = Schema.decodeUnknownResult(schema as any)(values)
+    const cleaned = stripUndefinedKeys(values)
+    const result = Schema.decodeUnknownResult(schema as any)(cleaned)
     if (result._tag === 'Success') {
       return { values: result.success as T, errors: {} } as ResolverResult<T>
     }
@@ -17,6 +18,14 @@ export function useSchemaResolver<T extends FieldValues>(
   }
 }
 
+function stripUndefinedKeys(obj: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {}
+  for (const [k, v] of Object.entries(obj)) {
+    if (v !== undefined) out[k] = v
+  }
+  return out
+}
+
 function collectErrors(
   issue: any,
   path: string[],
@@ -24,8 +33,14 @@ function collectErrors(
   t: (key: string) => string,
 ): void {
   if (issue._tag === 'Pointer') {
-    const key = issue.path?.key ?? issue.path?.index
-    collectErrors(issue.issue, key != null ? [...path, String(key)] : path, out, t)
+    let nextPath = path
+    if (Array.isArray(issue.path)) {
+      nextPath = [...path, ...issue.path.map(String)]
+    } else {
+      const key = issue.path?.key ?? issue.path?.index
+      if (key != null) nextPath = [...path, String(key)]
+    }
+    collectErrors(issue.issue, nextPath, out, t)
   } else if (issue._tag === 'Composite') {
     for (const sub of issue.issues ?? []) {
       collectErrors(sub, path, out, t)

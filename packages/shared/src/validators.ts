@@ -207,8 +207,13 @@ function extractIssues(
 ): Array<{ message: string; path?: Array<string | number> }> {
   const results: Array<{ message: string; path?: Array<string | number> }> = []
   if (issue._tag === "Pointer") {
-    const key = issue.path?.key ?? issue.path?.index
-    const childPath = key != null ? [...path, key] : path
+    let childPath = path
+    if (Array.isArray(issue.path)) {
+      childPath = [...path, ...issue.path]
+    } else {
+      const key = issue.path?.key ?? issue.path?.index
+      if (key != null) childPath = [...path, key]
+    }
     results.push(...extractIssues(issue.issue, childPath))
   } else if (issue._tag === "Composite") {
     for (const sub of issue.issues ?? []) {
