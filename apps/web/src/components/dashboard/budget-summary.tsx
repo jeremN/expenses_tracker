@@ -1,16 +1,16 @@
 import { Link } from '@tanstack/react-router'
-import { AlertTriangle } from 'lucide-react'
+import { AlertTriangle, Gauge } from 'lucide-react'
 import type { BudgetOverviewItem } from '@tracker/shared'
 import { Card } from '~/components/ui/card'
 import { useFormat } from '~/lib/format'
 import { useTranslation } from '~/i18n'
 import { cn } from '~/lib/utils'
-import { summarizeBudgets } from './budget-summary.helpers'
+import { summarizeBudgets, type BudgetPaceAlert } from './budget-summary.helpers'
 
 /** Budget meters: fill carries severity; "left"/"over" text + icon carry state. */
-export function BudgetSummary({ items }: { items: BudgetOverviewItem[] }) {
+export function BudgetSummary({ items, paceAlerts = [] }: { items: BudgetOverviewItem[]; paceAlerts?: BudgetPaceAlert[] }) {
   const { t } = useTranslation()
-  const { formatMoney } = useFormat()
+  const { formatMoney, formatMoneyCompact } = useFormat()
   const { totalBudget, totalSpent, overallPct, overallOver, concerns } = summarizeBudgets(items)
 
   return (
@@ -26,6 +26,25 @@ export function BudgetSummary({ items }: { items: BudgetOverviewItem[] }) {
         {t('budgets.summary', { spent: formatMoney(totalSpent), budget: formatMoney(totalBudget) })}
       </p>
       <Meter ratio={overallPct} over={overallOver} className="mt-2 h-2" />
+
+      {/* Early warning, stated plainly: where the month is heading, not an alarm. */}
+      {paceAlerts.length > 0 && (
+        <ul className="mt-4 space-y-2">
+          {paceAlerts.map((a) => (
+            <li key={a.categoryId} className="flex gap-2 text-[0.9375rem] text-pretty">
+              <Gauge className="mt-0.5 h-4 w-4 shrink-0 text-investment" aria-hidden />
+              <span>
+                {t('dashboard.budgets.pace', {
+                  category: a.categoryName,
+                  // A projection: whole units only, no false precision.
+                  projected: formatMoneyCompact(a.projected),
+                  over: formatMoneyCompact(a.projected - a.budget),
+                })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <ul className="mt-4 space-y-3.5">
         {concerns.map((c) => {

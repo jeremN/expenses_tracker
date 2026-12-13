@@ -6,6 +6,7 @@ import { HeroSummary } from '~/components/dashboard/hero-summary'
 import { CashFlowCard } from '~/components/dashboard/cash-flow-card'
 import { RecentTransactions } from '~/components/dashboard/recent-transactions'
 import { BudgetSummary } from '~/components/dashboard/budget-summary'
+import { budgetPaceAlerts, type BudgetPaceAlert } from '~/components/dashboard/budget-summary.helpers'
 import { NetWorthSummary } from '~/components/dashboard/net-worth-summary'
 import { latestNetWorthDelta } from '~/lib/net-worth.helpers'
 import { Card } from '~/components/ui/card'
@@ -86,6 +87,18 @@ const getDashboardData = createServerFn({ method: 'GET' }).handler(withServerFn(
     spent: Number(r.spent) || 0,
   }))
 
+  // Budgets heading over by month end (recurring spend fixed, variable extrapolated).
+  const restOfMonth = upcomingOccurrences(rules, now, daysInMonth - now.getDate())
+  const budgetPace = budgetPaceAlerts({
+    items: budgetItems,
+    expenses: monthExpenses,
+    upcomingRecurring: restOfMonth
+      .filter((o) => o.rule.type === 'expense')
+      .map((o) => ({ categoryId: o.rule.categoryId, amount: o.rule.amount })),
+    day: now.getDate(),
+    daysInMonth,
+  }).slice(0, 2)
+
   const allMonthlyData = [...prevYearMonthly, ...monthly]
   const currentMonthData = allMonthlyData.find((m) => m.month === currentMonth)
   const previousMonthData = allMonthlyData.find((m) => m.month === previousMonth)
@@ -105,6 +118,7 @@ const getDashboardData = createServerFn({ method: 'GET' }).handler(withServerFn(
     recentTransactions,
     categories,
     budgetItems,
+    budgetPace,
     pace,
     upcoming,
     netWorth: {
@@ -157,6 +171,7 @@ interface DashboardData {
   recentTransactions: Transaction[]
   categories: Category[]
   budgetItems: BudgetOverviewItem[]
+  budgetPace: BudgetPaceAlert[]
   pace: PaceData
   upcoming: UpcomingItem[]
   netWorth: {
@@ -243,7 +258,7 @@ function DashboardPage() {
           <div className="space-y-5 lg:col-span-3 lg:space-y-6">
             <SpendingPace data={data.pace} />
             <CashFlowCard data={data.monthlyData} />
-            {hasBudgets && <BudgetSummary items={data.budgetItems} />}
+            {hasBudgets && <BudgetSummary items={data.budgetItems} paceAlerts={data.budgetPace} />}
           </div>
           <div className="space-y-5 lg:col-span-2 lg:space-y-6">
             <UpcomingBills items={data.upcoming} />

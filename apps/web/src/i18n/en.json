@@ -453,5 +453,6 @@
   "transactions.summary.in": "{amount} in",
   "transactions.filter.min": "Min amount",
   "transactions.filter.max": "Max amount",
-  "transactions.filter.clear": "Clear filters"
+  "transactions.filter.clear": "Clear filters",
+  "dashboard.budgets.pace": "At this pace, {category} will end the month around {projected}, {over} over budget."
 }
