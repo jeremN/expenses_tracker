@@ -446,5 +446,12 @@
   "dashboard.lede.on": "qu'en {month}",
   "dashboard.cameIn": "Rentrées",
   "dashboard.wentOut": "Sorties",
-  "dashboard.pace.today": "Aujourd'hui"
+  "dashboard.pace.today": "Aujourd'hui",
+  "transactions.summary.one": "1 transaction",
+  "transactions.summary.many": "{count} transactions",
+  "transactions.summary.out": "{amount} sortis",
+  "transactions.summary.in": "{amount} rentrés",
+  "transactions.filter.min": "Montant min.",
+  "transactions.filter.max": "Montant max.",
+  "transactions.filter.clear": "Effacer les filtres"
 }

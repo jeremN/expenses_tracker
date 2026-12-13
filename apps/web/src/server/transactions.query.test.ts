@@ -5,6 +5,7 @@ import {
   createTransaction,
   getTransactions,
   countTransactions,
+  summarizeTransactions,
 } from '@tracker/db'
 
 async function seed() {
@@ -38,5 +39,19 @@ describe('getTransactions pagination + search', () => {
     expect((await countTransactions(db))?.value).toBe(3)
     expect((await countTransactions(db, { type: 'expense' }))?.value).toBe(2)
     expect((await countTransactions(db, { search: 'salary' }))?.value).toBe(1)
+  })
+
+  it('filters by inclusive amount range', async () => {
+    const { db } = await seed()
+    const rows = await getTransactions(db, { minAmount: 200, maxAmount: 300 })
+    expect(rows.map((r) => r.transactions.amount).sort()).toEqual([200, 300])
+    expect((await countTransactions(db, { minAmount: 250 }))?.value).toBe(1)
+  })
+
+  it('summarizeTransactions totals income and expense for the filters', async () => {
+    const { db } = await seed()
+    expect(await summarizeTransactions(db)).toEqual({ count: 3, income: 300, expense: 300 })
+    expect(await summarizeTransactions(db, { search: 'Restaurant' })).toEqual({ count: 2, income: 0, expense: 300 })
+    expect(await summarizeTransactions(db, { search: 'nothing' })).toEqual({ count: 0, income: 0, expense: 0 })
   })
 })

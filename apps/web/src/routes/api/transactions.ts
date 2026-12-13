@@ -13,6 +13,8 @@ export const Route = createFileRoute('/api/transactions')({
           categoryId: numParam(sp, 'category'),
           type: strParam(sp, 'type'),
           search: strParam(sp, 'search'),
+          minAmount: numParam(sp, 'minAmount'),
+          maxAmount: numParam(sp, 'maxAmount'),
           limit: numParam(sp, 'limit'),
           offset: numParam(sp, 'offset'),
         }),

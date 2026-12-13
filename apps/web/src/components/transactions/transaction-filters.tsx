@@ -22,6 +22,11 @@ interface TransactionFiltersProps {
   typeFilter: TypeFilter
   onTypeChange: (type: TypeFilter) => void
   categories: Category[]
+  /** Amount bounds as typed (major units, e.g. "50"); empty = unbounded. */
+  minAmount: string
+  maxAmount: string
+  onAmountChange: (bound: 'min' | 'max', value: string) => void
+  currencySymbol: string
 }
 
 export function TransactionFilters({
@@ -34,6 +39,10 @@ export function TransactionFilters({
   typeFilter,
   onTypeChange,
   categories,
+  minAmount,
+  maxAmount,
+  onAmountChange,
+  currencySymbol,
 }: TransactionFiltersProps) {
   const { t } = useTranslation()
   return (
@@ -108,6 +117,29 @@ export function TransactionFilters({
           ))}
         </SelectContent>
       </Select>
+
+      {/* Amount range (inclusive, major units) */}
+      {(['min', 'max'] as const).map((bound) => (
+        <div key={bound} className="relative w-28 shrink-0">
+          <span
+            aria-hidden
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground"
+          >
+            {currencySymbol}
+          </span>
+          <Input
+            type="number"
+            inputMode="decimal"
+            min={0}
+            step="any"
+            value={bound === 'min' ? minAmount : maxAmount}
+            onChange={(e) => onAmountChange(bound, e.target.value)}
+            placeholder={bound === 'min' ? t('transactions.filter.min') : t('transactions.filter.max')}
+            aria-label={bound === 'min' ? t('transactions.filter.min') : t('transactions.filter.max')}
+            className="pl-7 tabular-nums placeholder:text-xs"
+          />
+        </div>
+      ))}
 
       </div>
     </div>

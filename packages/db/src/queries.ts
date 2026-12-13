@@ -1,4 +1,4 @@
-import { eq, and, or, like, desc, sql, count } from 'drizzle-orm'
+import { eq, and, or, like, desc, sql, count, gte, lte } from 'drizzle-orm'
 import type { SQLiteAsyncDatabase } from 'drizzle-orm/sqlite-core/async'
 import * as schema from './schema'
 
@@ -93,6 +93,9 @@ type TxFilters = {
   categoryId?: number
   type?: string
   search?: string
+  /** Inclusive bounds on the (always positive) amount, in cents. */
+  minAmount?: number
+  maxAmount?: number
   limit?: number
   offset?: number
 }
@@ -117,6 +120,12 @@ function txConditions(filters?: TxFilters) {
         like(schema.categories.name, term),
       ),
     )
+  }
+  if (filters?.minAmount != null) {
+    conditions.push(gte(schema.transactions.amount, filters.minAmount))
+  }
+  if (filters?.maxAmount != null) {
+    conditions.push(lte(schema.transactions.amount, filters.maxAmount))
   }
   return conditions
 }
@@ -148,6 +157,24 @@ export function countTransactions(db: DB, filters?: TxFilters) {
   const conditions = txConditions(filters)
   let query = db
     .select({ value: count() })
+    .from(schema.transactions)
+    .leftJoin(schema.categories, eq(schema.transactions.categoryId, schema.categories.id))
+    .$dynamic()
+  if (conditions.length > 0) {
+    query = query.where(and(...conditions))
+  }
+  return query.get()
+}
+
+// Count and income/expense totals (cents) for the same filters as the list.
+export function summarizeTransactions(db: DB, filters?: TxFilters) {
+  const conditions = txConditions(filters)
+  let query = db
+    .select({
+      count: count(),
+      income: sql<number>`coalesce(sum(case when ${schema.transactions.type} = 'income' then ${schema.transactions.amount} else 0 end), 0)`,
+      expense: sql<number>`coalesce(sum(case when ${schema.transactions.type} = 'expense' then ${schema.transactions.amount} else 0 end), 0)`,
+    })
     .from(schema.transactions)
     .leftJoin(schema.categories, eq(schema.transactions.categoryId, schema.categories.id))
     .$dynamic()

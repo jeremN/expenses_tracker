@@ -2,6 +2,7 @@ import { Effect, Schema } from "effect"
 import {
   getTransactions,
   countTransactions,
+  summarizeTransactions,
   getTransactionById,
   createTransaction,
   updateTransaction,
@@ -18,6 +19,8 @@ export const TransactionFilters = Schema.Struct({
   categoryId: Schema.optionalKey(PositiveInt),
   type: Schema.optionalKey(transactionTypeSchema),
   search: Schema.optionalKey(Schema.String),
+  minAmount: Schema.optionalKey(NonNegativeInt),
+  maxAmount: Schema.optionalKey(NonNegativeInt),
   limit: Schema.optionalKey(PositiveInt),
   offset: Schema.optionalKey(NonNegativeInt),
 })
@@ -25,7 +28,7 @@ export const TransactionFilters = Schema.Struct({
 export const listTransactions = implement(
   defineContract({
     name: "list_transactions",
-    description: "List transactions, newest first. Filter by month (YYYY-MM), categoryId, type, or search text. Amounts are positive cents.",
+    description: "List transactions, newest first. Filter by month (YYYY-MM), categoryId, type, search text, or minAmount/maxAmount (inclusive, cents). Amounts are positive cents.",
     input: TransactionFilters,
   }),
   (filters) =>
@@ -37,6 +40,18 @@ export const listTransactions = implement(
 export const countTransactionsCap = implement(
   defineContract({ name: "count_transactions", description: "Count transactions matching the same filters as list_transactions.", input: TransactionFilters }),
   (filters) => query((db) => countTransactions(db, filters)).pipe(Effect.map((row) => row?.value ?? 0)),
+)
+
+export const summarizeTransactionsCap = implement(
+  defineContract({
+    name: "summarize_transactions",
+    description: "Count plus total income and total expense (cents) of the transactions matching the list_transactions filters (limit/offset ignored).",
+    input: TransactionFilters,
+  }),
+  ({ limit: _l, offset: _o, ...filters }) =>
+    query((db) => summarizeTransactions(db, filters)).pipe(
+      Effect.map((row) => ({ count: row?.count ?? 0, income: Number(row?.income ?? 0), expense: Number(row?.expense ?? 0) })),
+    ),
 )
 
 export const getTransaction = implement(
@@ -73,5 +88,5 @@ export const deleteTransactionCap = implement(
 )
 
 export const transactionCapabilities = [
-  listTransactions, countTransactionsCap, getTransaction, createTransactionCap, updateTransactionCap, deleteTransactionCap,
+  listTransactions, countTransactionsCap, summarizeTransactionsCap, getTransaction, createTransactionCap, updateTransactionCap, deleteTransactionCap,
 ]
