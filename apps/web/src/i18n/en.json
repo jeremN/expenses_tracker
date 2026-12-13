@@ -501,5 +501,8 @@
   "recap.budgets.over": "Over: {list}.",
   "recap.netWorth.title": "Net worth",
   "recap.netWorth.sentence": "{change} over the month, to {end}.",
-  "recap.budgets.note": "Measured against today's budget amounts."
+  "recap.budgets.note": "Measured against today's budget amounts.",
+  "import.upload.inputLabel": "Choose a bank statement (CSV)",
+  "import.upload.clear": "Remove file",
+  "import.steps": "Import steps"
 }

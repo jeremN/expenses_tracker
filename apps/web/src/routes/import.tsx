@@ -120,16 +120,17 @@ function StepIndicator({ current }: { current: Step }) {
   const currentIndex = STEPS.findIndex((s) => s.key === current)
 
   return (
-    <div className="flex items-center gap-2">
+    <ol className="flex flex-wrap items-center gap-2" aria-label={t('import.steps')}>
       {STEPS.map((step, i) => {
         const Icon = step.icon
         const isComplete = i < currentIndex
         const isCurrent = i === currentIndex
 
         return (
-          <div key={step.key} className="flex items-center gap-2">
+          <li key={step.key} className="flex items-center gap-2" aria-current={isCurrent ? 'step' : undefined}>
             {i > 0 && (
               <div
+                aria-hidden
                 className={cn(
                   'h-px w-4 sm:w-8',
                   i <= currentIndex ? 'bg-primary' : 'bg-muted-foreground/25',
@@ -151,10 +152,10 @@ function StepIndicator({ current }: { current: Step }) {
               )}
               <span className={cn(!isCurrent && 'max-sm:sr-only')}>{t(step.labelKey)}</span>
             </div>
-          </div>
+          </li>
         )
       })}
-    </div>
+    </ol>
   )
 }
 

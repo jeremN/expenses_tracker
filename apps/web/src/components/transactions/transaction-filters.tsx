@@ -88,14 +88,18 @@ export function TransactionFilters({
         ))}
       </div>
 
-      {/* Month picker */}
-      <Input
-        type="month"
-        value={month}
-        onChange={(e) => onMonthChange(e.target.value)}
-        aria-label={t('transactions.field.month')}
-        className="w-40 shrink-0"
-      />
+      {/* Month picker. Chromium's native month input has three internal tab
+          stops (month, year, calendar button) and the last one doesn't match
+          :focus on the input, so the ring lives on a focus-within wrapper. */}
+      <div className="shrink-0 rounded-xl focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background">
+        <Input
+          type="month"
+          value={month}
+          onChange={(e) => onMonthChange(e.target.value)}
+          aria-label={t('transactions.field.month')}
+          className="w-40 focus-visible:ring-0 focus-visible:ring-offset-0"
+        />
+      </div>
 
       {/* Category filter */}
       <Select value={categoryId} onValueChange={onCategoryChange}>

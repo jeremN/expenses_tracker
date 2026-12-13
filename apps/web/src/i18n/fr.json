@@ -501,5 +501,8 @@
   "recap.budgets.over": "Dépassés : {list}.",
   "recap.netWorth.title": "Patrimoine",
   "recap.netWorth.sentence": "{change} sur le mois, pour atteindre {end}.",
-  "recap.budgets.note": "Comparé aux montants de budget actuels."
+  "recap.budgets.note": "Comparé aux montants de budget actuels.",
+  "import.upload.inputLabel": "Choisir un relevé bancaire (CSV)",
+  "import.upload.clear": "Retirer le fichier",
+  "import.steps": "Étapes de l'import"
 }

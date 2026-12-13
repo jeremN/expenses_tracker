@@ -47,11 +47,14 @@ export function MonthlyTrendChart({ data, year }: { data: MonthlySummaryRow[]; y
           : t('stats.trend.headlineNegative', { year })}
       </p>
 
-      <dl className="mt-4 grid grid-cols-3 divide-x divide-border border-y border-border [&>div]:px-3 [&>div:first-child]:pl-0">
+      {/* Container query in rem: stacks when the text is enlarged, not just on narrow screens. */}
+      <div className="@container">
+      <dl className="mt-4 grid grid-cols-1 divide-y divide-border border-y border-border @xs:grid-cols-3 @xs:divide-x @xs:divide-y-0 @xs:[&>div]:px-3 @xs:[&>div:first-child]:pl-0">
         <Total label={t('stats.trend.totalIncome')} cents={income} />
         <Total label={t('stats.trend.totalSpent')} cents={spent} />
         <Total label={t('stats.trend.net')} cents={net} signed />
       </dl>
+      </div>
 
       <ColumnChart
         className="mt-5"

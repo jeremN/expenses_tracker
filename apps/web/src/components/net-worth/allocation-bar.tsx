@@ -26,15 +26,13 @@ export function AllocationBar({ accounts }: { accounts: Account[] }) {
         {t('netWorth.allocation.headline', { share: pct(top.share), name: t(`netWorth.class.${top.key}`) })}
       </p>
 
-      <div className="mt-4 flex h-7 gap-0.5 overflow-hidden rounded-lg" role="img" aria-label={slices.map((s) => `${t(`netWorth.class.${s.key}`)} ${pct(s.share)}`).join(', ')}>
+      <div className="mt-4 flex h-3 gap-0.5 overflow-hidden rounded-full" role="img" aria-label={slices.map((s) => `${t(`netWorth.class.${s.key}`)} ${pct(s.share)}`).join(', ')}>
         {slices.map((s) => (
           <div
             key={s.key}
-            className="flex min-w-1 items-center justify-center first:rounded-l-lg last:rounded-r-lg"
+            className="min-w-1 first:rounded-l-full last:rounded-r-full"
             style={{ width: `${s.share * 100}%`, backgroundColor: `var(--series-${s.slot + 1})` }}
-          >
-            {s.share >= 0.12 && <span className="text-caption font-semibold text-white tabular-nums [text-shadow:0_0_2px_rgb(0_0_0/.35)]">{pct(s.share)}</span>}
-          </div>
+          />
         ))}
       </div>
 

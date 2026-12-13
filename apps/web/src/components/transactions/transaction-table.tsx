@@ -55,7 +55,9 @@ export function TransactionTable({ transactions, onEdit, onDelete }: Transaction
             <TableHead>{t('transactions.field.description')}</TableHead>
             <TableHead>{t('transactions.field.category')}</TableHead>
             <TableHead className="text-right">{t('transactions.field.amount')}</TableHead>
-            <TableHead className="w-24" />
+            <TableHead className="w-24">
+              <span className="sr-only">{t('common.actions')}</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
