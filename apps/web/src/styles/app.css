@@ -85,6 +85,12 @@
     0 12px 32px -8px rgb(0 0 0 / 0.12);
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Hairline + soft depth in one shadow, instead of a solid border: it adapts
+     to whatever surface it sits on (values: jakub.kr, "Details that make
+     interfaces feel better"). */
+  --shadow-border: var(--hairline-shadow);
+  --shadow-border-hover: var(--hairline-shadow-hover);
+  --shadow-popover: var(--hairline-shadow), 0 4px 12px -2px rgb(0 0 0 / 0.08), 0 12px 32px -8px rgb(0 0 0 / 0.12);
 }
 
 @layer base {
@@ -112,6 +118,8 @@
     --border: #e1e1e6;
     --input: #d1d1d6;
     --ring: #0071e3;
+    --hairline-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.06), 0 2px 4px 0 rgb(0 0 0 / 0.04);
+    --hairline-shadow-hover: 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.08), 0 2px 4px 0 rgb(0 0 0 / 0.06);
     --radius: 0.75rem;
     /* Translucent bar material (tab bar / top bar). */
     --bar: rgb(249 249 251 / 0.82);
@@ -165,6 +173,8 @@
     --border: #2e2e31;
     --input: #48484a;
     --ring: #2997ff;
+    --hairline-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
+    --hairline-shadow-hover: 0 0 0 1px rgb(255 255 255 / 0.12);
     --bar: rgb(22 22 24 / 0.8);
 
     --sidebar: #0f0f10;
@@ -268,6 +278,24 @@
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+
+  /* Browser surfaces wear the palette instead of shipping defaults. */
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 24%, transparent);
+  }
+  :root {
+    caret-color: var(--primary);
+    accent-color: var(--primary-solid);
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent) transparent;
+  }
+
+  /* Headings balance across lines; running text avoids orphans. */
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
 
   /* Chart bars rise from the baseline. The default (no animation / reduced

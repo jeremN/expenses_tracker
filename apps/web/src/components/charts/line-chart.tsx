@@ -146,7 +146,7 @@ export function LineChart({ points, label, height = 200, showTable = true, class
           {active !== null && (
             <div
               className={cn(
-                'pointer-events-none absolute -top-2 z-20 min-w-32 -translate-y-full rounded-xl border bg-popover px-3 py-2 shadow-raised',
+                'pointer-events-none absolute -top-2 z-20 min-w-32 -translate-y-full rounded-xl bg-popover px-3 py-2 shadow-popover',
                 x(active) < 25 ? '' : x(active) > 75 ? '-translate-x-full' : '-translate-x-1/2',
               )}
               style={{ left: `${x(active)}%` }}

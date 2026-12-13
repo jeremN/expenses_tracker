@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react'
 import { useId, useState, type KeyboardEvent } from 'react'
 import { cn } from '~/lib/utils'
 import { useTranslation } from '~/i18n'
@@ -198,7 +199,7 @@ function Tooltip({
     <div
       role="status"
       className={cn(
-        'pointer-events-none absolute -top-2 z-20 min-w-36 -translate-y-full rounded-xl border bg-popover px-3 py-2 shadow-raised',
+        'pointer-events-none absolute -top-2 z-20 min-w-36 -translate-y-full rounded-xl bg-popover px-3 py-2 shadow-popover',
         align === 'center' && '-translate-x-1/2',
         align === 'right' && '-translate-x-full',
       )}
@@ -231,8 +232,8 @@ export function ChartTable({
   return (
     <details className="group mt-3">
       <summary className="inline-flex min-h-8 cursor-pointer list-none items-center text-footnote font-medium text-primary [&::-webkit-details-marker]:hidden">
-        <span className="group-open:hidden">{caption}</span>
-        <span className="hidden group-open:inline">{caption} ▴</span>
+        {caption}
+        <ChevronDown className="ml-1 h-3.5 w-3.5 transition-transform duration-200 ease-out group-open:rotate-180" aria-hidden />
       </summary>
       <div className="mt-2 overflow-x-auto">
         <table className="w-full text-sm">

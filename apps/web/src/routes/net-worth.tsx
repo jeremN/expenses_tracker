@@ -153,7 +153,6 @@ function NetWorthPage() {
                 cents={data.netWorth}
                 tone="neutral"
                 sign={data.netWorth < 0}
-                animate
                 className="col-span-2 text-[2.5rem] leading-tight font-bold tracking-tight proportional-nums sm:text-5xl"
               />
               <div>

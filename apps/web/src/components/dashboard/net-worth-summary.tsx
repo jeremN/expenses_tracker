@@ -28,7 +28,7 @@ export function NetWorthSummary({ netWorth, totalAssets, totalLiabilities, delta
         aria-label={`${t('dashboard.netWorth.title')} — ${t('dashboard.netWorth.viewAll')}`}
       />
       <div className="flex items-center justify-between">
-        <h2 className="text-footnote font-medium uppercase tracking-wide text-muted-foreground">
+        <h2 className="text-footnote font-medium text-muted-foreground">
           {t('dashboard.netWorth.title')}
         </h2>
         <ChevronRight className="h-4 w-4 text-muted-foreground/60" aria-hidden />
@@ -39,7 +39,6 @@ export function NetWorthSummary({ netWorth, totalAssets, totalLiabilities, delta
           cents={netWorth}
           tone="neutral"
           sign={netWorth < 0}
-          animate
           className="text-3xl font-bold tracking-tight proportional-nums"
         />
         {delta !== null && delta !== 0 && (

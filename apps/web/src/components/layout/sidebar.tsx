@@ -22,7 +22,7 @@ export function Sidebar({ className }: { className?: string }) {
           <Wallet className="h-[18px] w-[18px]" />
         </span>
         <span className="flex-1 text-headline">{t('common.appName')}</span>
-        <PrivacyToggle className="h-8 w-8 md:h-8 md:w-8 border-0 bg-transparent text-muted-foreground hover:text-foreground" />
+        <PrivacyToggle className="h-8 w-8 md:h-8 md:w-8 bg-transparent shadow-none hover:shadow-none text-muted-foreground hover:text-foreground" />
       </div>
 
       <div className="px-3 pb-2">

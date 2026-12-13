@@ -21,18 +21,13 @@ export function HeroSummary({ current, previous }: { current: MonthData; previou
 
   return (
     <Card className="p-5 sm:p-6">
-      <p className="text-footnote font-medium uppercase tracking-wide text-muted-foreground">
-        {t('dashboard.thisMonth')}
-      </p>
-
-      <div className="mt-3">
-        <p className="text-sm text-muted-foreground">{t('dashboard.leftThisMonth')}</p>
+      <div>
+        <h2 className="text-footnote font-medium text-muted-foreground">{t('dashboard.leftThisMonth')}</h2>
         <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <Amount
             cents={current.balance}
             tone="neutral"
             sign={current.balance < 0}
-            animate
             className="text-[2.75rem] leading-[1.1] font-bold tracking-tight proportional-nums sm:text-5xl"
           />
           <TrendChip current={current.balance} previous={previous.balance} />
@@ -45,7 +40,8 @@ export function HeroSummary({ current, previous }: { current: MonthData; previou
         <p className="mt-4 text-footnote text-muted-foreground">{t('dashboard.noIncomeYet')}</p>
       )}
 
-      <div className="mt-5 grid grid-cols-2 gap-3">
+      {/* The two flows sit on the card itself, split by a hairline: no cards inside the card. */}
+      <div className="mt-5 grid grid-cols-2 divide-x divide-border border-t border-border pt-4">
         <Flow
           label={t('dashboard.income')}
           icon={<ArrowDownRight className="h-4 w-4" />}
@@ -90,7 +86,7 @@ function Flow({
   upIsBad?: boolean
 }) {
   return (
-    <div className="rounded-xl bg-background/60 p-3 dark:bg-muted/50">
+    <div className="min-w-0 px-0 first:pr-3 last:pl-4">
       <div className="flex items-center gap-2">
         <span className={cn('flex h-7 w-7 items-center justify-center rounded-full', iconClass)} aria-hidden>
           {icon}
@@ -99,7 +95,7 @@ function Flow({
       </div>
       <Amount cents={cents} tone={tone} className="mt-2 block text-xl font-semibold proportional-nums sm:text-2xl" />
       <div className="mt-1">
-        <TrendChip current={current} previous={previous} upIsBad={upIsBad} />
+        <TrendChip current={current} previous={previous} upIsBad={upIsBad} short />
       </div>
     </div>
   )
@@ -110,10 +106,13 @@ export function TrendChip({
   current,
   previous,
   upIsBad,
+  short,
 }: {
   current: number
   previous: number
   upIsBad?: boolean
+  /** Just the %, for tight columns; "vs last month" stays for screen readers. */
+  short?: boolean
 }) {
   const { t } = useTranslation()
   const pct = pctChange(current, previous)
@@ -138,7 +137,14 @@ export function TrendChip({
       )}
     >
       {up ? <ArrowUpRight className="h-3 w-3" aria-hidden /> : <ArrowDownRight className="h-3 w-3" aria-hidden />}
-      {t('dashboard.trend.vsLastMonth', { value })}
+      {short ? (
+        <>
+          <span aria-hidden>{`${value}%`}</span>
+          <span className="sr-only">{t('dashboard.trend.vsLastMonth', { value })}</span>
+        </>
+      ) : (
+        t('dashboard.trend.vsLastMonth', { value })
+      )}
     </span>
   )
 }
