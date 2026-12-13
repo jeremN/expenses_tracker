@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "alchemy dev",
-    "build": "alchemy build",
+    "dev": "vite dev",
+    "build": "vite build",
     "start": "node .output/server/index.mjs",
     "test": "vitest run",
     "lint": "eslint src",
@@ -12,6 +12,10 @@
     "deploy": "alchemy deploy"
   },
   "dependencies": {
+    "@alchemy.run/cloudflare": "2.0.0-beta.88",
+    "@alchemy.run/drizzle": "2.0.0-beta.88",
+    "@effect/platform-node": "^4.2.1",
+    "@effect/sql-d1": "^4.2.1",
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@radix-ui/react-dialog": "^1.3.2",
@@ -27,10 +31,12 @@
     "@tanstack/react-start": "^1.170.1",
     "@tracker/db": "workspace:*",
     "@tracker/shared": "workspace:*",
+    "alchemy": "2.0.0-beta.88",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
     "drizzle-orm": "1.0.0-rc.5",
+    "effect": "4.2.1",
     "jose": "^6.3.0",
     "jszip": "^3.10.2",
     "lucide-react": "^1.88.0",
@@ -39,12 +45,7 @@
     "react-hook-form": "^7.92.0",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
-    "tailwindcss": "^4.3.5",
-    "effect": "4.2.1",
-    "@effect/sql-d1": "^4.2.1",
-    "alchemy": "2.0.0-beta.88",
-    "@alchemy.run/cloudflare": "2.0.0-beta.88",
-    "@alchemy.run/drizzle": "2.0.0-beta.88"
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.72.1",
