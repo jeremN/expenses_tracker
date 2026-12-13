@@ -36,14 +36,14 @@ export function formatMoneyCompact(
 }
 
 /**
- * Format a stored 'YYYY-MM-DD' string as a locale short date.
+ * Format a stored 'YYYY-MM-DD' string as a locale medium date ("Dec 1, 2026", "1 déc. 2026").
  *
  * Parsed as a LOCAL calendar date — not `new Date(iso)`, which treats the
  * string as UTC midnight and shifts the day in negative-offset timezones.
  */
 export function formatDate(iso: string, locale: Locale): string {
   const [y, m, d] = iso.split('-').map(Number)
-  return new Intl.DateTimeFormat(TAGS[locale]).format(new Date(y, m - 1, d))
+  return new Intl.DateTimeFormat(TAGS[locale], { dateStyle: 'medium' }).format(new Date(y, m - 1, d))
 }
 
 /**

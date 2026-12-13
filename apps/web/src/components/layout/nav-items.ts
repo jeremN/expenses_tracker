@@ -33,8 +33,6 @@ export interface NavItem {
   to: NavPath
   labelKey: string
   icon: LucideIcon
-  /** Tile tint for the grouped "More" list (identity only; label carries meaning). */
-  tint: string
 }
 
 export interface NavSection {
@@ -42,17 +40,12 @@ export interface NavSection {
   items: NavItem[]
 }
 
-const item = (to: NavPath, labelKey: string, icon: LucideIcon, tint: string): NavItem => ({
-  to,
-  labelKey,
-  icon,
-  tint,
-})
+const item = (to: NavPath, labelKey: string, icon: LucideIcon): NavItem => ({ to, labelKey, icon })
 
-export const HOME = item('/', 'nav.home', House, 'bg-series-1')
-export const TRANSACTIONS = item('/transactions', 'nav.transactions', ArrowLeftRight, 'bg-series-1')
-export const BUDGETS = item('/budgets', 'nav.budgets', Target, 'bg-series-2')
-export const STATS = item('/stats', 'nav.stats', BarChart3, 'bg-series-7')
+export const HOME = item('/', 'nav.home', House)
+export const TRANSACTIONS = item('/transactions', 'nav.transactions', ArrowLeftRight)
+export const BUDGETS = item('/budgets', 'nav.budgets', Target)
+export const STATS = item('/stats', 'nav.stats', BarChart3)
 
 /** Grouped by job: everyday money, long-term wealth, and housekeeping tools. */
 export const NAV_SECTIONS: NavSection[] = [
@@ -63,24 +56,24 @@ export const NAV_SECTIONS: NavSection[] = [
       TRANSACTIONS,
       BUDGETS,
       STATS,
-      item('/recurring', 'nav.recurring', RefreshCw, 'bg-series-3'),
+      item('/recurring', 'nav.recurring', RefreshCw),
     ],
   },
   {
     labelKey: 'nav.section.wealth',
     items: [
-      item('/net-worth', 'nav.netWorth', PiggyBank, 'bg-series-6'),
-      item('/accounts', 'nav.accounts', Landmark, 'bg-series-1'),
-      item('/investments', 'nav.investments', TrendingUp, 'bg-series-7'),
-      item('/transfers', 'nav.transfers', Repeat2, 'bg-series-3'),
+      item('/net-worth', 'nav.netWorth', PiggyBank),
+      item('/accounts', 'nav.accounts', Landmark),
+      item('/investments', 'nav.investments', TrendingUp),
+      item('/transfers', 'nav.transfers', Repeat2),
     ],
   },
   {
     labelKey: 'nav.section.tools',
     items: [
-      item('/categories', 'nav.categories', Tags, 'bg-series-5'),
-      item('/import', 'nav.import', Upload, 'bg-series-2'),
-      item('/settings', 'nav.settings', Settings, 'bg-[#8e8e93]'),
+      item('/categories', 'nav.categories', Tags),
+      item('/import', 'nav.import', Upload),
+      item('/settings', 'nav.settings', Settings),
     ],
   },
 ]
