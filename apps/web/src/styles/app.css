@@ -1,10 +1,15 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/fraunces/opsz.css";
+@import "@fontsource-variable/instrument-sans/wght.css";
 
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design foundation — mobile first, Apple HIG–inspired.
+ * Design foundation — "Money pages": the money section of a weekend paper.
+ * Salmon paper and ink by day, a warm night edition after dark; sections are
+ * marked by ink rules rather than boxed in cards. See DESIGN.md.
+ *
+ * Kept from the HIG pass: mobile first, safe areas, 44pt targets.
  *
  * - Semantic colors only: every component references a role (background,
  *   card, label, separator…), never a raw hex, so light/dark swap in one place.
@@ -16,13 +21,15 @@
  */
 
 @theme inline {
-  /* SF Pro on Apple devices, Inter elsewhere. */
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Inter Variable', system-ui,
-    'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  /* Money pages: Instrument Sans carries the interface and every column of
+     figures; Fraunces (optical sizes) sets headlines and the big numbers. */
+  --font-sans: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
+  --color-rule: var(--rule);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
@@ -97,136 +104,146 @@
   :root {
     color-scheme: light;
     /* Grouped background (page) + secondary grouped background (cards). */
-    --background: #f2f2f7;
-    --foreground: #1d1d1f;
-    --card: #ffffff;
-    --card-foreground: #1d1d1f;
-    --popover: #ffffff;
-    --popover-foreground: #1d1d1f;
+    --background: #fff1e5;
+    --foreground: #33302e;
+    --card: #fff1e5;
+    --card-foreground: #33302e;
+    --popover: #fff8f2;
+    --popover-foreground: #33302e;
     /* Link/tint text (5.6:1 on white) and filled-button fill (4.6:1 w/ white). */
-    --primary: #0066cc;
-    --primary-solid: #0071e3;
-    --primary-foreground: #ffffff;
-    --secondary: #e9e9ee;
-    --secondary-foreground: #1d1d1f;
-    --muted: #ececf1;
-    --muted-foreground: #6e6e73;
-    --accent: #e8e8ed;
-    --accent-foreground: #1d1d1f;
-    --destructive: #d70015;
-    --destructive-foreground: #ffffff;
-    --border: #e1e1e6;
-    --input: #d1d1d6;
-    --ring: #0071e3;
-    --hairline-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.06), 0 2px 4px 0 rgb(0 0 0 / 0.04);
-    --hairline-shadow-hover: 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.08), 0 2px 4px 0 rgb(0 0 0 / 0.06);
-    --radius: 0.75rem;
+    --primary: #0f5499;
+    --primary-solid: #33302e;
+    --primary-foreground: #fff1e5;
+    --secondary: #f2dfcf;
+    --secondary-foreground: #33302e;
+    --muted: #f2dfcf;
+    --muted-foreground: #66605c;
+    --accent: #f5e3d4;
+    --accent-foreground: #33302e;
+    --destructive: #a50e3f;
+    --destructive-foreground: #fff1e5;
+    --border: #e6d9ce;
+    --input: #ccc1b7;
+    --ring: #0f5499;
+    --hairline-shadow: 0 0 0 1px rgb(51 48 46 / 0.22);
+    --hairline-shadow-hover: 0 0 0 1px rgb(51 48 46 / 0.4);
+    --radius: 0.375rem;
     /* Translucent bar material (tab bar / top bar). */
-    --bar: rgb(249 249 251 / 0.82);
+    --bar: rgb(255 241 229 / 0.92);
 
-    --sidebar: #f7f7fa;
-    --sidebar-foreground: #1d1d1f;
+    --sidebar: #f9e6d6;
+    --sidebar-foreground: #33302e;
 
     /* Apple "accessible" system tints: >= 4.5:1 on white. */
-    --income: #248a3d;
-    --income-foreground: #ffffff;
-    --income-subtle: #e4f4e8;
-    --expense: #d70015;
-    --expense-foreground: #ffffff;
-    --expense-subtle: #fde8ea;
-    --investment: #b25000;
-    --investment-foreground: #ffffff;
-    --investment-subtle: #fdeee2;
+    --income: #0a6b45;
+    --income-foreground: #fff1e5;
+    --income-subtle: #e2efdf;
+    --expense: #a50e3f;
+    --expense-foreground: #fff1e5;
+    --expense-subtle: #f8dcdc;
+    --investment: #9a4a00;
+    --investment-foreground: #fff1e5;
+    --investment-subtle: #f7e0c8;
 
-    --grid: #ececf0;
-    --axis: #c7c7cc;
-    --series-1: #257de0;
-    --series-2: #f47230;
-    --series-3: #00b894;
-    --series-4: #f2a600;
-    --series-5: #ee7fac;
-    --series-6: #008a17;
-    --series-7: #6a4ce2;
-    --series-8: #ec4647;
+    --rule: #33302e;
+    --grid: #ecdccf;
+    --axis: #33302e;
+    --series-1: #2867b2;
+    --series-2: #d3602b;
+    --series-3: #008c80;
+    --series-4: #a98000;
+    --series-5: #c24d7c;
+    --series-6: #4f8c1e;
+    --series-7: #7058c4;
+    --series-8: #c73b3b;
   }
 
   .dark {
     color-scheme: dark;
     /* Base (page) recedes; elevated (cards, sheets) advance. */
-    --background: #000000;
-    --foreground: #f5f5f7;
-    --card: #1c1c1e;
-    --card-foreground: #f5f5f7;
-    --popover: #2c2c2e;
-    --popover-foreground: #f5f5f7;
-    --primary: #2997ff;
-    --primary-solid: #0071e3;
-    --primary-foreground: #ffffff;
-    --secondary: #2c2c2e;
-    --secondary-foreground: #f5f5f7;
-    --muted: #2c2c2e;
-    --muted-foreground: #98989d;
-    --accent: #3a3a3c;
-    --accent-foreground: #f5f5f7;
-    --destructive: #ff6961;
-    --destructive-foreground: #000000;
-    --border: #2e2e31;
-    --input: #48484a;
-    --ring: #2997ff;
-    --hairline-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
-    --hairline-shadow-hover: 0 0 0 1px rgb(255 255 255 / 0.12);
-    --bar: rgb(22 22 24 / 0.8);
+    --background: #1a1714;
+    --foreground: #f2e6da;
+    --card: #1a1714;
+    --card-foreground: #f2e6da;
+    --popover: #2a2520;
+    --popover-foreground: #f2e6da;
+    --primary: #8cb8ec;
+    --primary-solid: #f2e6da;
+    --primary-foreground: #1a1714;
+    --secondary: #2a2520;
+    --secondary-foreground: #f2e6da;
+    --muted: #2a2520;
+    --muted-foreground: #b3a79b;
+    --accent: #332d27;
+    --accent-foreground: #f2e6da;
+    --destructive: #ff8aa6;
+    --destructive-foreground: #1a1714;
+    --border: #3a332d;
+    --input: #5a5149;
+    --ring: #8cb8ec;
+    --hairline-shadow: 0 0 0 1px rgb(242 230 218 / 0.2);
+    --hairline-shadow-hover: 0 0 0 1px rgb(242 230 218 / 0.36);
+    --bar: rgb(26 23 20 / 0.92);
 
-    --sidebar: #0f0f10;
-    --sidebar-foreground: #f5f5f7;
+    --sidebar: #14110f;
+    --sidebar-foreground: #f2e6da;
 
-    --income: #30d158;
-    --income-foreground: #000000;
-    --income-subtle: #163a20;
-    --expense: #ff6961;
-    --expense-foreground: #000000;
-    --expense-subtle: #42191a;
-    --investment: #ffb340;
-    --investment-foreground: #000000;
-    --investment-subtle: #3d2c12;
+    --income: #5fcb95;
+    --income-foreground: #1a1714;
+    --income-subtle: #1f3328;
+    --expense: #ff8aa6;
+    --expense-foreground: #1a1714;
+    --expense-subtle: #3d2129;
+    --investment: #f0a65a;
+    --investment-foreground: #1a1714;
+    --investment-subtle: #3a2a19;
 
-    --grid: #2c2c2e;
-    --axis: #48484a;
-    --series-1: #338ced;
-    --series-2: #e76624;
-    --series-3: #00a888;
-    --series-4: #d28e05;
-    --series-5: #e24d8b;
-    --series-6: #0aac23;
-    --series-7: #9887ef;
-    --series-8: #eb6263;
+    --rule: #f2e6da;
+    --grid: #2e2823;
+    --axis: #b3a79b;
+    --series-1: #5b9be6;
+    --series-2: #e97a45;
+    --series-3: #1fb5a5;
+    --series-4: #c2901a;
+    --series-5: #e072a0;
+    --series-6: #63a833;
+    --series-7: #9a86ec;
+    --series-8: #eb6767;
   }
 }
 
 /* iOS-style text styles (rem-based so browser text scaling works). */
 @utility text-large-title {
-  font-size: 1.875rem;
-  line-height: 2.25rem;
-  font-weight: 700;
-  letter-spacing: -0.022em;
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: 2.125rem;
+  line-height: 2.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 @utility text-title-2 {
-  font-size: 1.375rem;
-  line-height: 1.75rem;
-  font-weight: 700;
-  letter-spacing: -0.017em;
-}
-@utility text-title-3 {
-  font-size: 1.25rem;
-  line-height: 1.5625rem;
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: 1.5rem;
+  line-height: 1.875rem;
   font-weight: 600;
   letter-spacing: -0.015em;
 }
-@utility text-headline {
-  font-size: 1.0625rem;
-  line-height: 1.375rem;
+@utility text-title-3 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: 1.3125rem;
+  line-height: 1.625rem;
   font-weight: 600;
   letter-spacing: -0.01em;
+}
+@utility text-headline {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: 1.1875rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
 }
 @utility text-footnote {
   font-size: 0.8125rem;
@@ -235,6 +252,20 @@
 @utility text-caption {
   font-size: 0.75rem;
   line-height: 1rem;
+}
+
+/* Big figures: Fraunces at display optical size, proportional lining digits. */
+@utility font-figure {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 500;
+}
+
+/* A section of the page: opened by a heavy ink rule, never boxed. */
+@utility section-rule {
+  border-top: 2px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
 }
 
 /* Safe-area helpers (viewport-fit=cover is set in the root head). */
@@ -266,7 +297,6 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: 'cv11', 'ss01';
     overscroll-behavior-y: none;
   }
 

@@ -14,7 +14,7 @@ export function BudgetSummary({ items }: { items: BudgetOverviewItem[] }) {
   const { totalBudget, totalSpent, overallPct, overallOver, concerns } = summarizeBudgets(items)
 
   return (
-    <Card className="p-4 sm:p-6">
+    <Card className="pt-3 pb-5">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-headline">{t('dashboard.budgets.title')}</h2>
         <Link to="/budgets" className="text-sm font-medium text-primary">

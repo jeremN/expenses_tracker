@@ -47,7 +47,7 @@ export function MonthlyTrendChart({ data, year }: { data: MonthlySummaryRow[]; y
           : t('stats.trend.headlineNegative', { year })}
       </p>
 
-      <dl className="mt-4 grid grid-cols-3 gap-2">
+      <dl className="mt-4 grid grid-cols-3 divide-x divide-border border-y border-border [&>div]:px-3 [&>div:first-child]:pl-0">
         <Total label={t('stats.trend.totalIncome')} cents={income} />
         <Total label={t('stats.trend.totalSpent')} cents={spent} />
         <Total label={t('stats.trend.net')} cents={net} signed />
@@ -72,12 +72,12 @@ export function MonthlyTrendChart({ data, year }: { data: MonthlySummaryRow[]; y
 function Total({ label, cents, signed }: { label: string; cents: number; signed?: boolean }) {
   const { formatMoney, formatMoneyCompact } = useFormat()
   return (
-    <div className="min-w-0 rounded-xl bg-background/60 px-3 py-2.5 dark:bg-muted/50">
+    <div className="min-w-0 py-1">
       <dt className="truncate text-caption text-muted-foreground">{label}</dt>
       {/* Compact on phones (€21.6K) so three tiles fit; full value for VoiceOver and on wider screens. */}
       <dd
         className={cn(
-          'mt-0.5 truncate text-[0.9375rem] font-semibold sm:text-lg',
+          'font-figure mt-0.5 truncate text-[1.375rem] leading-tight tracking-[-0.02em] proportional-nums',
           signed && (cents < 0 ? 'text-expense' : 'text-income'),
         )}
         aria-label={formatMoney(cents)}
@@ -87,7 +87,7 @@ function Total({ label, cents, signed }: { label: string; cents: number; signed?
           {formatMoneyCompact(Math.abs(cents))}
         </span>
         <span className="hidden sm:inline">
-          <Amount cents={cents} tone={signed ? 'signed' : 'neutral'} sign={signed ? cents < 0 : false} className="proportional-nums" />
+          <Amount cents={cents} tone={signed ? 'signed' : 'neutral'} sign={signed ? cents < 0 : false} className="proportional-nums tracking-[-0.02em]" />
         </span>
       </dd>
     </div>

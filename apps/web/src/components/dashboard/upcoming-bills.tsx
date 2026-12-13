@@ -35,7 +35,7 @@ export function UpcomingBills({ items }: { items: UpcomingItem[] }) {
         <h2 id="upcoming-title" className="text-headline">{t('dashboard.upcoming.title')}</h2>
         <Link to="/recurring" className="text-sm font-medium text-primary">{t('dashboard.seeAll')}</Link>
       </div>
-      <div className="overflow-hidden rounded-2xl bg-card">
+      <div>
         {totalOut > 0 && (
           <p className="flex items-baseline justify-between gap-2 border-b border-border px-4 py-3 text-footnote text-muted-foreground">
             {t('dashboard.upcoming.totalOut')}

@@ -97,7 +97,7 @@ function TransfersPage() {
       />
 
       {data.transfers.length === 0 ? (
-        <Card className="flex flex-col items-center gap-1 px-6 py-12 text-center">
+        <Card className="flex flex-col items-center gap-1 py-12 text-center">
           <p className="text-sm font-medium">{t('transfers.page.empty')}</p>
           <p className="text-xs text-muted-foreground">{t('transfers.page.emptyHint')}</p>
         </Card>

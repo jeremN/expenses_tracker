@@ -33,8 +33,8 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-      { name: 'theme-color', content: '#f2f2f7', media: '(prefers-color-scheme: light)' },
-      { name: 'theme-color', content: '#000000', media: '(prefers-color-scheme: dark)' },
+      { name: 'theme-color', content: '#fff1e5', media: '(prefers-color-scheme: light)' },
+      { name: 'theme-color', content: '#1a1714', media: '(prefers-color-scheme: dark)' },
       { name: 'apple-mobile-web-app-capable', content: 'yes' },
       { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
       { title: 'Expenses Tracker' },

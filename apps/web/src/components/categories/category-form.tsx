@@ -19,15 +19,15 @@ import { cn } from '~/lib/utils'
 // The validated categorical palette (CVD-checked, fixed order) + a neutral.
 // Category colors appear beside chart labels, so presets stay distinguishable.
 const PRESET_COLORS = [
-  '#257de0', // blue
-  '#f47230', // orange
-  '#00b894', // aqua
-  '#f2a600', // yellow
-  '#ee7fac', // magenta
-  '#008a17', // green
-  '#6a4ce2', // violet
-  '#ec4647', // red
-  '#8e8e93', // gray
+  '#2867b2', // blue
+  '#d3602b', // orange
+  '#008c80', // teal
+  '#a98000', // ochre
+  '#c24d7c', // magenta
+  '#4f8c1e', // green
+  '#7058c4', // violet
+  '#c73b3b', // red
+  '#8a7f76', // gray
 ]
 
 interface CategoryFormProps {
@@ -42,7 +42,7 @@ export function CategoryForm({ defaultValues, onSubmit, isSubmitting }: Category
     resolver: useSchemaResolver(createCategorySchema),
     defaultValues: {
       name: defaultValues?.name ?? '',
-      color: defaultValues?.color ?? '#257de0',
+      color: defaultValues?.color ?? '#2867b2',
       icon: defaultValues?.icon ?? '',
     },
   })
@@ -93,11 +93,11 @@ export function CategoryForm({ defaultValues, onSubmit, isSubmitting }: Category
                     <Input
                       type="color"
                       className="h-10 w-14 cursor-pointer p-1"
-                      value={field.value ?? '#257de0'}
+                      value={field.value ?? '#2867b2'}
                       onChange={(e) => field.onChange(e.target.value)}
                     />
                     <Input
-                      placeholder="#257de0"
+                      placeholder="#2867b2"
                       value={field.value ?? ''}
                       onChange={(e) => field.onChange(e.target.value)}
                       className="flex-1"

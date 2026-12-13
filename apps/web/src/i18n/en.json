@@ -436,5 +436,15 @@
   "dashboard.upcoming.title": "Upcoming",
   "dashboard.upcoming.totalOut": "Going out this coming month",
   "dashboard.upcoming.tomorrow": "Tomorrow",
-  "dashboard.upcoming.inDays": "In {n} days"
+  "dashboard.upcoming.inDays": "In {n} days",
+  "dashboard.lede.before": "You have",
+  "dashboard.lede.after": "left this month",
+  "dashboard.lede.shortBefore": "You are",
+  "dashboard.lede.shortAfter": "short this month",
+  "dashboard.lede.up": "up {pct}%",
+  "dashboard.lede.down": "down {pct}%",
+  "dashboard.lede.on": "on {month}",
+  "dashboard.cameIn": "Came in",
+  "dashboard.wentOut": "Went out",
+  "dashboard.pace.today": "Today"
 }

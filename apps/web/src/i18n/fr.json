@@ -436,5 +436,15 @@
   "dashboard.upcoming.title": "À venir",
   "dashboard.upcoming.totalOut": "Sorties prévues ce mois-ci",
   "dashboard.upcoming.tomorrow": "Demain",
-  "dashboard.upcoming.inDays": "Dans {n} jours"
+  "dashboard.upcoming.inDays": "Dans {n} jours",
+  "dashboard.lede.before": "Il vous reste",
+  "dashboard.lede.after": "ce mois-ci",
+  "dashboard.lede.shortBefore": "Vous êtes à",
+  "dashboard.lede.shortAfter": "de découvert ce mois-ci",
+  "dashboard.lede.up": "soit {pct} % de plus",
+  "dashboard.lede.down": "soit {pct} % de moins",
+  "dashboard.lede.on": "qu'en {month}",
+  "dashboard.cameIn": "Rentrées",
+  "dashboard.wentOut": "Sorties",
+  "dashboard.pace.today": "Aujourd'hui"
 }

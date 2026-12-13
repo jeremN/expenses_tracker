@@ -21,31 +21,31 @@ export function NetWorthSummary({ netWorth, totalAssets, totalLiabilities, delta
   const { t } = useTranslation()
 
   return (
-    <Card className="relative p-5 sm:p-6">
+    <Card className="relative pt-3 pb-5">
       <Link
         to="/net-worth"
-        className="absolute inset-0 rounded-2xl focus-visible:outline-2"
+        className="absolute inset-0 focus-visible:outline-2"
         aria-label={`${t('dashboard.netWorth.title')} — ${t('dashboard.netWorth.viewAll')}`}
       />
       <div className="flex items-center justify-between">
-        <h2 className="text-footnote font-medium text-muted-foreground">
+        <h2 className="text-headline">
           {t('dashboard.netWorth.title')}
         </h2>
         <ChevronRight className="h-4 w-4 text-muted-foreground/60" aria-hidden />
       </div>
 
-      <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <Amount
           cents={netWorth}
           tone="neutral"
           sign={netWorth < 0}
-          className="text-3xl font-bold tracking-tight proportional-nums"
+          className="font-figure text-[2.5rem] leading-none tracking-[-0.03em] proportional-nums"
         />
         {delta !== null && delta !== 0 && (
           <span
             className={cn(
-              'inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-caption font-semibold',
-              delta > 0 ? 'bg-income-subtle text-income' : 'bg-expense-subtle text-expense',
+              'inline-flex items-center gap-1 text-footnote font-semibold',
+              delta > 0 ? 'text-income' : 'text-expense',
             )}
           >
             {delta > 0 ? <TrendingUp className="h-3 w-3" aria-hidden /> : <TrendingDown className="h-3 w-3" aria-hidden />}

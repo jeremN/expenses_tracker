@@ -50,7 +50,7 @@ export function RangeTrend({ points, label, defaultRange = '1Y' }: { points: Lin
   const flat = delta === null || delta === 0
 
   return (
-    <div className="rounded-2xl bg-card p-4 sm:p-6">
+    <div className="section-rule pt-3 pb-5">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="text-footnote text-muted-foreground">{t(`range.${range}.long`)}</p>

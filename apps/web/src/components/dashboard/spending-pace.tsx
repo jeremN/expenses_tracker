@@ -65,9 +65,9 @@ export function SpendingPace({ data }: { data: PaceData }) {
     ].filter(Boolean).join(' · ')
 
   return (
-    <section className="rounded-2xl bg-card p-4 sm:p-6" aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`} className="text-footnote font-medium text-muted-foreground">{t('dashboard.pace.title')}</h2>
-      <p className="mt-0.5 text-title-3 tabular-nums">{formatMoney(spent)}</p>
+    <section className="section-rule pt-3 pb-5" aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`} className="text-headline">{t('dashboard.pace.title')}</h2>
+      <p className="font-figure mt-0.5 text-[2rem] leading-tight tracking-[-0.02em] proportional-nums">{formatMoney(spent)}</p>
       {flat ? (
         <p className="mt-0.5 flex items-center gap-1 text-footnote text-muted-foreground">
           <Minus className="h-3.5 w-3.5" aria-hidden />
@@ -80,21 +80,7 @@ export function SpendingPace({ data }: { data: PaceData }) {
         </p>
       )}
 
-      {/* Legend: two series, line style carries identity too (solid vs dashed). */}
-      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-footnote text-muted-foreground" aria-hidden>
-        <span className="flex items-center gap-1.5">
-          <svg width="16" height="4"><line x1="0" x2="16" y1="2" y2="2" stroke="var(--series-1)" strokeWidth="2" strokeLinecap="round" /></svg>
-          {t('dashboard.pace.thisMonth')}
-        </span>
-        {hasBaseline && (
-          <span className="flex items-center gap-1.5">
-            <svg width="16" height="4"><line x1="0" x2="16" y1="2" y2="2" stroke="var(--muted-foreground)" strokeWidth="2" strokeDasharray="3 3" /></svg>
-            {t('dashboard.pace.lastMonth')}
-          </span>
-        )}
-      </div>
-
-      <div className="relative mt-3 pr-12" style={{ height: 170 }}>
+      <div className="relative mt-8 pr-12" style={{ height: 170 }}>
         <div className="pointer-events-none absolute inset-0" aria-hidden>
           {ticks.map((v) => (
             <span key={v} className="absolute right-0 -translate-y-1/2 text-[0.6875rem] tabular-nums text-muted-foreground" style={{ top: `${y(v)}%` }}>
@@ -122,12 +108,34 @@ export function SpendingPace({ data }: { data: PaceData }) {
             {hasBaseline && (
               <path d={path(previous)} fill="none" stroke="var(--muted-foreground)" strokeWidth="2" strokeDasharray="4 4" strokeLinejoin="round" vectorEffect="non-scaling-stroke" opacity="0.7" />
             )}
-            <path d={`${path(current)} L${x(today - 1)},100 L0,100 Z`} fill="var(--series-1)" opacity="0.1" />
             <path d={path(current)} fill="none" stroke="var(--series-1)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
             {active !== null && (
               <line x1={x(active)} x2={x(active)} y1="0" y2="100" stroke="var(--muted-foreground)" strokeWidth="1" vectorEffect="non-scaling-stroke" opacity="0.6" />
             )}
           </svg>
+
+          {/* Direct labels, as on a printed chart: each line is named where it
+              ends, so no legend is needed. Line style (solid vs dashed) repeats
+              the identity for anyone who can't tell the colors apart. */}
+          <span
+            aria-hidden
+            className={cn(
+              'pointer-events-none absolute -translate-y-[calc(100%+8px)] whitespace-nowrap text-caption font-semibold tabular-nums',
+              x(today - 1) > 55 ? '-translate-x-full' : '',
+            )}
+            style={{ left: `${x(today - 1)}%`, top: `${y(spent)}%` }}
+          >
+            {t('dashboard.pace.today')} · {formatMoney(spent)}
+          </span>
+          {hasBaseline && x(today - 1) < 70 && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute right-0 -translate-y-[calc(100%+6px)] whitespace-nowrap text-caption text-muted-foreground tabular-nums"
+              style={{ top: `${y(previous[previous.length - 1])}%` }}
+            >
+              {t('dashboard.pace.lastMonth')} · {formatMoney(previous[previous.length - 1])}
+            </span>
+          )}
 
           {/* "Today" marker on the current line */}
           <span

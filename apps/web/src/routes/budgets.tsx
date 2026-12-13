@@ -146,7 +146,7 @@ function BudgetsPage() {
       ) : (
         <>
           {totalBudget > 0 && (
-            <Card className="space-y-3 p-5">
+            <Card className="space-y-3 pt-3 pb-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="text-sm text-muted-foreground">
                   {t('budgets.summary', {

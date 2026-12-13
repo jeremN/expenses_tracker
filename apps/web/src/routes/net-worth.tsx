@@ -144,7 +144,7 @@ function NetWorthPage() {
       {/* Hero summary */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base font-medium">{t('netWorth.current')}</CardTitle>
+          <CardTitle className="text-headline">{t('netWorth.current')}</CardTitle>
         </CardHeader>
         <CardContent>
           {hasAccounts ? (
@@ -153,7 +153,7 @@ function NetWorthPage() {
                 cents={data.netWorth}
                 tone="neutral"
                 sign={data.netWorth < 0}
-                className="col-span-2 text-[2.5rem] leading-tight font-bold tracking-tight proportional-nums sm:text-5xl"
+                className="font-figure col-span-2 text-[3.25rem] leading-none tracking-[-0.035em] proportional-nums sm:text-6xl"
               />
               <div>
                 <p className="text-sm text-muted-foreground">{t('netWorth.assets')}</p>

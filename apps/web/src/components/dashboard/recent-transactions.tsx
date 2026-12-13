@@ -82,7 +82,7 @@ export function RecentTransactions({ transactions, limit = 8 }: RecentTransactio
       </div>
 
       {transactions.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-card py-10 text-center">
+        <div className="flex flex-col items-center justify-center gap-2 border-t border-border py-10 text-center">
           <Receipt className="h-6 w-6 text-muted-foreground" aria-hidden />
           <p className="text-sm text-muted-foreground">{t('dashboard.noTransactions')}</p>
         </div>
@@ -91,7 +91,7 @@ export function RecentTransactions({ transactions, limit = 8 }: RecentTransactio
           {groups.map(([day, items]) => (
             <div key={day}>
               <h3 className="px-1 pb-1.5 text-footnote font-medium text-muted-foreground">{dayLabel(day)}</h3>
-              <ul className="overflow-hidden rounded-2xl bg-card">
+              <ul className="border-t border-border">
                 {items.map((tx, i) => (
                   <li key={tx.id}>
                     <Link

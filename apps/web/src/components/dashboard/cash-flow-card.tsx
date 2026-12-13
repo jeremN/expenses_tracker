@@ -35,7 +35,7 @@ export function CashFlowCard({ data }: { data: MonthlySummary[] }) {
           })
 
   return (
-    <Card className="p-4 sm:p-6">
+    <Card className="pt-3 pb-5">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-headline">{t('dashboard.cashFlow')}</h2>
         <span className="text-footnote text-muted-foreground">{t('dashboard.lastSixMonths')}</span>

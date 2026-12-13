@@ -28,7 +28,7 @@ export function Sidebar({ className }: { className?: string }) {
       <div className="px-3 pb-2">
         <Link
           to="/transactions/new"
-          className="flex h-10 items-center justify-center gap-2 rounded-full bg-primary-solid text-[0.9375rem] font-semibold text-primary-foreground transition-colors hover:bg-primary-solid/90"
+          className="flex h-10 items-center justify-center gap-2 rounded-md bg-primary-solid text-[0.9375rem] font-semibold text-primary-foreground transition-colors hover:bg-primary-solid/90"
         >
           <Plus className="h-4 w-4" aria-hidden />
           {t('nav.addTransaction')}
@@ -38,7 +38,7 @@ export function Sidebar({ className }: { className?: string }) {
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-3" aria-label={t('nav.primary')}>
         {NAV_SECTIONS.map((section) => (
           <div key={section.labelKey}>
-            <h2 className="px-3 pb-1 text-caption font-medium uppercase tracking-wide text-muted-foreground">
+            <h2 className="mx-3 mb-1 border-t border-rule pt-2 font-display text-[0.9375rem] font-semibold">
               {t(section.labelKey)}
             </h2>
             <ul className="space-y-0.5">

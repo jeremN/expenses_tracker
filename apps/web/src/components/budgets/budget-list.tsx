@@ -60,7 +60,7 @@ function BudgetRow({ item, onSave }: { item: BudgetOverviewItem; onSave: BudgetL
   }
 
   return (
-    <li className="rounded-2xl bg-card p-4">
+    <li className="border-t border-border py-4 first:border-rule first:border-t-2">
       <div className="flex items-center justify-between gap-3">
         <span className="flex min-w-0 items-center gap-2 font-medium">
           <span

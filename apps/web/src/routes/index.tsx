@@ -171,14 +171,16 @@ interface DashboardData {
 
 function DashboardPage() {
   const data = Route.useLoaderData() as DashboardData
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
+  // Dateline, as on a front page: "Sunday 13 December".
+  const dateline = new Date().toLocaleDateString(locale === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
   const hasBudgets = data.budgetItems.some((i) => i.budget != null)
 
   return (
     <div className="space-y-5 sm:space-y-6">
       <PageHeader
         title={t('dashboard.title')}
-        subtitle={t('dashboard.subtitle')}
+        subtitle={<span className="inline-block first-letter:uppercase">{dateline}</span>}
         actions={
           <>
           <PrivacyToggle className="md:hidden" />
@@ -211,7 +213,7 @@ function DashboardPage() {
 
       {data.recentTransactions.length === 0 ? (
         /* First-run: teach the next action instead of three empty panels. */
-        <Card className="flex flex-col items-center gap-4 px-6 py-12 text-center">
+        <Card className="flex flex-col items-center gap-4 py-12 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-income-subtle text-income">
             <Plus className="h-6 w-6" />
           </span>

@@ -132,7 +132,7 @@ function StatsPage() {
     <div className="space-y-5 sm:space-y-6">
       <PageHeader title={t('stats.title')} subtitle={t('stats.subtitle')} />
 
-      <Card className="p-4 sm:p-6">
+      <Card className="pt-3 pb-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-headline">{t('stats.monthlyTrends')}</h2>
           <PeriodStepper
@@ -148,7 +148,7 @@ function StatsPage() {
         </div>
       </Card>
 
-      <Card className="p-4 sm:p-6">
+      <Card className="pt-3 pb-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-headline">{t('stats.categoryBreakdown')}</h2>
           <PeriodStepper

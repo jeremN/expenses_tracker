@@ -111,7 +111,6 @@ export function LineChart({ points, label, height = 200, showTable = true, class
             {ticks.map((v) => (
               <line key={v} x1="0" x2="100" y1={y(v)} y2={y(v)} stroke="var(--grid)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
             ))}
-            <path d={`${d} L100,100 L0,100 Z`} fill="var(--series-1)" opacity="0.1" />
             <path
               d={d}
               fill="none"

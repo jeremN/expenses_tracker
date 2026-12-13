@@ -20,7 +20,7 @@ export function AllocationBar({ accounts }: { accounts: Account[] }) {
   const top = slices[0]
 
   return (
-    <section className="rounded-2xl bg-card p-4 sm:p-6" aria-labelledby="allocation-title">
+    <section className="section-rule pt-3 pb-5" aria-labelledby="allocation-title">
       <h2 id="allocation-title" className="text-headline">{t('netWorth.allocation.title')}</h2>
       <p className="mt-0.5 text-footnote text-muted-foreground">
         {t('netWorth.allocation.headline', { share: pct(top.share), name: t(`netWorth.class.${top.key}`) })}

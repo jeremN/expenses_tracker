@@ -25,7 +25,7 @@ export function CategoryList({ categories, onEdit, onDelete }: CategoryListProps
   }
 
   return (
-    <ul className="overflow-hidden rounded-2xl bg-card">
+    <ul className="section-rule">
       {categories.map((category, idx) => (
         <li
           key={category.id}

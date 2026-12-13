@@ -27,11 +27,11 @@ export function SnapshotHistory({ snapshots, onDelete }: SnapshotHistoryProps) {
   }
 
   return (
-    <ul className="overflow-hidden rounded-2xl bg-card">
+    <ul>
       {snapshots.map((snapshot, idx) => (
         <li
           key={snapshot.id}
-          className={`flex min-h-12 items-center gap-3 py-1 pr-1 pl-4 ${idx > 0 ? 'border-t border-border' : ''}`}
+          className={`flex min-h-12 items-center gap-3 py-1 pr-1 ${idx > 0 ? 'border-t border-border' : ''}`}
         >
           <span className="w-24 shrink-0 text-sm text-muted-foreground">{formatDate(snapshot.date)}</span>
           <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{snapshot.note}</span>

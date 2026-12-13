@@ -39,7 +39,7 @@ export function RecurringList({ rules, onEdit, onDelete, onToggle }: RecurringLi
   }
 
   return (
-    <ul className="overflow-hidden rounded-2xl bg-card">
+    <ul className="section-rule">
       {rules.map(({ recurring_rules: rule, categories: category }, idx) => (
         <li key={rule.id} className={cn('flex items-center gap-2 py-3 pr-2 pl-4', idx > 0 && 'border-t border-border')}>
           <div className={cn('min-w-0 flex-1', !rule.isActive && 'opacity-60')}>

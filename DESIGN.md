@@ -1,140 +1,94 @@
 # Design
 
-Visual system for the Expenses Tracker. Calm, trustworthy, precise. Color strategy: **Restrained** (cool-slate neutrals + one accent). Light and dark are both first-class. All color in OKLCH. See [PRODUCT.md](PRODUCT.md) for strategy and principles.
+Visual system for the Expenses Tracker: **Money pages**, the money section of a weekend newspaper. Salmon paper and ink by day, a warm night edition after dark. Chosen by the owner from three directions (Money pages, Banknote, Riso print) against the previous grey, Apple-default look, which read as having no personality. See [PRODUCT.md](PRODUCT.md) for users, principles and accessibility commitments.
 
-## Mood
+Source of truth for values: `apps/web/src/styles/app.css`. This file explains the rules; the CSS holds the numbers.
 
-A quiet instrument panel for personal money. Cool, composed neutrals do most of the work; a single deep ink-blue accent marks actions, focus, and selection; gain and loss speak through calm semantic color reinforced by sign and icon. Generous breathing room on overview surfaces, honest density in tables. Numbers are set in a humanist monospace so columns align and figures read as measurements, not decoration.
+## What the world contributes
+
+This is a working tool (Impeccable's *Operate* mode), so the world lends four things only: **type, palette, density and one signature move**. Layout, navigation (sidebar on desktop, tab bar plus More sheet on phones) and controls stay the platform's standard ones.
+
+## Signature move
+
+**The figure inside the sentence.** The dashboard opens with a lede, not a tile: "You have **€6,142.11** left this month, up 227% on November." The amount is set large in Fraunces in the middle of the sentence. Charts are annotated the way a paper annotates them: lines are named where they end ("Today · €2,257.89", "Last month · €1,720.44"), so they need no legend. The dashboard subtitle is the dateline ("Sunday 13 December").
+
+Use the sentence form only where one number is the story (the dashboard hero). Elsewhere, a section title and a figure are enough.
+
+## Structure: rules, not cards
+
+- A **section** opens with a 2px ink rule (`section-rule` utility, or the `Card` component) and sits flush to the page gutter. No rounded boxes, no fills, no shadows.
+- Items inside a section are separated by **hairlines** (`border-border`). `Card item` gives one entry in a list of cards a hairline instead of the ink rule.
+- Never put a box inside a section. Split columns with a vertical hairline (`divide-x divide-border`).
+- Floating surfaces (menus, popovers, dialogs, tooltips) are the only lifted elements: `bg-popover` (a lighter paper) with the `shadow-popover` hairline and soft drop shadow.
 
 ## Color
 
-Cool-slate neutrals (hue ~260, very low chroma). Not warm cream, not pure black. Surfaces lift through lightness and hairline borders, not heavy shadow.
+Paper and ink, warm in both themes. All text pairs are at least 4.5:1, checked by script.
 
-### Neutrals & UI roles
-
-| Token | Light | Dark | Role |
-|---|---|---|---|
-| `--background` | `oklch(0.985 0.003 255)` | `oklch(0.171 0.008 262)` | App body |
-| `--foreground` | `oklch(0.205 0.012 261)` | `oklch(0.96 0.004 260)` | Primary ink |
-| `--card` | `oklch(0.999 0.001 255)` | `oklch(0.208 0.009 262)` | Card / content surface |
-| `--card-foreground` | `oklch(0.205 0.012 261)` | `oklch(0.96 0.004 260)` | Text on card |
-| `--popover` | `oklch(0.999 0.001 255)` | `oklch(0.225 0.009 262)` | Menus, dialogs |
-| `--popover-foreground` | `oklch(0.205 0.012 261)` | `oklch(0.96 0.004 260)` | Text on popover |
-| `--sidebar` | `oklch(0.97 0.004 258)` | `oklch(0.155 0.008 262)` | Second neutral layer (nav) |
-| `--primary` | `oklch(0.47 0.115 262)` | `oklch(0.7 0.12 262)` | Brand / primary action |
-| `--primary-foreground` | `oklch(0.99 0.002 255)` | `oklch(0.17 0.01 262)` | Text on primary |
-| `--secondary` | `oklch(0.965 0.005 258)` | `oklch(0.262 0.009 262)` | Secondary fill |
-| `--secondary-foreground` | `oklch(0.27 0.012 261)` | `oklch(0.95 0.004 260)` | Text on secondary |
-| `--muted` | `oklch(0.965 0.005 258)` | `oklch(0.245 0.008 262)` | Muted fill |
-| `--muted-foreground` | `oklch(0.495 0.016 258)` | `oklch(0.705 0.014 258)` | Secondary text (AA on bg) |
-| `--accent` | `oklch(0.955 0.008 258)` | `oklch(0.275 0.012 262)` | Hover fill / subtle highlight |
-| `--accent-foreground` | `oklch(0.27 0.012 261)` | `oklch(0.96 0.004 260)` | Text on accent |
-| `--border` | `oklch(0.916 0.006 256)` | `oklch(0.275 0.009 262)` | Hairline border |
-| `--input` | `oklch(0.916 0.006 256)` | `oklch(0.3 0.009 262)` | Input border |
-| `--ring` | `oklch(0.55 0.15 262)` | `oklch(0.7 0.13 262)` | Focus ring |
-| `--destructive` | `oklch(0.55 0.2 25)` | `oklch(0.68 0.18 23)` | Dangerous action |
-
-Note: in dark mode `--primary` is a lighter blue with **dark** `--primary-foreground` text, so primary buttons read as a calm glow, never neon. Verify all foreground/background pairs at AA before shipping.
-
-### Semantic finance roles
-
-Gain/loss/asset meaning. Always paired with a sign (`+` / `-`) and/or direction icon, never carried by hue alone (colorblind-safe).
-
-| Token | Light | Dark | Role |
-|---|---|---|---|
-| `--income` | `oklch(0.52 0.13 150)` | `oklch(0.74 0.15 152)` | Income / positive / gain |
-| `--income-foreground` | `oklch(0.985 0 0)` | `oklch(0.18 0.02 150)` | Text on income fill |
-| `--income-subtle` | `oklch(0.95 0.03 150)` | `oklch(0.26 0.04 152)` | Income tint background |
-| `--expense` | `oklch(0.555 0.17 25)` | `oklch(0.71 0.16 23)` | Expense / negative / loss |
-| `--expense-foreground` | `oklch(0.985 0 0)` | `oklch(0.18 0.02 25)` | Text on expense fill |
-| `--expense-subtle` | `oklch(0.955 0.025 25)` | `oklch(0.27 0.04 25)` | Expense tint background |
-| `--investment` | `oklch(0.62 0.11 75)` | `oklch(0.78 0.12 78)` | Investments / portfolio / assets |
-| `--investment-foreground` | `oklch(0.99 0 0)` | `oklch(0.2 0.03 75)` | Text on investment fill |
-| `--investment-subtle` | `oklch(0.955 0.03 80)` | `oklch(0.28 0.04 78)` | Investment tint background |
-
-`--income` and `--expense` are deliberately a step calmer than pure UI green/red (composure over alarm). When used as *text* on a card surface, use the values above; they clear 4.5:1. When used as large hero figures (≥24px), they have headroom.
-
-### Data visualization (categorical)
-
-Calm, colorblind-aware categorical ramp for charts and category aggregates. Not the neon shadcn defaults. User-defined category colors (stored as hex) take precedence; these are the fallback / aggregate palette.
-
-| Token | Light | Dark |
+| Role | Light | Dark (night edition) |
 |---|---|---|
-| `--chart-1` | `oklch(0.55 0.13 262)` | `oklch(0.7 0.13 262)` |
-| `--chart-2` | `oklch(0.6 0.12 200)` | `oklch(0.72 0.12 200)` |
-| `--chart-3` | `oklch(0.62 0.11 75)` | `oklch(0.78 0.12 78)` |
-| `--chart-4` | `oklch(0.55 0.14 320)` | `oklch(0.72 0.14 320)` |
-| `--chart-5` | `oklch(0.55 0.13 150)` | `oklch(0.74 0.14 152)` |
-| `--chart-6` | `oklch(0.6 0.05 258)` | `oklch(0.68 0.04 258)` |
+| Paper (`--background`, `--card`) | `#fff1e5` | `#1a1714` |
+| Lifted paper (`--popover`) | `#fff8f2` | `#2a2520` |
+| Nav layer (`--sidebar`) | `#f9e6d6` | `#14110f` |
+| Ink (`--foreground`, `--rule`) | `#33302e` (11.8:1) | `#f2e6da` (14.5:1) |
+| Secondary text (`--muted-foreground`) | `#66605c` (5.6:1) | `#b3a79b` (7.6:1) |
+| Links, focus, selection (`--primary`) | oxford `#0f5499` (6.9:1) | `#8cb8ec` (8.7:1) |
+| Primary button fill (`--primary-solid`) | ink `#33302e`, paper text | paper `#f2e6da`, ink text |
+| Income / gain | `#0a6b45` (5.9:1) | `#5fcb95` |
+| Expense / loss | claret `#a50e3f` (6.9:1) | `#ff8aa6` |
+| Investment | `#9a4a00` | `#f0a65a` |
+| Hairline (`--border`) | `#e6d9ce` | `#3a332d` |
+
+Rules:
+- Primary buttons are ink, not a brand color: the page's accent is the ink itself. Oxford blue is reserved for links, focus and selection.
+- Gain and loss are words and signs first ("up", "+", "−", arrows); color confirms them, never carries them alone.
+- No tinted pills for trends. A trend is colored text with an arrow.
+
+### Chart palette
+
+Categorical, fixed order, never cycled. Validated with the dataviz skill's validator against each paper: lightness band, chroma floor, CVD separation and normal-vision floor all pass, and every slot is at least 3:1 against its surface.
+
+| Slot | Light (on `#fff1e5`) | Dark (on `#1a1714`) |
+|---|---|---|
+| 1 | `#2867b2` | `#5b9be6` |
+| 2 | `#d3602b` | `#e97a45` |
+| 3 | `#008c80` | `#1fb5a5` |
+| 4 | `#a98000` | `#c2901a` |
+| 5 | `#c24d7c` | `#e072a0` |
+| 6 | `#4f8c1e` | `#63a833` |
+| 7 | `#7058c4` | `#9a86ec` |
+| 8 | `#c73b3b` | `#eb6767` |
+
+Lines are 2px with no area wash (a wash turns muddy on paper). Reference series are dashed in secondary ink. The baseline axis is ink; gridlines are faint (`--grid`). Category color presets in the category form use these slots.
 
 ## Typography
 
-Two families, contrast axis (humanist sans + humanist mono). Numerals are the signature.
+Two families with distinct jobs.
 
-- `--font-sans`: **Inter Variable**, with `system-ui` fallback. All UI text, headings, labels, body.
-- `--font-mono`: **IBM Plex Mono** (400/500/600), with `ui-monospace` fallback. All monetary figures, data-table amounts, chart axis numbers, dates in tables.
-- Apply `font-variant-numeric: tabular-nums` wherever numbers align in columns.
+- **Fraunces** (variable, optical sizes) for headlines and big figures. `text-large-title`, `text-title-2`, `text-title-3` and `text-headline` all set Fraunces 600. Big figures use the `font-figure` utility (Fraunces 500) plus `proportional-nums` and negative tracking stated at the call site.
+- **Instrument Sans** (variable) for everything else: interface text, labels, body, and every column of numbers, with `tabular-nums` so columns align.
 
-Fixed rem scale, ratio ~1.2 (product UI, not fluid):
+Rules:
+- Serif for what you read as a headline; sans for what you scan or operate.
+- Figures in lists and tables are never Fraunces. Fraunces numerals are proportional and won't align.
+- Headings use `text-wrap: balance`, paragraphs `text-wrap: pretty`.
+- No uppercase eyebrow labels above headings.
 
-| Use | Size | Weight | Notes |
-|---|---|---|---|
-| Hero figure (dashboard balance) | `2rem` (text-3xl) | 600 | mono, tabular |
-| Page title (h1) | `1.5rem` (text-2xl) | 600 | sans, `text-wrap: balance` |
-| Section / card title | `1rem` (text-base) | 600 | sans |
-| Body | `0.875rem` (text-sm) | 400 | sans, dense UI default |
-| Prose (settings, help) | `1rem` | 400 | cap 65–75ch |
-| Label / meta | `0.75rem` (text-xs) | 500 | sans, `--muted-foreground` |
-| Amount (table/list) | `0.875rem` | 500 | mono, tabular |
+## Shape and motion
 
-No all-caps body. No tracked uppercase eyebrows. Headings get weight, not decoration.
+- Radius is small and squared (`--radius: 0.375rem`). Buttons are `rounded-md`, not pills.
+- Motion is 150–250ms ease-out and only signals a change of state (a menu opening, the privacy icon swapping). Nothing counts up on load; nothing animates for decoration.
+- `prefers-reduced-motion` collapses all motion.
 
-## Spacing & layout
+## Navigation
 
-- 4px base unit; Tailwind scale.
-- Overview surfaces (dashboard) breathe: section gap `1.5rem`, card padding `1.25–1.5rem`.
-- Tables run denser: row height ~44px, cell padding `0.625rem 0.75rem`.
-- Sidebar: 240px (`w-60`) fixed on `md+`, bottom nav on mobile.
-- Content max-width for prose ~`72ch`; data surfaces full width.
-- Responsive is structural: collapse sidebar to bottom nav, summary cards `1 → 2 → 3` columns, dashboard chart row stacks below `lg`.
+- Tab bar: paper with a 2px ink rule on top. The active tab is ink and semibold; inactive tabs are secondary ink.
+- More sheet: plain ink icons (no colored iOS-style tiles), sections titled in Fraunces.
+- Sidebar: the nav paper layer, section names in Fraunces under a thin ink rule.
 
-## Elevation & borders
+## Don'ts
 
-Calm = hairline borders + very soft shadow, never heavy.
-
-- `--radius: 0.625rem` (10px). Inputs/buttons `radius-md` (~8px), cards `radius-lg` (10px).
-- Light surfaces lift with a 1px `--border` + `--shadow-soft: 0 1px 2px oklch(0.2 0.02 262 / 0.05), 0 2px 8px oklch(0.2 0.02 262 / 0.04)`.
-- Dark surfaces lift with lightness step + 1px border; shadow near-absent (shadows read poorly on dark).
-- No nested cards. No side-stripe borders. No glassmorphism.
-
-## Motion
-
-- Durations 150–220ms; easing `--ease-out: cubic-bezier(0.22, 1, 0.36, 1)` (ease-out-expo-ish). No bounce, no elastic.
-- Motion conveys state only: hover/press feedback, focus, menu/dialog enter, value changes, skeleton → content.
-- Optional: a single subtle count-up on the dashboard hero figure on first load, gated behind an already-visible value (never hide content waiting on it).
-- `@media (prefers-reduced-motion: reduce)`: crossfade or instant for every transition.
-
-## Iconography
-
-- Lucide, `1.5` stroke, sized `16` (`h-4 w-4`) inline, `20` for nav. One icon style throughout.
-- Direction semantics reinforce color: `arrow-up-right`/`trending-up` for income, `arrow-down-right`/`trending-down` for expense.
-
-## Components
-
-Earned familiarity: standard shadcn vocabulary, tuned. Every interactive element ships default / hover / focus-visible / active / disabled, plus loading and error where it applies.
-
-- **Buttons**: primary (brand fill), secondary (muted fill), ghost (text), destructive. One shape across the app.
-- **Cards**: hairline border, soft shadow (light) / lightness lift (dark), `1.25–1.5rem` padding. Title `text-base` 600. Never nested.
-- **Inputs / selects**: 1px `--input` border, `--ring` focus ring (2px offset), AA placeholder contrast.
-- **Tables**: zebra-free; hairline row separators; sticky header on long lists; amounts right-aligned, mono, tabular; income/expense signed and colored.
-- **Badges (categories)**: tint = category color at low alpha, text = category color darkened to AA, plus the category name (never color alone).
-- **Empty states**: teach the next action (e.g. "Add your first transaction"), not "nothing here." Skeletons for loading, not center spinners.
-- **Toasts**: sonner, semantic color matches the action; success/error reinforced with icon.
-
-## Accessibility
-
-- WCAG AA in both themes: body ≥4.5:1, large text ≥3:1, placeholders held to body contrast.
-- Colorblind-safe: gain/loss/asset always carry sign + icon + position, not hue alone; category badges always show the name.
-- Visible `--ring` focus on every interactive element; full keyboard nav.
-- Reduced-motion alternative for every animation.
-- Respect bilingual (en/fr) string length and multi-currency symbol widths.
+- No cards inside sections, no rounded tinted boxes for figures.
+- No gradients, glows or neon (PRODUCT.md anti-reference).
+- Don't use the ink rule for items inside a list; that's what hairlines are for.
+- Don't introduce a third typeface or a brand hue outside the tables above without updating this file.

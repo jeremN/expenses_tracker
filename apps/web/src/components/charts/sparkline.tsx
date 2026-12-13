@@ -24,7 +24,6 @@ export function Sparkline({ values, label, className }: SparklineProps) {
   return (
     <div className={cn('relative h-8 w-full', className)} role="img" aria-label={label}>
       <svg viewBox="0 0 100 32" preserveAspectRatio="none" className="h-full w-full overflow-visible" aria-hidden>
-        <path d={`${d} L100,32 L0,32 Z`} fill="var(--series-1)" opacity="0.1" />
         <path
           d={d}
           fill="none"

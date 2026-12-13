@@ -230,8 +230,8 @@ function AccountsPage() {
       />
 
       {data.accounts.length === 0 ? (
-        <Card className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-          <h2 className="text-lg font-semibold">{t('accounts.empty.title')}</h2>
+        <Card className="flex flex-col items-center gap-3 py-12 text-center">
+          <h2 className="text-headline">{t('accounts.empty.title')}</h2>
           <p className="max-w-md text-sm text-muted-foreground">{t('accounts.empty.subtitle')}</p>
           <Button onClick={() => setFormOpen(true)}>
             <Plus className="h-4 w-4" />
@@ -242,7 +242,7 @@ function AccountsPage() {
         <ul className="space-y-3">
           {data.accounts.map((account) => (
             <li key={account.id}>
-              <Card className="py-3 pr-2 pl-4 md:p-4">
+              <Card item className="py-3 md:py-4">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">

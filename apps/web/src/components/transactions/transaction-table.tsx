@@ -35,7 +35,7 @@ export function TransactionTable({ transactions, onEdit, onDelete }: Transaction
 
   if (transactions.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl bg-card p-12 text-center">
+      <div className="section-rule flex flex-col items-center justify-center py-12 text-center">
         <p className="text-lg font-medium text-muted-foreground">{t('transactions.empty.title')}</p>
         <p className="mt-1 text-sm text-muted-foreground">
           {t('transactions.empty.subtitle')}
@@ -47,7 +47,7 @@ export function TransactionTable({ transactions, onEdit, onDelete }: Transaction
   return (
     <>
     <MobileTransactionList transactions={transactions} onDelete={onDelete} />
-    <div className="hidden overflow-hidden rounded-2xl bg-card md:block">
+    <div className="hidden section-rule md:block">
       <Table>
         <TableHeader>
           <TableRow>
@@ -138,7 +138,7 @@ function MobileTransactionList({
       {groupByDay(transactions).map(([day, items]) => (
         <section key={day}>
           <h2 className="px-1 pb-1.5 text-footnote font-medium text-muted-foreground">{dayLabel(day)}</h2>
-          <ul className="overflow-hidden rounded-2xl bg-card">
+          <ul className="border-t border-rule">
             {items.map((tx, i) => (
               <li key={tx.id} className="flex items-center">
                 <Link

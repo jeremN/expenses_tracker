@@ -157,14 +157,14 @@ function InvestmentsPage() {
       {/* Portfolio Summary Card */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base font-medium">{t('investments.summary.title')}</CardTitle>
+          <CardTitle className="text-headline">{t('investments.summary.title')}</CardTitle>
         </CardHeader>
         <CardContent>
           {latestSnapshot ? (
             <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
               <div className="min-w-0">
                 <p className="text-sm text-muted-foreground">{t('investments.summary.currentValue')}</p>
-                <p className="text-[2.5rem] leading-tight font-bold tracking-tight proportional-nums">
+                <p className="font-figure text-[3.25rem] leading-none tracking-[-0.035em] proportional-nums">
                   {formatMoney(latestSnapshot.totalValue)}
                 </p>
               </div>
@@ -172,8 +172,8 @@ function InvestmentsPage() {
                 <div>
                   <p className="text-sm text-muted-foreground">{t('investments.summary.gainLoss')}</p>
                   <div
-                    className={`mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 ${
-                      gainLossPercent >= 0 ? 'bg-income-subtle text-income' : 'bg-expense-subtle text-expense'
+                    className={`mt-0.5 inline-flex items-center gap-1 font-semibold ${
+                      gainLossPercent >= 0 ? 'text-income' : 'text-expense'
                     }`}
                   >
                     {gainLossPercent >= 0 ? (
@@ -201,10 +201,10 @@ function InvestmentsPage() {
       <GrowthChart snapshots={snapshots} />
 
       {/* Snapshot History */}
-      <div>
-        <h2 className="mb-3 text-lg font-semibold">{t('investments.history.title')}</h2>
+      <section className="section-rule pt-3">
+        <h2 className="mb-1 text-headline">{t('investments.history.title')}</h2>
         <SnapshotHistory snapshots={snapshots} onDelete={setDeleteTarget} />
-      </div>
+      </section>
 
       {/* Create Snapshot Dialog */}
       <Dialog open={formOpen} onOpenChange={(open) => {

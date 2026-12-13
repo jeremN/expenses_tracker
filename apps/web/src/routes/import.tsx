@@ -219,11 +219,11 @@ function ImportPage() {
 
       {/* Success state */}
       {importResult ? (
-        <div className="rounded-2xl bg-card p-8 text-center">
+        <div className="section-rule py-8 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-income-subtle">
             <Check className="h-6 w-6 text-income" />
           </div>
-          <h2 className="text-lg font-semibold">{t('import.complete.title')}</h2>
+          <h2 className="text-headline">{t('import.complete.title')}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {t('import.result', {
               imported: importResult.imported,

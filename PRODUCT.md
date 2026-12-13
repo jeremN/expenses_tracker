@@ -18,7 +18,9 @@ Success is a tool the owner trusts at a glance: the numbers are unambiguous, the
 
 ## Brand Personality
 
-Calm, trustworthy, precise. The voice is quiet confidence: plain language, no hype, no urgency theater. Bank-grade composure without corporate stuffiness. Numbers are treated as instruments, not decoration; the interface earns trust by being legible and consistent rather than by being loud. Reference feel: Mercury and Copilot Money, calm fintech with generous breathing room, a single restrained accent, and confident, precise figures.
+Calm, trustworthy, precise, with a point of view. The voice is quiet confidence: plain language, no hype, no urgency theater. Bank-grade composure without corporate stuffiness. The interface earns trust by being legible and consistent rather than loud.
+
+Visual world (owner's choice, December 2026): **Money pages**, the money section of a weekend newspaper. Salmon paper and ink, serif headlines and big figures, sections marked by ink rules, and the month told as a sentence. The previous grey, Apple-default look was rejected as having no personality. Details in [DESIGN.md](DESIGN.md).
 
 ## Anti-references
 
