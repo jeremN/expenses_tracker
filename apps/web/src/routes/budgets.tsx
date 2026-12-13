@@ -16,6 +16,7 @@ import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
 import { runCapability, getBudgetOverviewCap, upsertBudgetCap, deleteBudgetCap } from '~/server/capabilities'
 import { sv } from '~/server/schema-validator'
+import { PageHeader } from '~/components/layout/page-header'
 
 const LOCALE_TAGS: Record<Locale, string> = { en: 'en-US', fr: 'fr-FR' }
 
@@ -127,13 +128,10 @@ function BudgetsPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t('budgets.title')}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t('budgets.subtitle')}</p>
-      </div>
+      <PageHeader title={t('budgets.title')} subtitle={t('budgets.subtitle')} />
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed p-12 text-center">
+        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed p-12 text-center">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-muted-foreground">
             <Tags className="h-5 w-5" />
           </span>

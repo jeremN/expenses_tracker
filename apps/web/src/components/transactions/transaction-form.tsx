@@ -101,23 +101,23 @@ export function TransactionForm({ categories, onSubmit, isSubmitting, defaultVal
           render={({ field }) => (
             <FormItem>
               <FormLabel>{t('transactions.field.type')}</FormLabel>
-              <div className="flex rounded-md border">
-                <Button
-                  type="button"
-                  variant={field.value === 'expense' ? 'default' : 'ghost'}
-                  className="flex-1 rounded-none rounded-l-md"
-                  onClick={() => field.onChange('expense')}
-                >
-                  {t('common.expense')}
-                </Button>
-                <Button
-                  type="button"
-                  variant={field.value === 'income' ? 'default' : 'ghost'}
-                  className="flex-1 rounded-none rounded-r-md"
-                  onClick={() => field.onChange('income')}
-                >
-                  {t('common.income')}
-                </Button>
+              <div role="radiogroup" aria-label={t('transactions.field.type')} className="flex rounded-xl bg-muted p-0.5">
+                {(['expense', 'income'] as const).map((ty) => (
+                  <button
+                    key={ty}
+                    type="button"
+                    role="radio"
+                    aria-checked={field.value === ty}
+                    onClick={() => field.onChange(ty)}
+                    className={
+                      field.value === ty
+                        ? 'h-10 flex-1 rounded-[0.625rem] bg-card text-[0.9375rem] font-semibold shadow-soft dark:bg-accent'
+                        : 'h-10 flex-1 rounded-[0.625rem] text-[0.9375rem] font-medium text-muted-foreground'
+                    }
+                  >
+                    {t(ty === 'expense' ? 'common.expense' : 'common.income')}
+                  </button>
+                ))}
               </div>
               <FormMessage />
             </FormItem>
@@ -140,7 +140,7 @@ export function TransactionForm({ categories, onSubmit, isSubmitting, defaultVal
                     type="text"
                     inputMode="decimal"
                     placeholder="0.00"
-                    className="pl-8 font-mono tabular-nums"
+                    className="pl-8 tabular-nums"
                     {...field}
                   />
                 </div>

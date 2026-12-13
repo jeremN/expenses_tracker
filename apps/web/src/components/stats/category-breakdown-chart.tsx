@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react'
-import { ChartTooltip } from '~/components/ui/chart-tooltip'
+import { useState } from 'react'
+import { ChartTable } from '~/components/charts/column-chart'
 import { useFormat } from '~/lib/format'
 import { useTranslation } from '~/i18n'
+import { cn } from '~/lib/utils'
 
 export type CategoryBreakdownRow = {
   category_id: number | null
@@ -10,116 +11,95 @@ export type CategoryBreakdownRow = {
   total: number
 }
 
-const DEFAULT_COLOR = '#94a3b8' // slate-400
-
+/**
+ * Ranked bars for spending by category. Categories are nominal, so every bar
+ * wears one series color (slot 1) — identity comes from the label and the
+ * category's own dot beside it, never from bar hue. Bars are thin with a 4px
+ * rounded data-end and square baseline; the amount is the one number at the
+ * end; the share lives in the tooltip/aria label and the table view.
+ */
 export function CategoryBreakdownChart({ data }: { data: CategoryBreakdownRow[] }) {
   const { t } = useTranslation()
   const { formatMoney } = useFormat()
-  // Hooks must precede the early return below (Rules of Hooks).
-  const barRef = useRef<HTMLDivElement>(null)
-  const [hover, setHover] = useState<{ x: number; y: number; label: string } | null>(null)
+  const [active, setActive] = useState<number | null>(null)
 
   if (data.length === 0) {
-    return (
-      <div className="flex items-center justify-center py-12 text-muted-foreground">
-        {t('stats.category.noData')}
-      </div>
-    )
+    return <p className="py-12 text-center text-sm text-muted-foreground">{t('stats.category.noData')}</p>
   }
 
-  const grandTotal = data.reduce((sum, row) => sum + row.total, 0)
-  const maxTotal = Math.max(...data.map((row) => row.total), 1)
-
-  function show(e: React.MouseEvent<HTMLDivElement>, label: string) {
-    const bar = barRef.current
-    if (!bar) return
-    const barRect = bar.getBoundingClientRect()
-    const r = e.currentTarget.getBoundingClientRect()
-    setHover({ x: r.left - barRect.left + r.width / 2, y: r.top - barRect.top, label })
-  }
+  const rows = [...data].sort((a, b) => b.total - a.total)
+  const grandTotal = rows.reduce((sum, row) => sum + row.total, 0)
+  const max = Math.max(rows[0]?.total ?? 1, 1)
+  const name = (r: CategoryBreakdownRow) => r.category_name ?? t('stats.uncategorized')
+  const share = (r: CategoryBreakdownRow) => (grandTotal > 0 ? Math.round((r.total / grandTotal) * 100) : 0)
 
   return (
-    <div className="space-y-4">
-      {/* Stacked bar overview */}
-      <div ref={barRef} className="relative">
-        <div className="h-6 w-full rounded-full overflow-hidden flex">
-          {data.map((row) => {
-            const percent = grandTotal > 0 ? (row.total / grandTotal) * 100 : 0
-            return (
-              <div
-                key={row.category_id ?? 'uncategorized'}
-                className="h-full transition-all"
-                style={{
-                  width: `${percent}%`,
-                  backgroundColor: row.category_color || DEFAULT_COLOR,
-                  minWidth: percent > 0 ? '2px' : '0',
-                }}
-                onMouseEnter={(e) =>
-                  show(e, `${row.category_name ?? t('stats.uncategorized')}: ${formatMoney(row.total)}`)
-                }
-                onMouseLeave={() => setHover(null)}
-              />
-            )
-          })}
-        </div>
-        {hover && (
-          <ChartTooltip visible x={hover.x} y={hover.y}>
-            {hover.label}
-          </ChartTooltip>
-        )}
-      </div>
+    <div>
+      <p className="text-sm text-muted-foreground">
+        {t('stats.category.headline', { name: name(rows[0]), pct: share(rows[0]) })}
+      </p>
 
-      {/* Category rows */}
-      <div className="space-y-3">
-        {data.map((row) => {
-          const percent = grandTotal > 0 ? (row.total / grandTotal) * 100 : 0
-          const barPercent = (row.total / maxTotal) * 100
-
+      <ul className="mt-4 space-y-3" onPointerLeave={() => setActive(null)}>
+        {rows.map((row, i) => {
+          const pct = share(row)
           return (
-            <div
-              key={row.category_id ?? 'uncategorized'}
-              className="grid grid-cols-[1fr_5rem_3.5rem] items-center gap-3"
-            >
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <div
-                    className="h-3 w-3 rounded-full shrink-0"
-                    style={{ backgroundColor: row.category_color || DEFAULT_COLOR }}
-                  />
-                  <span className="text-sm font-medium truncate">
-                    {row.category_name ?? t('stats.uncategorized')}
+            <li key={row.category_id ?? 'uncategorized'}>
+              <button
+                type="button"
+                className="group relative block w-full rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={`${name(row)}: ${formatMoney(row.total)}, ${pct}%`}
+                onPointerEnter={() => setActive(i)}
+                onPointerDown={() => setActive(i)}
+                onFocus={() => setActive(i)}
+                onBlur={() => setActive(null)}
+              >
+                <span className="flex items-center justify-between gap-3 text-sm">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span
+                      aria-hidden
+                      className="h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: row.category_color ?? 'var(--muted-foreground)' }}
+                    />
+                    <span className="truncate font-medium">{name(row)}</span>
+                    {active === i && (
+                      <span className="shrink-0 text-caption tabular-nums text-muted-foreground">{pct}%</span>
+                    )}
                   </span>
-                </div>
-                <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-all"
+                  <span className="shrink-0 font-semibold tabular-nums">{formatMoney(row.total)}</span>
+                </span>
+                <span className="mt-1.5 block h-2.5 w-full">
+                  <span
+                    data-mark
+                    className={cn(
+                      'block h-full rounded-r-[4px] transition-[width,filter] duration-500 ease-out',
+                      active === i && 'brightness-110',
+                    )}
                     style={{
-                      width: `${barPercent}%`,
-                      backgroundColor: row.category_color || DEFAULT_COLOR,
+                      width: `${Math.max((row.total / max) * 100, 1)}%`,
+                      backgroundColor: 'var(--series-1)',
                     }}
                   />
-                </div>
-              </div>
-
-              <span className="text-sm font-medium text-right tabular-nums">
-                {formatMoney(row.total)}
-              </span>
-
-              <span className="text-xs text-muted-foreground text-right tabular-nums">
-                {percent.toFixed(1)}%
-              </span>
-            </div>
+                </span>
+              </button>
+            </li>
           )
         })}
+      </ul>
+
+      <div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-sm">
+        <span className="font-medium text-muted-foreground">{t('stats.totalExpenses')}</span>
+        <span className="font-semibold tabular-nums">{formatMoney(grandTotal)}</span>
       </div>
 
-      {/* Total */}
-      <div className="flex items-center justify-between border-t pt-3">
-        <span className="text-sm font-medium text-muted-foreground">{t('stats.totalExpenses')}</span>
-        <span className="text-sm font-semibold tabular-nums">
-          {formatMoney(grandTotal)}
-        </span>
-      </div>
+      <ChartTable
+        caption={t('chart.table')}
+        columns={[t('transactions.field.amount'), t('stats.category.share')]}
+        rows={rows.map((r) => ({
+          key: String(r.category_id ?? 'none'),
+          label: name(r),
+          values: [formatMoney(r.total), `${share(r)}%`],
+        }))}
+      />
     </div>
   )
 }

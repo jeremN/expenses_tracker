@@ -60,28 +60,28 @@ function BudgetRow({ item, onSave }: { item: BudgetOverviewItem; onSave: BudgetL
   }
 
   return (
-    <li className="rounded-lg border bg-card p-4 shadow-soft">
+    <li className="rounded-2xl bg-card p-4">
       <div className="flex items-center justify-between gap-3">
-        <span className="flex items-center gap-2 font-medium">
+        <span className="flex min-w-0 items-center gap-2 font-medium">
           <span
             aria-hidden
             className="h-2.5 w-2.5 shrink-0 rounded-full"
             style={{ backgroundColor: item.categoryColor ?? 'var(--muted-foreground)' }}
           />
-          {item.categoryName}
+          <span className="truncate">{item.categoryName}</span>
         </span>
-        <span className="text-sm text-muted-foreground">
+        <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
           <Amount cents={item.spent} className="font-medium text-foreground" />
           {hasBudget && ` / ${formatMoney(item.budget!)}`}
         </span>
       </div>
 
       {hasBudget && (
-        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-secondary">
+        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted">
           <div
             className={cn(
               'h-full rounded-full transition-[width] duration-500 ease-out',
-              over ? 'bg-expense' : 'bg-primary',
+              over ? 'bg-expense' : pct > 0.8 ? 'bg-investment' : 'bg-primary-solid',
             )}
             style={{ width: `${Math.min(pct, 1) * 100}%` }}
           />
@@ -89,7 +89,7 @@ function BudgetRow({ item, onSave }: { item: BudgetOverviewItem; onSave: BudgetL
       )}
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <span className="text-xs">
+        <span className="text-footnote">
           {!hasBudget ? (
             <span className="text-muted-foreground">{t('budgets.noBudget')}</span>
           ) : over ? (
@@ -103,8 +103,8 @@ function BudgetRow({ item, onSave }: { item: BudgetOverviewItem; onSave: BudgetL
           )}
         </span>
 
-        <form onSubmit={submit} className="flex items-center gap-2">
-          <div className="relative w-32">
+        <form onSubmit={submit} className="flex w-full items-center gap-2 sm:w-auto">
+          <div className="relative flex-1 sm:w-36 sm:flex-none">
             <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
               {currencySymbol}
             </span>
@@ -115,10 +115,10 @@ function BudgetRow({ item, onSave }: { item: BudgetOverviewItem; onSave: BudgetL
               onChange={(e) => setDraft(e.target.value)}
               placeholder={t('budgets.placeholder')}
               aria-label={`${t('budgets.placeholder')} — ${item.categoryName}`}
-              className="h-9 pl-6 font-mono tabular-nums"
+              className="pl-7 tabular-nums"
             />
           </div>
-          <Button type="submit" size="sm" variant="outline" disabled={!dirty || saving}>
+          <Button type="submit" variant="outline" disabled={!dirty || saving}>
             {t('common.save')}
           </Button>
           {hasBudget && (

@@ -38,7 +38,7 @@ export function Amount({ cents, tone = 'neutral', sign, animate = false, classNa
   return (
     <span
       className={cn(
-        'font-mono tabular-nums tracking-tight',
+        ' tabular-nums tracking-tight',
         isIncome && 'text-income',
         isExpense && 'text-expense',
         className,

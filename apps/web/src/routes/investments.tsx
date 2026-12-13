@@ -31,6 +31,7 @@ import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
 import { runCapability, listInvestmentSnapshots, createInvestmentSnapshotCap, deleteInvestmentSnapshotCap } from '~/server/capabilities'
 import { sv } from '~/server/schema-validator'
+import { PageHeader, headerActionClass } from '~/components/layout/page-header'
 
 // --- Server Functions ---
 
@@ -140,18 +141,18 @@ function InvestmentsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t('investments.title')}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t('investments.subtitle')}
-          </p>
-        </div>
-        <Button onClick={() => setFormOpen(true)}>
+      <PageHeader
+        title={t('investments.title')}
+        subtitle={t('investments.subtitle')}
+        actions={
+          <>
+        <Button className={headerActionClass} onClick={() => setFormOpen(true)}>
           <Plus className="h-4 w-4" />
-          {t('investments.addSnapshot')}
+          <span className="max-sm:sr-only">{t('investments.addSnapshot')}</span>
         </Button>
-      </div>
+          </>
+        }
+      />
 
       {/* Portfolio Summary Card */}
       <Card>
@@ -160,27 +161,27 @@ function InvestmentsPage() {
         </CardHeader>
         <CardContent>
           {latestSnapshot ? (
-            <div className="flex items-baseline gap-6">
-              <div>
+            <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
+              <div className="min-w-0">
                 <p className="text-sm text-muted-foreground">{t('investments.summary.currentValue')}</p>
-                <p className="font-mono text-3xl font-semibold tabular-nums">
+                <p className="text-[2.5rem] leading-tight font-bold tracking-tight proportional-nums">
                   {formatMoney(latestSnapshot.totalValue)}
                 </p>
               </div>
               {gainLossPercent !== null && (
                 <div>
                   <p className="text-sm text-muted-foreground">{t('investments.summary.gainLoss')}</p>
-                  <div className="flex items-center gap-1">
+                  <div
+                    className={`mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 ${
+                      gainLossPercent >= 0 ? 'bg-income-subtle text-income' : 'bg-expense-subtle text-expense'
+                    }`}
+                  >
                     {gainLossPercent >= 0 ? (
-                      <TrendingUp className="h-4 w-4 text-income" />
+                      <TrendingUp className="h-4 w-4" aria-hidden />
                     ) : (
-                      <TrendingDown className="h-4 w-4 text-expense" />
+                      <TrendingDown className="h-4 w-4" aria-hidden />
                     )}
-                    <p
-                      className={`font-mono text-xl font-semibold tabular-nums ${
-                        gainLossPercent >= 0 ? 'text-income' : 'text-expense'
-                      }`}
-                    >
+                    <p className="text-[0.9375rem] font-semibold tabular-nums">
                       {gainLossPercent >= 0 ? '+' : ''}
                       {gainLossPercent.toFixed(2)}%
                     </p>

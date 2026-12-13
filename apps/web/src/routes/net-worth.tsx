@@ -19,6 +19,7 @@ import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
 import { runCapability, getNetWorth, listNetWorthSnapshots, createNetWorthSnapshotCap, deleteNetWorthSnapshotCap } from '~/server/capabilities'
 import { sv } from '~/server/schema-validator'
+import { PageHeader, headerActionClass } from '~/components/layout/page-header'
 
 // --- Server Functions ---
 
@@ -116,24 +117,26 @@ function NetWorthPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t('netWorth.title')}</h1>
-          <p className="text-sm text-muted-foreground">{t('netWorth.subtitle')}</p>
-        </div>
+      <PageHeader
+        title={t('netWorth.title')}
+        subtitle={t('netWorth.subtitle')}
+        actions={
+          <>
         <div className="flex items-center gap-2">
-          <Button variant="outline" asChild>
+          <Button className={headerActionClass} variant="outline" asChild>
             <Link to="/accounts">
               <Settings2 className="h-4 w-4" />
-              {t('netWorth.manageAccounts')}
+              <span className="max-sm:sr-only">{t('netWorth.manageAccounts')}</span>
             </Link>
           </Button>
-          <Button onClick={handleSnapshot} disabled={isBusy || !hasAccounts}>
+          <Button className={headerActionClass} onClick={handleSnapshot} disabled={isBusy || !hasAccounts}>
             <CameraIcon className="h-4 w-4" />
-            {t('netWorth.snapshotNow')}
+            <span className="max-sm:sr-only">{t('netWorth.snapshotNow')}</span>
           </Button>
         </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Hero summary */}
       <Card>
@@ -142,8 +145,14 @@ function NetWorthPage() {
         </CardHeader>
         <CardContent>
           {hasAccounts ? (
-            <div className="flex flex-wrap items-baseline gap-x-10 gap-y-3">
-              <Amount cents={data.netWorth} tone="signed" animate className="text-4xl font-semibold" />
+            <div className="grid grid-cols-2 items-baseline gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-10">
+              <Amount
+                cents={data.netWorth}
+                tone="neutral"
+                sign={data.netWorth < 0}
+                animate
+                className="col-span-2 text-[2.5rem] leading-tight font-bold tracking-tight proportional-nums sm:text-5xl"
+              />
               <div>
                 <p className="text-sm text-muted-foreground">{t('netWorth.assets')}</p>
                 <Amount cents={data.totalAssets} tone="neutral" className="text-xl font-semibold" />
@@ -184,22 +193,23 @@ function NetWorthPage() {
       {/* Snapshot history */}
       {data.snapshots.length > 0 && (
         <div>
-          <h2 className="mb-3 text-lg font-semibold">{t('netWorth.history')}</h2>
-          <Card className="divide-y">
+          <h2 className="mb-2 px-1 text-headline">{t('netWorth.history')}</h2>
+          <Card className="divide-y divide-border overflow-hidden">
             {data.snapshots.map((s) => (
-              <div key={s.id} className="flex items-center justify-between px-4 py-2.5">
+              <div key={s.id} className="flex min-h-12 items-center justify-between py-1 pr-1 pl-4">
                 <span className="text-sm text-muted-foreground">{formatDate(s.date)}</span>
-                <div className="flex items-center gap-3">
-                  <Amount cents={s.netWorth} tone="signed" className="text-sm font-medium" />
-                  <button
-                    type="button"
+                <div className="flex items-center gap-1">
+                  <Amount cents={s.netWorth} tone="neutral" sign={s.netWorth < 0} className="text-sm font-semibold" />
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => handleDeleteSnapshot(s.id)}
                     disabled={isBusy}
                     aria-label={t('netWorth.deleteSnapshot', { date: s.date })}
-                    className="text-muted-foreground transition-colors hover:text-expense"
+                    className="text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 className="h-4 w-4" />
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}
@@ -222,7 +232,7 @@ function AccountColumn({
   return (
     <div>
       <h3 className="mb-2 text-sm font-semibold text-muted-foreground">{title}</h3>
-      <Card className="divide-y">
+      <Card className="divide-y divide-border overflow-hidden">
         {accounts.map((a) => (
           <div key={a.id} className="flex items-center justify-between px-4 py-2.5">
             <span className="flex items-center gap-2 truncate text-sm">

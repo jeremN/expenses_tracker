@@ -19,6 +19,21 @@ export function formatMoney(
   }).format(cents / 100)
 }
 
+/** Compact currency for axes and tight labels: €1.2K, €12K, €1.3M. */
+export function formatMoneyCompact(
+  cents: number,
+  locale: Locale,
+  currency: Currency,
+): string {
+  const value = cents / 100
+  return new Intl.NumberFormat(TAGS[locale], {
+    style: 'currency',
+    currency,
+    notation: Math.abs(value) >= 10_000 ? 'compact' : 'standard',
+    maximumFractionDigits: Math.abs(value) >= 10_000 ? 1 : 0,
+  }).format(value)
+}
+
 /**
  * Format a stored 'YYYY-MM-DD' string as a locale short date.
  *
@@ -47,6 +62,7 @@ export function useFormat() {
   const { locale, currency } = useLocale()
   return {
     formatMoney: (cents: number) => formatMoney(cents, locale, currency),
+    formatMoneyCompact: (cents: number) => formatMoneyCompact(cents, locale, currency),
     formatDate: (iso: string) => formatDate(iso, locale),
     currencySymbol: currencySymbol(locale, currency),
   }

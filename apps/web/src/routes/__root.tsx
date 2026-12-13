@@ -13,6 +13,7 @@ import { MobileNav } from '~/components/layout/mobile-nav'
 import { ThemeProvider } from '~/components/theme-provider'
 import { LocaleProvider, parseAcceptLanguage, type Locale } from '~/i18n'
 import { Toaster } from 'sonner'
+import { useTheme } from '~/components/theme-provider'
 import { withServerFn } from '~/server/logger'
 
 const getInitialLocale = createServerFn({ method: 'GET' }).handler(
@@ -30,7 +31,11 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+      { name: 'theme-color', content: '#f2f2f7', media: '(prefers-color-scheme: light)' },
+      { name: 'theme-color', content: '#000000', media: '(prefers-color-scheme: dark)' },
+      { name: 'apple-mobile-web-app-capable', content: 'yes' },
+      { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
       { title: 'Expenses Tracker' },
     ],
     links: [{ rel: 'stylesheet', href: appCss }],
@@ -64,18 +69,33 @@ function RootDocument({
       <body>
         <LocaleProvider initial={locale}>
           <ThemeProvider>
-            <div className="flex min-h-screen">
+            <div className="flex min-h-dvh">
               <Sidebar className="hidden md:flex" />
-              <main className="flex-1 md:ml-60 p-6 pb-20 md:pb-6">
-                {children}
+              <main className="min-w-0 flex-1 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 md:ml-64 md:px-8 md:pt-8 md:pb-10">
+                <div className="mx-auto w-full max-w-5xl">{children}</div>
               </main>
               <MobileNav className="md:hidden" />
             </div>
+            <ToasterWithTheme />
           </ThemeProvider>
-          <Toaster richColors closeButton />
         </LocaleProvider>
         <Scripts />
       </body>
     </html>
+  )
+}
+
+/** Toasts sit above the tab bar on phones and follow the resolved theme. */
+function ToasterWithTheme() {
+  const { resolvedTheme } = useTheme()
+  return (
+    <Toaster
+      richColors
+      closeButton
+      theme={resolvedTheme}
+      position="top-center"
+      offset={{ top: 'max(12px, env(safe-area-inset-top))' }}
+      mobileOffset={{ top: 'max(12px, env(safe-area-inset-top))' }}
+    />
   )
 }

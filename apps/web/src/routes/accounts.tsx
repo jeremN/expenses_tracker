@@ -50,6 +50,8 @@ import {
   createHoldingCap,
   deleteHoldingCap,
 } from '~/server/capabilities'
+import { PageHeader, headerActionClass } from '~/components/layout/page-header'
+import { RowActions } from '~/components/ui/row-actions'
 
 // --- Server Functions (thin projections of capabilities) ---
 
@@ -208,22 +210,24 @@ function AccountsPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t('accounts.title')}</h1>
-          <p className="text-sm text-muted-foreground">{t('accounts.subtitle')}</p>
-        </div>
+      <PageHeader
+        title={t('accounts.title')}
+        subtitle={t('accounts.subtitle')}
+        actions={
+          <>
         <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={() => setTransferOpen(true)}>
+          <Button className={headerActionClass} variant="outline" onClick={() => setTransferOpen(true)}>
             <ArrowLeftRight className="h-4 w-4" />
-            {t('transfers.record')}
+            <span className="max-sm:sr-only">{t('transfers.record')}</span>
           </Button>
-          <Button onClick={() => setFormOpen(true)}>
+          <Button className={headerActionClass} onClick={() => setFormOpen(true)}>
             <Plus className="h-4 w-4" />
-            {t('accounts.add')}
+            <span className="max-sm:sr-only">{t('accounts.add')}</span>
           </Button>
         </div>
-      </div>
+          </>
+        }
+      />
 
       {data.accounts.length === 0 ? (
         <Card className="flex flex-col items-center gap-3 px-6 py-12 text-center">
@@ -238,8 +242,8 @@ function AccountsPage() {
         <ul className="space-y-3">
           {data.accounts.map((account) => (
             <li key={account.id}>
-              <Card className="p-4">
-                <div className="flex items-center justify-between gap-3">
+              <Card className="py-3 pr-2 pl-4 md:p-4">
+                <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       {account.color && (
@@ -257,22 +261,23 @@ function AccountsPage() {
                       {account.institution ? ` · ${account.institution}` : ''}
                     </p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-3">
+                  <div className="flex shrink-0 items-center gap-1 md:gap-3">
                     <Amount cents={account.currentValue} tone="neutral" className="font-semibold" />
-                    <div className="flex items-center gap-1">
-                      <IconButton label={t('accounts.historyAction')} onClick={() => openHistory(account)}>
-                        <History className="h-4 w-4" />
-                      </IconButton>
-                      <IconButton label={t('accounts.reconcileAction')} onClick={() => { setReconcileTarget(account); setReconcileValue((account.currentValue / 100).toString()) }}>
-                        <Scale className="h-4 w-4" />
-                      </IconButton>
-                      <IconButton label={t('accounts.editAction')} onClick={() => setEditTarget(account)}>
-                        <Pencil className="h-4 w-4" />
-                      </IconButton>
-                      <IconButton label={t('accounts.deleteAction')} onClick={() => setDeleteTarget(account)} danger>
-                        <Trash2 className="h-4 w-4" />
-                      </IconButton>
-                    </div>
+                    <RowActions
+                      actions={[
+                        { label: t('accounts.historyAction'), icon: History, onSelect: () => openHistory(account) },
+                        {
+                          label: t('accounts.reconcileAction'),
+                          icon: Scale,
+                          onSelect: () => {
+                            setReconcileTarget(account)
+                            setReconcileValue((account.currentValue / 100).toString())
+                          },
+                        },
+                        { label: t('accounts.editAction'), icon: Pencil, onSelect: () => setEditTarget(account) },
+                        { label: t('accounts.deleteAction'), icon: Trash2, onSelect: () => setDeleteTarget(account), destructive: true },
+                      ]}
+                    />
                   </div>
                 </div>
 
@@ -430,25 +435,5 @@ function AccountsPage() {
         </DialogContent>
       </Dialog>
     </div>
-  )
-}
-
-function IconButton({
-  label, onClick, danger, children,
-}: {
-  label: string
-  onClick: () => void
-  danger?: boolean
-  children: React.ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      className={`rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent ${danger ? 'hover:text-expense' : 'hover:text-foreground'}`}
-    >
-      {children}
-    </button>
   )
 }

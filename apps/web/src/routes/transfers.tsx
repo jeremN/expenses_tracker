@@ -22,6 +22,7 @@ import { withServerFn } from '~/server/logger'
 import { runCapability, listAccounts, listTransfers } from '~/server/capabilities'
 import { useTranslation } from '~/i18n'
 import { translateApiError } from '~/i18n/errors'
+import { PageHeader, headerActionClass } from '~/components/layout/page-header'
 
 const getServerTransfers = createServerFn({ method: 'GET' }).handler(
   withServerFn('server-fn:getServerTransfers', async () => {
@@ -82,16 +83,18 @@ function TransfersPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t('transfers.page.title')}</h1>
-          <p className="text-sm text-muted-foreground">{t('transfers.page.subtitle')}</p>
-        </div>
-        <Button onClick={() => setTransferOpen(true)}>
+      <PageHeader
+        title={t('transfers.page.title')}
+        subtitle={t('transfers.page.subtitle')}
+        actions={
+          <>
+        <Button className={headerActionClass} onClick={() => setTransferOpen(true)}>
           <ArrowLeftRight className="h-4 w-4" />
-          {t('transfers.new.title')}
+          <span className="max-sm:sr-only">{t('transfers.new.title')}</span>
         </Button>
-      </div>
+          </>
+        }
+      />
 
       {data.transfers.length === 0 ? (
         <Card className="flex flex-col items-center gap-1 px-6 py-12 text-center">

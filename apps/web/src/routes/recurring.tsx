@@ -26,6 +26,7 @@ import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
 import { runCapability, listRecurringRules, listCategories, createRecurringRuleCap, updateRecurringRuleCap, deleteRecurringRuleCap } from '~/server/capabilities'
 import { sv, svWithId } from '~/server/schema-validator'
+import { PageHeader, headerActionClass } from '~/components/layout/page-header'
 
 // --- Server Functions ---
 
@@ -160,18 +161,18 @@ function RecurringPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t('recurring.title')}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t('recurring.subtitle')}
-          </p>
-        </div>
-        <Button onClick={openCreate}>
+      <PageHeader
+        title={t('recurring.title')}
+        subtitle={t('recurring.subtitle')}
+        actions={
+          <>
+        <Button className={headerActionClass} onClick={openCreate}>
           <Plus className="h-4 w-4" />
-          {t('recurring.add')}
+          <span className="max-sm:sr-only">{t('recurring.add')}</span>
         </Button>
-      </div>
+          </>
+        }
+      />
 
       {/* Recurring Rules List */}
       <RecurringList

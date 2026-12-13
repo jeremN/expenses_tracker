@@ -160,7 +160,7 @@ export function PreviewTable({
                     </TableCell>
                     <TableCell
                       className={cn(
-                        'whitespace-nowrap text-right font-mono text-sm font-medium tabular-nums',
+                        'whitespace-nowrap text-right text-sm font-medium tabular-nums',
                         isIncome ? 'text-income' : 'text-expense',
                       )}
                     >

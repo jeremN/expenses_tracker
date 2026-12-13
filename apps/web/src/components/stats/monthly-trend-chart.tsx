@@ -1,5 +1,9 @@
+import { ColumnChart } from '~/components/charts/column-chart'
+import { monthLabel } from '~/components/charts/scale'
+import { Amount } from '~/components/ui/amount'
 import { useFormat } from '~/lib/format'
 import { useTranslation } from '~/i18n'
+import { cn } from '~/lib/utils'
 
 export type MonthlySummaryRow = {
   month: string
@@ -8,98 +12,84 @@ export type MonthlySummaryRow = {
   balance: number
 }
 
-export function MonthlyTrendChart({ data }: { data: MonthlySummaryRow[] }) {
-  const { t } = useTranslation()
-  const { formatMoney } = useFormat()
-
-  function getMonthLabel(month: string): string {
-    // month is like "2026-03"
-    const mm = month.split('-')[1] ?? ''
-    return mm ? t(`common.month.short.${mm}`) : month
-  }
+/** A year of income vs spending: headline takeaway, three totals, 12 columns. */
+export function MonthlyTrendChart({ data, year }: { data: MonthlySummaryRow[]; year: number }) {
+  const { t, locale } = useTranslation()
+  const { formatMoney, formatMoneyCompact } = useFormat()
 
   if (data.length === 0) {
-    return (
-      <div className="flex items-center justify-center py-12 text-muted-foreground">
-        {t('stats.trend.noData')}
-      </div>
-    )
+    return <p className="py-12 text-center text-sm text-muted-foreground">{t('stats.trend.noData')}</p>
   }
 
-  // Find max value for scaling bars
-  const maxValue = Math.max(
-    ...data.flatMap((row) => [Math.abs(row.income), Math.abs(row.expenses)]),
-    1,
-  )
+  const byMonth = new Map(data.map((r) => [r.month, r]))
+  const rows = Array.from({ length: 12 }, (_, i) => {
+    const key = `${year}-${String(i + 1).padStart(2, '0')}`
+    const r = byMonth.get(key)
+    return {
+      key,
+      label: monthLabel(key, locale).slice(0, 3),
+      fullLabel: monthLabel(key, locale, 'long'),
+      values: { income: r?.income ?? 0, expenses: r?.expenses ?? 0 },
+    }
+  })
+
+  const income = data.reduce((s, r) => s + r.income, 0)
+  const spent = data.reduce((s, r) => s + r.expenses, 0)
+  const net = income - spent
+  const now = new Date()
+  const currentIndex = year === now.getFullYear() ? now.getMonth() : undefined
 
   return (
-    <div className="space-y-2">
-      {/* Legend */}
-      <div className="flex items-center gap-4 text-sm text-muted-foreground pb-2">
-        <div className="flex items-center gap-1.5">
-          <div className="h-3 w-3 rounded-sm bg-income" />
-          <span>{t('common.income')}</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <div className="h-3 w-3 rounded-sm bg-expense" />
-          <span>{t('common.expense')}</span>
-        </div>
-      </div>
+    <div>
+      <p className="text-sm text-muted-foreground">
+        {net >= 0 && income > 0
+          ? t('stats.trend.headline', { pct: Math.round((net / income) * 100), year })
+          : t('stats.trend.headlineNegative', { year })}
+      </p>
 
-      {/* Bars */}
-      <div className="space-y-3">
-        {data.map((row) => {
-          const incomePercent = (row.income / maxValue) * 100
-          const expensePercent = (row.expenses / maxValue) * 100
-          const net = row.balance
+      <dl className="mt-4 grid grid-cols-3 gap-2">
+        <Total label={t('stats.trend.totalIncome')} cents={income} />
+        <Total label={t('stats.trend.totalSpent')} cents={spent} />
+        <Total label={t('stats.trend.net')} cents={net} signed />
+      </dl>
 
-          return (
-            <div
-              key={row.month}
-              className="grid grid-cols-[3rem_1fr_6rem] items-center gap-3 transition-colors hover:bg-muted/50 rounded-md -mx-2 px-2 py-0.5"
-            >
-              <span className="text-sm font-medium text-muted-foreground">
-                {getMonthLabel(row.month)}
-              </span>
+      <ColumnChart
+        className="mt-5"
+        series={[
+          { key: 'income', label: t('common.income'), color: 'var(--series-1)' },
+          { key: 'expenses', label: t('common.expense'), color: 'var(--series-2)' },
+        ]}
+        data={rows}
+        formatValue={formatMoney}
+        formatTick={formatMoneyCompact}
+        defaultIndex={currentIndex}
+        height={200}
+      />
+    </div>
+  )
+}
 
-              <div className="space-y-1">
-                {/* Income bar */}
-                <div className="flex items-center gap-2">
-                  <div className="h-4 w-full rounded-sm bg-muted overflow-hidden">
-                    <div
-                      className="h-full rounded-sm bg-income transition-all"
-                      style={{ width: `${incomePercent}%` }}
-                    />
-                  </div>
-                  <span className="w-20 text-right font-mono text-xs tabular-nums text-muted-foreground">
-                    {formatMoney(row.income)}
-                  </span>
-                </div>
-                {/* Expense bar */}
-                <div className="flex items-center gap-2">
-                  <div className="h-4 w-full rounded-sm bg-muted overflow-hidden">
-                    <div
-                      className="h-full rounded-sm bg-expense transition-all"
-                      style={{ width: `${expensePercent}%` }}
-                    />
-                  </div>
-                  <span className="w-20 text-right font-mono text-xs tabular-nums text-muted-foreground">
-                    {formatMoney(row.expenses)}
-                  </span>
-                </div>
-              </div>
-
-              <span
-                className={`text-right font-mono text-sm font-medium tabular-nums ${
-                  net >= 0 ? 'text-income' : 'text-expense'
-                }`}
-              >
-                {net >= 0 ? '+' : '−'}{formatMoney(Math.abs(net))}
-              </span>
-            </div>
-          )
-        })}
-      </div>
+function Total({ label, cents, signed }: { label: string; cents: number; signed?: boolean }) {
+  const { formatMoney, formatMoneyCompact } = useFormat()
+  return (
+    <div className="min-w-0 rounded-xl bg-background/60 px-3 py-2.5 dark:bg-muted/50">
+      <dt className="truncate text-caption text-muted-foreground">{label}</dt>
+      {/* Compact on phones (€21.6K) so three tiles fit; full value for VoiceOver and on wider screens. */}
+      <dd
+        className={cn(
+          'mt-0.5 truncate text-[0.9375rem] font-semibold sm:text-lg',
+          signed && (cents < 0 ? 'text-expense' : 'text-income'),
+        )}
+        aria-label={formatMoney(cents)}
+      >
+        <span className="sm:hidden">
+          {signed && cents < 0 ? '−' : ''}
+          {formatMoneyCompact(Math.abs(cents))}
+        </span>
+        <span className="hidden sm:inline">
+          <Amount cents={cents} tone={signed ? 'signed' : 'neutral'} sign={signed ? cents < 0 : false} className="proportional-nums" />
+        </span>
+      </dd>
     </div>
   )
 }

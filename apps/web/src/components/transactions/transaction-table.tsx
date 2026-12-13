@@ -1,5 +1,14 @@
 import type { Transaction } from '@tracker/shared'
-import { Pencil, Trash2, RefreshCw } from 'lucide-react'
+import { Pencil, Trash2, RefreshCw, MoreHorizontal } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '~/components/ui/dropdown-menu'
+import { TxIcon, groupByDay, useDayLabel } from '~/components/dashboard/recent-transactions'
+import { cn } from '~/lib/utils'
 import { Button } from '~/components/ui/button'
 import { Badge } from '~/components/ui/badge'
 import { Amount } from '~/components/ui/amount'
@@ -26,7 +35,7 @@ export function TransactionTable({ transactions, onEdit, onDelete }: Transaction
 
   if (transactions.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
+      <div className="flex flex-col items-center justify-center rounded-2xl bg-card p-12 text-center">
         <p className="text-lg font-medium text-muted-foreground">{t('transactions.empty.title')}</p>
         <p className="mt-1 text-sm text-muted-foreground">
           {t('transactions.empty.subtitle')}
@@ -36,7 +45,9 @@ export function TransactionTable({ transactions, onEdit, onDelete }: Transaction
   }
 
   return (
-    <div className="rounded-md border">
+    <>
+    <MobileTransactionList transactions={transactions} onDelete={onDelete} />
+    <div className="hidden overflow-hidden rounded-2xl bg-card md:block">
       <Table>
         <TableHeader>
           <TableRow>
@@ -107,6 +118,80 @@ export function TransactionTable({ transactions, onEdit, onDelete }: Transaction
           ))}
         </TableBody>
       </Table>
+    </div>
+    </>
+  )
+}
+
+/** Phone layout: inset-grouped list by day; row → edit, ⋯ → delete. */
+function MobileTransactionList({
+  transactions,
+  onDelete,
+}: {
+  transactions: Transaction[]
+  onDelete: (transaction: Transaction) => void
+}) {
+  const { t } = useTranslation()
+  const dayLabel = useDayLabel()
+  return (
+    <div className="space-y-4 md:hidden">
+      {groupByDay(transactions).map(([day, items]) => (
+        <section key={day}>
+          <h2 className="px-1 pb-1.5 text-footnote font-medium text-muted-foreground">{dayLabel(day)}</h2>
+          <ul className="overflow-hidden rounded-2xl bg-card">
+            {items.map((tx, i) => (
+              <li key={tx.id} className="flex items-center">
+                <Link
+                  to="/transactions/$id/edit"
+                  params={{ id: String(tx.id) }}
+                  className="flex min-h-14 min-w-0 flex-1 items-center gap-3 pl-3 active:bg-accent"
+                >
+                  <TxIcon type={tx.type} color={tx.category?.color} />
+                  <div className={cn('flex min-h-14 min-w-0 flex-1 items-center gap-2 py-2', i > 0 && 'border-t border-border')}>
+                    <div className="min-w-0 flex-1">
+                      <p className="flex items-center gap-1.5 truncate text-[0.9375rem] font-medium">
+                        <span className="truncate">{tx.description || t('dashboard.untitled')}</span>
+                        {tx.recurringId && (
+                          <RefreshCw className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-label={t('transactions.recurringBadge')} />
+                        )}
+                      </p>
+                      {tx.category && (
+                        <p className="truncate text-footnote text-muted-foreground">{tx.category.name}</p>
+                      )}
+                    </div>
+                    <Amount
+                      cents={tx.amount}
+                      tone={tx.type === 'income' ? 'income' : 'expense'}
+                      className="shrink-0 text-[0.9375rem] font-semibold"
+                    />
+                  </div>
+                </Link>
+                <div className={cn('flex min-h-14 items-center self-stretch pr-1', i > 0 && 'border-t border-border')}>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label={t('common.actions')}>
+                        <MoreHorizontal className="h-5 w-5" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem asChild>
+                        <Link to="/transactions/$id/edit" params={{ id: String(tx.id) }}>
+                          <Pencil className="h-4 w-4" />
+                          {t('transactions.editAction')}
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => onDelete(tx)}>
+                        <Trash2 className="h-4 w-4" />
+                        {t('transactions.deleteAction')}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   )
 }

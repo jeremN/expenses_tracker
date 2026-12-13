@@ -1,6 +1,6 @@
 import type { Category } from '@tracker/shared'
 import { Pencil, Trash2 } from 'lucide-react'
-import { Button } from '~/components/ui/button'
+import { RowActions } from '~/components/ui/row-actions'
 import { useTranslation } from '~/i18n'
 import { CategoryIcon } from '~/lib/category-icon'
 
@@ -15,7 +15,7 @@ export function CategoryList({ categories, onEdit, onDelete }: CategoryListProps
 
   if (categories.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed p-12 text-center">
         <p className="text-lg font-medium text-muted-foreground">{t('categories.empty.title')}</p>
         <p className="mt-1 text-sm text-muted-foreground">
           {t('categories.empty.subtitle')}
@@ -25,13 +25,13 @@ export function CategoryList({ categories, onEdit, onDelete }: CategoryListProps
   }
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {categories.map((category) => (
-        <div
+    <ul className="overflow-hidden rounded-2xl bg-card">
+      {categories.map((category, idx) => (
+        <li
           key={category.id}
-          className="flex items-center justify-between rounded-lg border bg-card p-4 shadow-sm"
+          className={`flex min-h-14 items-center justify-between gap-2 py-2 pr-2 pl-4 ${idx > 0 ? 'border-t border-border' : ''}`}
         >
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             {(() => {
               // Guard the hex-alpha suffix: only a 6-digit hex takes the '20'
               // alpha; anything else falls back so a stray value can't render a
@@ -48,29 +48,22 @@ export function CategoryList({ categories, onEdit, onDelete }: CategoryListProps
                 </span>
               )
             })()}
-            <p className="font-medium">{category.name}</p>
+            <p className="truncate font-medium">{category.name}</p>
           </div>
 
-          <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => onEdit(category)}
-              aria-label={t('categories.editAction', { name: category.name })}
-            >
-              <Pencil className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => onDelete(category)}
-              aria-label={t('categories.deleteAction', { name: category.name })}
-            >
-              <Trash2 className="h-4 w-4 text-destructive" />
-            </Button>
-          </div>
-        </div>
+          <RowActions
+            actions={[
+              { label: t('categories.editAction', { name: category.name }), icon: Pencil, onSelect: () => onEdit(category) },
+              {
+                label: t('categories.deleteAction', { name: category.name }),
+                icon: Trash2,
+                onSelect: () => onDelete(category),
+                destructive: true,
+              },
+            ]}
+          />
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }

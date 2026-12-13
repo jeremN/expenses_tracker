@@ -2,8 +2,8 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { Plus, Upload } from 'lucide-react'
 import type { MonthlySummary, Transaction, Category, BudgetOverviewItem } from '@tracker/shared'
-import { SummaryCards } from '~/components/dashboard/summary-cards'
-import { MonthlyChart } from '~/components/dashboard/monthly-chart'
+import { HeroSummary } from '~/components/dashboard/hero-summary'
+import { CashFlowCard } from '~/components/dashboard/cash-flow-card'
 import { RecentTransactions } from '~/components/dashboard/recent-transactions'
 import { BudgetSummary } from '~/components/dashboard/budget-summary'
 import { NetWorthSummary } from '~/components/dashboard/net-worth-summary'
@@ -15,6 +15,7 @@ import { RouteError } from '~/components/route-error'
 import { useTranslation } from '~/i18n'
 import { withServerFn } from '~/server/logger'
 import { runCapability, generateRecurringCap, getMonthlySummaryCap, listTransactions, listCategories, getBudgetOverviewCap, getNetWorth, listNetWorthSnapshots } from '~/server/capabilities'
+import { PageHeader, headerActionClass } from '~/components/layout/page-header'
 
 // --- Server Functions ---
 
@@ -40,10 +41,8 @@ const getDashboardData = createServerFn({ method: 'GET' }).handler(withServerFn(
 
   const [monthly, prevYearMonthly, recentTransactions, categories, budgetRows, netWorth, nwSnapshots] = await Promise.all([
     runCapability(getMonthlySummaryCap, { year: currentYear }),
-    // Previous month may fall in the previous year (January).
-    prevDate.getFullYear() < now.getFullYear()
-      ? runCapability(getMonthlySummaryCap, { year: prevDate.getFullYear().toString() })
-      : Promise.resolve([]),
+    // The 6-month cash-flow window can reach into the previous year.
+    runCapability(getMonthlySummaryCap, { year: (now.getFullYear() - 1).toString() }),
     runCapability(listTransactions, { limit: 10 }),
     runCapability(listCategories, {}),
     runCapability(getBudgetOverviewCap, { month: currentMonth }),
@@ -84,6 +83,8 @@ const getDashboardData = createServerFn({ method: 'GET' }).handler(withServerFn(
       totalAssets: netWorth.totalAssets,
       totalLiabilities: netWorth.totalLiabilities,
       delta: latestNetWorthDelta(nwSnapshots),
+      // Oldest → newest, last 12 snapshots (sparkline).
+      trend: nwSnapshots.slice(0, 12).map((s) => s.netWorth).reverse(),
     },
   }
 }))
@@ -132,39 +133,46 @@ interface DashboardData {
     totalAssets: number
     totalLiabilities: number
     delta: number | null
+    trend: number[]
   }
 }
 
 function DashboardPage() {
   const data = Route.useLoaderData() as DashboardData
   const { t } = useTranslation()
+  const hasBudgets = data.budgetItems.some((i) => i.budget != null)
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">
-          {t('dashboard.title')}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t('dashboard.subtitle')}
-        </p>
-      </div>
-
-      {/* Summary Cards */}
-      <SummaryCards
-        currentMonth={data.currentMonth}
-        previousMonth={data.previousMonth}
+    <div className="space-y-5 sm:space-y-6">
+      <PageHeader
+        title={t('dashboard.title')}
+        subtitle={t('dashboard.subtitle')}
+        actions={
+          <Button asChild className={headerActionClass}>
+            <Link to="/transactions/new">
+              <Plus className="h-4 w-4" />
+              <span className="max-sm:sr-only">{t('transactions.add')}</span>
+            </Link>
+          </Button>
+        }
       />
 
-      {data.netWorth.has && (
-        <NetWorthSummary
-          netWorth={data.netWorth.netWorth}
-          totalAssets={data.netWorth.totalAssets}
-          totalLiabilities={data.netWorth.totalLiabilities}
-          delta={data.netWorth.delta}
-        />
-      )}
+      <div className="grid gap-5 lg:grid-cols-5 lg:gap-6">
+        <div className={data.netWorth.has ? 'lg:col-span-3' : 'lg:col-span-5'}>
+          <HeroSummary current={data.currentMonth} previous={data.previousMonth} />
+        </div>
+        {data.netWorth.has && (
+          <div className="lg:col-span-2">
+            <NetWorthSummary
+              netWorth={data.netWorth.netWorth}
+              totalAssets={data.netWorth.totalAssets}
+              totalLiabilities={data.netWorth.totalLiabilities}
+              delta={data.netWorth.delta}
+              trend={data.netWorth.trend}
+            />
+          </div>
+        )}
+      </div>
 
       {data.recentTransactions.length === 0 ? (
         /* First-run: teach the next action instead of three empty panels. */
@@ -173,7 +181,7 @@ function DashboardPage() {
             <Plus className="h-6 w-6" />
           </span>
           <div className="max-w-md">
-            <h2 className="text-lg font-semibold">{t('dashboard.onboarding.title')}</h2>
+            <h2 className="text-title-3">{t('dashboard.onboarding.title')}</h2>
             <p className="mt-1 text-sm text-muted-foreground text-balance">
               {t('dashboard.onboarding.subtitle')}
             </p>
@@ -194,20 +202,15 @@ function DashboardPage() {
           </div>
         </Card>
       ) : (
-        /* Chart + recent transactions, equal-height columns. */
-        <>
-          <div className="grid items-stretch gap-4 lg:grid-cols-5">
-            <div className="lg:col-span-3">
-              <MonthlyChart data={data.monthlyData} />
-            </div>
-            <div className="lg:col-span-2">
-              <RecentTransactions transactions={data.recentTransactions} />
-            </div>
+        <div className="grid gap-5 lg:grid-cols-5 lg:gap-6">
+          <div className="space-y-5 lg:col-span-3 lg:space-y-6">
+            <CashFlowCard data={data.monthlyData} />
+            {hasBudgets && <BudgetSummary items={data.budgetItems} />}
           </div>
-          {data.budgetItems.some((i) => i.budget != null) && (
-            <BudgetSummary items={data.budgetItems} />
-          )}
-        </>
+          <div className="lg:col-span-2">
+            <RecentTransactions transactions={data.recentTransactions} />
+          </div>
+        </div>
       )}
     </div>
   )

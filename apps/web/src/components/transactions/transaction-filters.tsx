@@ -1,6 +1,5 @@
 import type { Category } from '@tracker/shared'
 import { Search } from 'lucide-react'
-import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
 import { useTranslation } from '~/i18n'
 import {
@@ -38,9 +37,9 @@ export function TransactionFilters({
 }: TransactionFiltersProps) {
   const { t } = useTranslation()
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="space-y-3 md:flex md:flex-wrap md:items-center md:gap-3 md:space-y-0">
       {/* Description search */}
-      <div className="relative w-full sm:w-64">
+      <div className="relative w-full md:w-64">
         <Search
           aria-hidden
           className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
@@ -55,17 +54,43 @@ export function TransactionFilters({
         />
       </div>
 
+      <div className="-mx-4 flex items-center gap-2 overflow-x-auto scrollbar-none px-4 md:mx-0 md:px-0">
+      {/* Type: iOS segmented control */}
+      <div role="radiogroup" aria-label={t('transactions.field.type')} className="flex shrink-0 rounded-[0.625rem] bg-muted p-0.5">
+        {(['all', 'income', 'expense'] as const).map((type) => (
+          <button
+            key={type}
+            type="button"
+            role="radio"
+            aria-checked={typeFilter === type}
+            onClick={() => onTypeChange(type)}
+            className={
+              typeFilter === type
+                ? 'h-9 rounded-lg bg-card px-3.5 text-sm font-semibold shadow-soft dark:bg-accent'
+                : 'h-9 rounded-lg px-3.5 text-sm font-medium text-muted-foreground'
+            }
+          >
+            {type === 'all'
+              ? t('common.all')
+              : type === 'income'
+                ? t('common.income')
+                : t('common.expense')}
+          </button>
+        ))}
+      </div>
+
       {/* Month picker */}
       <Input
         type="month"
         value={month}
         onChange={(e) => onMonthChange(e.target.value)}
-        className="w-44"
+        aria-label={t('transactions.field.month')}
+        className="w-40 shrink-0"
       />
 
       {/* Category filter */}
       <Select value={categoryId} onValueChange={onCategoryChange}>
-        <SelectTrigger className="w-44">
+        <SelectTrigger className="w-44 shrink-0" aria-label={t('transactions.field.category')}>
           <SelectValue placeholder={t('common.allCategories')} />
         </SelectTrigger>
         <SelectContent>
@@ -84,23 +109,6 @@ export function TransactionFilters({
         </SelectContent>
       </Select>
 
-      {/* Type toggle */}
-      <div className="flex rounded-md border">
-        {(['all', 'income', 'expense'] as const).map((type) => (
-          <Button
-            key={type}
-            variant={typeFilter === type ? 'default' : 'ghost'}
-            size="sm"
-            className="rounded-none first:rounded-l-md last:rounded-r-md"
-            onClick={() => onTypeChange(type)}
-          >
-            {type === 'all'
-              ? t('common.all')
-              : type === 'income'
-                ? t('common.income')
-                : t('common.expense')}
-          </Button>
-        ))}
       </div>
     </div>
   )

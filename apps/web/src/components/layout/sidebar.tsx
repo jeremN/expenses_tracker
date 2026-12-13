@@ -1,74 +1,73 @@
-import { Link } from '@tanstack/react-router'
-import {
-  LayoutDashboard,
-  ArrowLeftRight,
-  RefreshCw,
-  Target,
-  TrendingUp,
-  Wallet,
-  Landmark,
-  Upload,
-  Tags,
-  BarChart3,
-  Settings,
-} from 'lucide-react'
+import { Link, useRouterState } from '@tanstack/react-router'
+import { Plus, Wallet } from 'lucide-react'
 import { cn } from '~/lib/utils'
-import { ThemeToggle } from '~/components/theme-toggle'
 import { useTranslation } from '~/i18n'
+import { NAV_SECTIONS, isActivePath } from './nav-items'
 
-const navItems = [
-  { to: '/' as const, labelKey: 'nav.dashboard', icon: LayoutDashboard },
-  { to: '/transactions' as const, labelKey: 'nav.transactions', icon: ArrowLeftRight },
-  { to: '/recurring' as const, labelKey: 'nav.recurring', icon: RefreshCw },
-  { to: '/budgets' as const, labelKey: 'nav.budgets', icon: Target },
-  { to: '/investments' as const, labelKey: 'nav.investments', icon: TrendingUp },
-  { to: '/net-worth' as const, labelKey: 'nav.netWorth', icon: Wallet },
-  { to: '/accounts' as const, labelKey: 'nav.accounts', icon: Landmark },
-  { to: '/import' as const, labelKey: 'nav.import', icon: Upload },
-  { to: '/categories' as const, labelKey: 'nav.categories', icon: Tags },
-  { to: '/stats' as const, labelKey: 'nav.stats', icon: BarChart3 },
-  { to: '/settings' as const, labelKey: 'nav.settings', icon: Settings },
-]
-
+/** Desktop/tablet sidebar: same sections as the phone tab bar + More sheet. */
 export function Sidebar({ className }: { className?: string }) {
   const { t } = useTranslation()
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+
   return (
     <aside
       className={cn(
-        'fixed inset-y-0 left-0 z-30 w-60 flex-col border-r border-border bg-background',
+        'fixed inset-y-0 left-0 z-30 w-64 flex-col border-r border-border bg-sidebar',
         className,
       )}
     >
-      <div className="flex h-14 items-center border-b border-border px-5">
-        <span className="text-lg font-semibold tracking-tight">
-          {t('common.appName')}
+      <div className="flex h-16 items-center gap-2.5 px-5">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-solid text-white" aria-hidden>
+          <Wallet className="h-[18px] w-[18px]" />
         </span>
+        <span className="text-headline">{t('common.appName')}</span>
       </div>
 
-      <nav className="flex-1 space-y-1 px-3 py-4">
-        {navItems.map((item) => (
-          <Link
-            key={item.to}
-            to={item.to}
-            activeOptions={{ exact: item.to === '/' }}
-            className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-            activeProps={{
-              className:
-                'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium bg-accent text-foreground',
-            }}
-          >
-            <item.icon className="h-4 w-4" />
-            {t(item.labelKey)}
-          </Link>
+      <div className="px-3 pb-2">
+        <Link
+          to="/transactions/new"
+          className="flex h-10 items-center justify-center gap-2 rounded-full bg-primary-solid text-[0.9375rem] font-semibold text-primary-foreground transition-colors hover:bg-primary-solid/90"
+        >
+          <Plus className="h-4 w-4" aria-hidden />
+          {t('nav.addTransaction')}
+        </Link>
+      </div>
+
+      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-3" aria-label={t('nav.primary')}>
+        {NAV_SECTIONS.map((section) => (
+          <div key={section.labelKey}>
+            <h2 className="px-3 pb-1 text-caption font-medium uppercase tracking-wide text-muted-foreground">
+              {t(section.labelKey)}
+            </h2>
+            <ul className="space-y-0.5">
+              {section.items.map((item) => {
+                const active = isActivePath(pathname, item.to)
+                return (
+                  <li key={item.to}>
+                    <Link
+                      to={item.to}
+                      aria-current={active ? 'page' : undefined}
+                      className={cn(
+                        'flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors',
+                        active
+                          ? 'bg-accent text-foreground'
+                          : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
+                      )}
+                    >
+                      <item.icon
+                        className={cn('h-[18px] w-[18px]', active && 'text-primary')}
+                        strokeWidth={active ? 2.25 : 1.75}
+                        aria-hidden
+                      />
+                      {t(item.labelKey)}
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
         ))}
       </nav>
-
-      <div className="border-t border-border px-3 py-3">
-        <div className="flex items-center justify-between px-3">
-          <span className="text-xs text-muted-foreground">{t('common.theme')}</span>
-          <ThemeToggle />
-        </div>
-      </div>
     </aside>
   )
 }

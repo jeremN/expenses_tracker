@@ -14,6 +14,7 @@ import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
 import { runCapability, getTransaction, updateTransactionCap } from '~/server/capabilities'
+import { PageHeader } from '~/components/layout/page-header'
 
 // --- Server Functions ---
 
@@ -68,12 +69,7 @@ function EditTransactionPage() {
 
   return (
     <div className="mx-auto max-w-lg space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t('transactions.edit.title')}</h1>
-        <p className="text-sm text-muted-foreground">
-          {t('transactions.edit.subtitle')}
-        </p>
-      </div>
+      <PageHeader title={t('transactions.edit.title')} subtitle={t('transactions.edit.subtitle')} />
 
       <TransactionForm
         categories={categories}

@@ -29,6 +29,7 @@ import {
   updateCategoryCap,
   deleteCategoryCap,
 } from '~/server/capabilities'
+import { PageHeader, headerActionClass } from '~/components/layout/page-header'
 
 // --- Server Functions (thin projections of capabilities) ---
 
@@ -138,18 +139,18 @@ function CategoriesPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t('categories.title')}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t('categories.subtitle')}
-          </p>
-        </div>
-        <Button onClick={openCreate}>
+      <PageHeader
+        title={t('categories.title')}
+        subtitle={t('categories.subtitle')}
+        actions={
+          <>
+        <Button className={headerActionClass} onClick={openCreate}>
           <Plus className="h-4 w-4" />
-          {t('categories.add')}
+          <span className="max-sm:sr-only">{t('categories.add')}</span>
         </Button>
-      </div>
+          </>
+        }
+      />
 
       {/* Category List */}
       <CategoryList

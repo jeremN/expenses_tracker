@@ -13,6 +13,7 @@ import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
 import { runCapability, createTransactionCap } from '~/server/capabilities'
+import { PageHeader } from '~/components/layout/page-header'
 
 const createServerTransaction = createServerFn({ method: 'POST' })
   .validator(sv(createTransactionSchema))
@@ -51,12 +52,7 @@ function NewTransactionPage() {
 
   return (
     <div className="mx-auto max-w-lg space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t('transactions.new.title')}</h1>
-        <p className="text-sm text-muted-foreground">
-          {t('transactions.new.subtitle')}
-        </p>
-      </div>
+      <PageHeader title={t('transactions.new.title')} subtitle={t('transactions.new.subtitle')} />
 
       <TransactionForm
         categories={categories}

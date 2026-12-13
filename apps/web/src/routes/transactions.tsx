@@ -22,6 +22,7 @@ import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
 import { runCapability, countTransactionsCap, listCategories, listTransactions, deleteTransactionCap } from '~/server/capabilities'
+import { PageHeader, headerActionClass } from '~/components/layout/page-header'
 
 const PAGE_SIZE = 25
 
@@ -182,18 +183,20 @@ function TransactionsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t('transactions.title')}</h1>
-          <p className="text-sm text-muted-foreground">{t('transactions.subtitle')}</p>
-        </div>
-        <Button asChild>
+      <PageHeader
+        title={t('transactions.title')}
+        subtitle={t('transactions.subtitle')}
+        actions={
+          <>
+        <Button className={headerActionClass} asChild>
           <Link to="/transactions/new">
             <Plus className="h-4 w-4" />
-            {t('transactions.add')}
+            <span className="max-sm:sr-only">{t('transactions.add')}</span>
           </Link>
         </Button>
-      </div>
+          </>
+        }
+      />
 
       {/* Filters */}
       <TransactionFilters
@@ -213,7 +216,7 @@ function TransactionsPage() {
 
       {/* Pagination */}
       {total > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-footnote text-muted-foreground">
           <span className="tabular-nums">
             {t('transactions.pagination.showing', { from: start + 1, to: showingTo, total })}
           </span>

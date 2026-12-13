@@ -23,6 +23,7 @@ import {
   suggestCategoriesCap,
   importTransactionsCap,
 } from '~/server/capabilities'
+import { PageHeader } from '~/components/layout/page-header'
 
 // --- Server Functions ---
 
@@ -130,15 +131,15 @@ function StepIndicator({ current }: { current: Step }) {
             {i > 0 && (
               <div
                 className={cn(
-                  'h-px w-8',
+                  'h-px w-4 sm:w-8',
                   i <= currentIndex ? 'bg-primary' : 'bg-muted-foreground/25',
                 )}
               />
             )}
             <div
               className={cn(
-                'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
-                isCurrent && 'bg-primary text-primary-foreground',
+                'flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
+                isCurrent && 'bg-primary-solid text-primary-foreground',
                 isComplete && 'bg-primary/10 text-primary',
                 !isCurrent && !isComplete && 'bg-muted text-muted-foreground',
               )}
@@ -148,7 +149,7 @@ function StepIndicator({ current }: { current: Step }) {
               ) : (
                 <Icon className="h-3.5 w-3.5" />
               )}
-              {t(step.labelKey)}
+              <span className={cn(!isCurrent && 'max-sm:sr-only')}>{t(step.labelKey)}</span>
             </div>
           </div>
         )
@@ -214,18 +215,11 @@ function ImportPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t('import.title')}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t('import.subtitle')}
-          </p>
-        </div>
-      </div>
+      <PageHeader title={t('import.title')} subtitle={t('import.subtitle')} />
 
       {/* Success state */}
       {importResult ? (
-        <div className="rounded-lg border bg-card p-8 text-center">
+        <div className="rounded-2xl bg-card p-8 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-income-subtle">
             <Check className="h-6 w-6 text-income" />
           </div>
