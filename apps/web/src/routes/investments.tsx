@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { getDB } from '~/server/db'
 import {
   getInvestmentSnapshots,
@@ -54,7 +54,7 @@ const createServerSnapshot = createServerFn({ method: 'POST' })
   }))
 
 const deleteServerSnapshot = createServerFn({ method: 'POST' })
-  .validator(z.object({ id: z.number() }))
+  .validator(sv(Schema.Struct({ id: Schema.Number })))
   .handler(withServerFn('server-fn:deleteServerSnapshot', async ({ data }) => {
     const db = getDB()
     assertFound(await deleteInvestmentSnapshot(db, data.id), 'Investment snapshot not found')

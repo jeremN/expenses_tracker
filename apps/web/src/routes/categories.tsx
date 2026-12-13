@@ -3,7 +3,7 @@ import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { getDB } from '~/server/db'
 import { createCategory, updateCategory, deleteCategory } from '@tracker/db'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { createCategorySchema, updateCategorySchema, assertFound } from '@tracker/shared'
 import { withServerFn } from '~/server/logger'
 import { sv, svWithId } from '~/server/schema-validator'
@@ -44,7 +44,7 @@ const updateServerCategory = createServerFn({ method: 'POST' })
   }))
 
 const deleteServerCategory = createServerFn({ method: 'POST' })
-  .validator(z.object({ id: z.number() }))
+  .validator(sv(Schema.Struct({ id: Schema.Number })))
   .handler(withServerFn('server-fn:deleteServerCategory', async ({ data }) => {
     const db = getDB()
     assertFound(await deleteCategory(db, data.id), 'Category not found')

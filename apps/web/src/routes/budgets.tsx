@@ -1,6 +1,6 @@
 import { createFileRoute, useRouter, Link } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { getDB } from '~/server/db'
 import { getBudgetOverview, upsertBudget, deleteBudget } from '@tracker/db'
 import { upsertBudgetSchema } from '@tracker/shared'
@@ -67,7 +67,7 @@ const setServerBudget = createServerFn({ method: 'POST' })
   }))
 
 const clearServerBudget = createServerFn({ method: 'POST' })
-  .validator(z.object({ categoryId: z.number() }))
+  .validator(sv(Schema.Struct({ categoryId: Schema.Number })))
   .handler(withServerFn('server-fn:clearServerBudget', async ({ data }) => {
     const db = getDB()
     await deleteBudget(db, data.categoryId)

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { createFileRoute, useRouter, Link } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { z } from 'zod'
 import { Schema } from 'effect'
 import { getDB } from '~/server/db'
 import {
@@ -72,7 +71,7 @@ const getServerAccounts = createServerFn({ method: 'GET' }).handler(
 // Fetched on demand when the History dialog opens (valuation rows grow over
 // time, so they're not loaded with every accounts page render).
 const getServerAccountValuations = createServerFn({ method: 'GET' })
-  .validator(z.object({ accountId: z.number() }))
+  .validator(sv(Schema.Struct({ accountId: Schema.Number })))
   .handler(withServerFn('server-fn:getServerAccountValuations', async ({ data }) => {
     return getAccountValuations(getDB(), data.accountId, 60)
   }))
@@ -97,7 +96,7 @@ const updateServerAccount = createServerFn({ method: 'POST' })
   }))
 
 const deleteServerAccount = createServerFn({ method: 'POST' })
-  .validator(z.object({ id: z.number() }))
+  .validator(sv(Schema.Struct({ id: Schema.Number })))
   .handler(withServerFn('server-fn:deleteServerAccount', async ({ data }) => {
     assertFound(await deleteAccount(getDB(), data.id), 'Account not found')
     return { success: true }
@@ -121,7 +120,7 @@ const createServerHolding = createServerFn({ method: 'POST' })
   }))
 
 const deleteServerHolding = createServerFn({ method: 'POST' })
-  .validator(z.object({ id: z.number() }))
+  .validator(sv(Schema.Struct({ id: Schema.Number })))
   .handler(withServerFn('server-fn:deleteServerHolding', async ({ data }) => {
     assertFound(await deleteHolding(getDB(), data.id), 'Holding not found')
     return { success: true }

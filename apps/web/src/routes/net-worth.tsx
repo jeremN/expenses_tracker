@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { createFileRoute, useRouter, Link } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { getDB } from '~/server/db'
 import {
   getNetWorthTotals,
@@ -63,7 +63,7 @@ const createServerSnapshot = createServerFn({ method: 'POST' })
   }))
 
 const deleteServerSnapshot = createServerFn({ method: 'POST' })
-  .validator(z.object({ id: z.number() }))
+  .validator(sv(Schema.Struct({ id: Schema.Number })))
   .handler(withServerFn('server-fn:deleteServerNetWorthSnapshot', async ({ data }) => {
     const db = getDB()
     assertFound(await deleteNetWorthSnapshot(db, data.id), 'Net worth snapshot not found')

@@ -3,9 +3,10 @@ import { createFileRoute, useNavigate, useRouter, Link } from '@tanstack/react-r
 import { createServerFn } from '@tanstack/react-start'
 import { getDB } from '~/server/db'
 import { getTransactions, countTransactions, getCategories, deleteTransaction } from '@tracker/db'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Transaction, Category } from '@tracker/shared'
 import { assertFound } from '@tracker/shared'
+import { sv } from '~/server/schema-validator'
 import { Plus, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '~/components/ui/button'
 import {
@@ -26,21 +27,39 @@ import { withServerFn } from '~/server/logger'
 
 const PAGE_SIZE = 25
 
-const txSearchSchema = z.object({
-  // `.catch` so a hand-edited bad value (?page=abc) degrades to the default
-  // instead of throwing the whole route to its errorComponent.
-  page: z.coerce.number().int().positive().optional().catch(undefined),
-  q: z.string().optional(),
-  month: z.string().optional(),
-  category: z.string().optional(),
-  type: z.enum(['income', 'expense']).optional(),
+interface TxSearch {
+  page?: number
+  q?: string
+  month?: string
+  category?: string
+  type?: 'income' | 'expense'
+}
+
+function parseTxSearch(search: Record<string, unknown>): TxSearch {
+  const result: TxSearch = {}
+  if (search.page != null) {
+    const n = Number(search.page)
+    if (Number.isInteger(n) && n > 0) result.page = n
+  }
+  if (typeof search.q === 'string') result.q = search.q
+  if (typeof search.month === 'string') result.month = search.month
+  if (typeof search.category === 'string') result.category = search.category
+  if (search.type === 'income' || search.type === 'expense') result.type = search.type
+  return result
+}
+
+const txSearchServerSchema = Schema.Struct({
+  page: Schema.optionalKey(Schema.Number),
+  q: Schema.optionalKey(Schema.String),
+  month: Schema.optionalKey(Schema.String),
+  category: Schema.optionalKey(Schema.String),
+  type: Schema.optionalKey(Schema.Literals(["income", "expense"])),
 })
-type TxSearch = z.infer<typeof txSearchSchema>
 
 // --- Server Functions ---
 
 const getServerTransactions = createServerFn({ method: 'GET' })
-  .validator(txSearchSchema)
+  .validator(sv(txSearchServerSchema))
   .handler(withServerFn('server-fn:getServerTransactions', async ({ data }) => {
     const db = getDB()
     const filters = {
@@ -68,7 +87,7 @@ const getServerTransactions = createServerFn({ method: 'GET' })
   }))
 
 const deleteServerTransaction = createServerFn({ method: 'POST' })
-  .validator(z.object({ id: z.number() }))
+  .validator(sv(Schema.Struct({ id: Schema.Number })))
   .handler(withServerFn('server-fn:deleteServerTransaction', async ({ data }) => {
     const db = getDB()
     assertFound(await deleteTransaction(db, data.id), 'Transaction not found')
@@ -78,7 +97,7 @@ const deleteServerTransaction = createServerFn({ method: 'POST' })
 // --- Route ---
 
 export const Route = createFileRoute('/transactions')({
-  validateSearch: (search): TxSearch => txSearchSchema.parse(search),
+  validateSearch: (search): TxSearch => parseTxSearch(search as Record<string, unknown>),
   loaderDeps: ({ search }) => search,
   loader: ({ deps }) => getServerTransactions({ data: deps }),
   component: TransactionsPage,

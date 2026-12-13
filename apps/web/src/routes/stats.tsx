@@ -3,7 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { getDB } from '~/server/db'
 import { getMonthlySummary, getCategoryBreakdown } from '@tracker/db'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
@@ -26,11 +26,12 @@ import { Skeleton } from '~/components/ui/skeleton'
 import { RouteError } from '~/components/route-error'
 import { useTranslation } from '~/i18n'
 import { withServerFn } from '~/server/logger'
+import { sv } from '~/server/schema-validator'
 
 // --- Server Functions ---
 
 const getMonthlyStats = createServerFn({ method: 'GET' })
-  .validator(z.object({ year: z.string().regex(/^\d{4}$/) }))
+  .validator(sv(Schema.Struct({ year: Schema.String.check(Schema.isPattern(/^\d{4}$/)) })))
   .handler(withServerFn('server-fn:getMonthlyStats', async ({ data }) => {
     const db = getDB()
     const result = await getMonthlySummary(db, data.year)
@@ -38,7 +39,7 @@ const getMonthlyStats = createServerFn({ method: 'GET' })
   }))
 
 const getCategoryStats = createServerFn({ method: 'GET' })
-  .validator(z.object({ month: z.string().regex(/^\d{4}-\d{2}$/) }))
+  .validator(sv(Schema.Struct({ month: Schema.String.check(Schema.isPattern(/^\d{4}-\d{2}$/)) })))
   .handler(withServerFn('server-fn:getCategoryStats', async ({ data }) => {
     const db = getDB()
     const result = await getCategoryBreakdown(db, data.month)

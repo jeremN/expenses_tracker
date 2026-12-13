@@ -5,8 +5,8 @@ import { getDB } from '~/server/db'
 import { getTransactionById, updateTransaction } from '@tracker/db'
 import { updateTransactionSchema, AppError, assertFound } from '@tracker/shared'
 import type { Category, Transaction, UpdateTransaction } from '@tracker/shared'
-import { z } from 'zod'
-import { svWithId } from '~/server/schema-validator'
+import { Schema } from 'effect'
+import { sv, svWithId } from '~/server/schema-validator'
 import { TransactionForm } from '~/components/transactions/transaction-form'
 import { TransactionFormSkeleton } from '~/components/transactions/transaction-form-skeleton'
 import { RouteError } from '~/components/route-error'
@@ -19,7 +19,7 @@ import { withServerFn } from '~/server/logger'
 // --- Server Functions ---
 
 const getServerTransaction = createServerFn({ method: 'GET' })
-  .validator(z.object({ id: z.number() }))
+  .validator(sv(Schema.Struct({ id: Schema.Number })))
   .handler(withServerFn('server-fn:getServerTransaction', async ({ data }) => {
     const db = getDB()
     const row = await getTransactionById(db, data.id)

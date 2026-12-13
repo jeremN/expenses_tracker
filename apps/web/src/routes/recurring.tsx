@@ -9,7 +9,7 @@ import {
   updateRecurringRule,
   deleteRecurringRule,
 } from '@tracker/db'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import {
   createRecurringRuleSchema,
   updateRecurringRuleSchema,
@@ -64,7 +64,7 @@ const updateServerRecurringRule = createServerFn({ method: 'POST' })
   }))
 
 const deleteServerRecurringRule = createServerFn({ method: 'POST' })
-  .validator(z.object({ id: z.number() }))
+  .validator(sv(Schema.Struct({ id: Schema.Number })))
   .handler(withServerFn('server-fn:deleteServerRecurringRule', async ({ data }) => {
     const db = getDB()
     assertFound(await deleteRecurringRule(db, data.id), 'Recurring rule not found')
@@ -72,7 +72,7 @@ const deleteServerRecurringRule = createServerFn({ method: 'POST' })
   }))
 
 const toggleServerRecurringRule = createServerFn({ method: 'POST' })
-  .validator(z.object({ id: z.number(), isActive: z.boolean() }))
+  .validator(sv(Schema.Struct({ id: Schema.Number, isActive: Schema.Boolean })))
   .handler(withServerFn('server-fn:toggleServerRecurringRule', async ({ data }) => {
     const db = getDB()
     return assertFound(

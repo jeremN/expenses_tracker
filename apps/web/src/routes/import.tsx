@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { getDB } from '~/server/db'
 import { getTransactions, getCategories, getCategorizedDescriptions } from '@tracker/db'
 import type { ParsedRow, ParseResult } from '~/server/parsers/csv'
@@ -17,23 +17,24 @@ import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
 import { AppError } from '@tracker/shared'
+import { sv } from '~/server/schema-validator'
 
 // --- Server Functions ---
 
 // Server-side cap (defense in depth — the client already enforces 10MB).
 const MAX_FILE_BYTES = 10 * 1024 * 1024
 
-const parseFileSchema = z.object({
-  content: z.string().max(MAX_FILE_BYTES, `File exceeds ${MAX_FILE_BYTES} bytes`),
-  mapping: z.record(z.string(), z.string()).optional(),
+const parseFileSchema = Schema.Struct({
+  content: Schema.String.check(Schema.isMaxLength(MAX_FILE_BYTES)),
+  mapping: Schema.optionalKey(Schema.Record(Schema.String, Schema.String)),
 })
 
 const parseFile = createServerFn({ method: 'POST' })
-  .validator((d: unknown) => parseFileSchema.parse(d))
+  .validator(sv(parseFileSchema))
   .handler(withServerFn('server-fn:parseFile', async ({ data }) => {
     try {
       const { parseCSV } = await import('~/server/parsers/csv')
-      return parseCSV(data.content, data.mapping)
+      return parseCSV(data.content, data.mapping as Record<string, string> | undefined)
     } catch (e) {
       if (e instanceof AppError) throw e
       throw new AppError(
@@ -43,30 +44,28 @@ const parseFile = createServerFn({ method: 'POST' })
     }
   }))
 
-const detectColumnsSchema = z.object({
-  headers: z.array(z.string()).max(200),
+const detectColumnsSchema = Schema.Struct({
+  headers: Schema.Array(Schema.String).check(Schema.isMaxLength(200)),
 })
 
 const detectFileColumns = createServerFn({ method: 'POST' })
-  .validator((d: unknown) => detectColumnsSchema.parse(d))
+  .validator(sv(detectColumnsSchema))
   .handler(withServerFn('server-fn:detectFileColumns', async ({ data }) => {
     const { detectColumns } = await import('~/server/parsers/csv')
-    return detectColumns(data.headers)
+    return detectColumns([...data.headers])
   }))
 
-const checkDuplicatesSchema = z.object({
-  rows: z
-    .array(
-      z.object({
-        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-        amount: z.number().int(),
-      }),
-    )
-    .max(MAX_IMPORT_ROWS),
+const checkDuplicatesSchema = Schema.Struct({
+  rows: Schema.Array(
+    Schema.Struct({
+      date: Schema.String.check(Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/)),
+      amount: Schema.Number.check(Schema.isInt()),
+    }),
+  ).check(Schema.isMaxLength(MAX_IMPORT_ROWS)),
 })
 
 const checkDuplicates = createServerFn({ method: 'POST' })
-  .validator((d: unknown) => checkDuplicatesSchema.parse(d))
+  .validator(sv(checkDuplicatesSchema))
   .handler(withServerFn('server-fn:checkDuplicates', async ({ data }) => {
     const db = getDB()
 
@@ -95,17 +94,14 @@ const checkDuplicates = createServerFn({ method: 'POST' })
     return duplicates
   }))
 
-const suggestCategoriesSchema = z.object({
-  descriptions: z.array(z.string()).max(MAX_IMPORT_ROWS),
+const suggestCategoriesSchema = Schema.Struct({
+  descriptions: Schema.Array(Schema.String).check(Schema.isMaxLength(MAX_IMPORT_ROWS)),
 })
 
-// Minimum length for a description to be considered for partial matching.
-// Shorter strings match too much (e.g. "a" substrings into half the corpus)
-// and produce nonsense suggestions.
 const MIN_PARTIAL_MATCH_LEN = 4
 
 const suggestCategories = createServerFn({ method: 'POST' })
-  .validator((d: unknown) => suggestCategoriesSchema.parse(d))
+  .validator(sv(suggestCategoriesSchema))
   .handler(withServerFn('server-fn:suggestCategories', async ({ data }) => {
     const db = getDB()
     const [descRows, categories] = await Promise.all([
@@ -195,25 +191,23 @@ const suggestCategories = createServerFn({ method: 'POST' })
     return suggestions
   }))
 
-const importTransactionsSchema = z.object({
-  transactions: z
-    .array(
-      z.object({
-        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-        description: z.string().max(500).optional(),
-        amount: z.number().int(),
-        categoryId: z.number().int().positive().optional(),
-      }),
-    )
-    .max(MAX_IMPORT_ROWS),
-  filename: z.string().min(1).max(255),
+const importTransactionsSchema = Schema.Struct({
+  transactions: Schema.Array(
+    Schema.Struct({
+      date: Schema.String.check(Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/)),
+      description: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(500))),
+      amount: Schema.Number.check(Schema.isInt()),
+      categoryId: Schema.optionalKey(Schema.Number.check(Schema.isInt(), Schema.isGreaterThan(0))),
+    }),
+  ).check(Schema.isMaxLength(MAX_IMPORT_ROWS)),
+  filename: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255)),
 })
 
 const importTransactions = createServerFn({ method: 'POST' })
-  .validator((d: unknown) => importTransactionsSchema.parse(d))
+  .validator(sv(importTransactionsSchema))
   .handler(withServerFn('server-fn:importTransactions', async ({ data }) => {
     try {
-      return await processImport(data)
+      return await processImport({ transactions: [...data.transactions], filename: data.filename })
     } catch (e) {
       if (e instanceof AppError) throw e
       throw new AppError(

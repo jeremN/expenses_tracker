@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start"
-import { Effect } from "effect"
-import { z } from "zod"
+import { Effect, Schema } from "effect"
 import { getDB } from "~/server/db"
 import { deleteTransfer } from "@tracker/db"
 import { createTransferSchema, assertFound, AppError } from "@tracker/shared"
@@ -23,7 +22,7 @@ export const createServerTransfer = createServerFn({ method: "POST" })
   )
 
 export const deleteServerTransfer = createServerFn({ method: "POST" })
-  .validator(z.object({ id: z.number() }))
+  .validator(sv(Schema.Struct({ id: Schema.Number })))
   .handler(
     withServerFn("server-fn:deleteServerTransfer", async ({ data }) => {
       assertFound(
