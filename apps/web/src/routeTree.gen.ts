@@ -16,6 +16,7 @@ import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as ImportRouteImport } from './routes/import'
 import { Route as InvestmentsRouteImport } from './routes/investments'
 import { Route as NetWorthRouteImport } from './routes/net-worth'
+import { Route as RecapRouteImport } from './routes/recap'
 import { Route as RecurringRouteImport } from './routes/recurring'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StatsRouteImport } from './routes/stats'
@@ -82,6 +83,11 @@ const InvestmentsRoute = InvestmentsRouteImport.update({
 const NetWorthRoute = NetWorthRouteImport.update({
   id: '/net-worth',
   path: '/net-worth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecapRoute = RecapRouteImport.update({
+  id: '/recap',
+  path: '/recap',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RecurringRoute = RecurringRouteImport.update({
@@ -254,6 +260,7 @@ export interface FileRoutesByFullPath {
   '/import': typeof ImportRoute
   '/investments': typeof InvestmentsRoute
   '/net-worth': typeof NetWorthRoute
+  '/recap': typeof RecapRoute
   '/recurring': typeof RecurringRoute
   '/settings': typeof SettingsRoute
   '/stats': typeof StatsRoute
@@ -295,6 +302,7 @@ export interface FileRoutesByTo {
   '/import': typeof ImportRoute
   '/investments': typeof InvestmentsRoute
   '/net-worth': typeof NetWorthRoute
+  '/recap': typeof RecapRoute
   '/recurring': typeof RecurringRoute
   '/settings': typeof SettingsRoute
   '/stats': typeof StatsRoute
@@ -337,6 +345,7 @@ export interface FileRoutesById {
   '/import': typeof ImportRoute
   '/investments': typeof InvestmentsRoute
   '/net-worth': typeof NetWorthRoute
+  '/recap': typeof RecapRoute
   '/recurring': typeof RecurringRoute
   '/settings': typeof SettingsRoute
   '/stats': typeof StatsRoute
@@ -380,6 +389,7 @@ export interface FileRouteTypes {
     | '/import'
     | '/investments'
     | '/net-worth'
+    | '/recap'
     | '/recurring'
     | '/settings'
     | '/stats'
@@ -421,6 +431,7 @@ export interface FileRouteTypes {
     | '/import'
     | '/investments'
     | '/net-worth'
+    | '/recap'
     | '/recurring'
     | '/settings'
     | '/stats'
@@ -462,6 +473,7 @@ export interface FileRouteTypes {
     | '/import'
     | '/investments'
     | '/net-worth'
+    | '/recap'
     | '/recurring'
     | '/settings'
     | '/stats'
@@ -504,6 +516,7 @@ export interface RootRouteChildren {
   ImportRoute: typeof ImportRoute
   InvestmentsRoute: typeof InvestmentsRoute
   NetWorthRoute: typeof NetWorthRoute
+  RecapRoute: typeof RecapRoute
   RecurringRoute: typeof RecurringRoute
   SettingsRoute: typeof SettingsRoute
   StatsRoute: typeof StatsRoute
@@ -576,6 +589,13 @@ declare module '@tanstack/react-router' {
       path: '/net-worth'
       fullPath: '/net-worth'
       preLoaderRoute: typeof NetWorthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recap': {
+      id: '/recap'
+      path: '/recap'
+      fullPath: '/recap'
+      preLoaderRoute: typeof RecapRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/recurring': {
@@ -944,6 +964,7 @@ const rootRouteChildren: RootRouteChildren = {
   ImportRoute: ImportRoute,
   InvestmentsRoute: InvestmentsRoute,
   NetWorthRoute: NetWorthRoute,
+  RecapRoute: RecapRoute,
   RecurringRoute: RecurringRoute,
   SettingsRoute: SettingsRoute,
   StatsRoute: StatsRoute,

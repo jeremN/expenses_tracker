@@ -1,7 +1,9 @@
 import { useLocale, type Locale, type Currency } from '~/i18n'
 import { maskAmount, usePrivacy } from './privacy'
 
-const TAGS: Record<Locale, string> = { en: 'en-US', fr: 'fr-FR' }
+/** BCP 47 tag per app locale, for Intl and toLocale*String. */
+export const LOCALE_TAGS: Record<Locale, string> = { en: 'en-US', fr: 'fr-FR' }
+const TAGS = LOCALE_TAGS
 
 /**
  * Format integer cents as a currency string for the given locale and currency.
