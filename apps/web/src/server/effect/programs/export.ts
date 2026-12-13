@@ -53,6 +53,7 @@ export const buildExport = Effect.gen(function* () {
         "date",
         "category_id",
         "recurring_id",
+        "split_group",
         "created_at",
         "updated_at",
       ],

@@ -10,6 +10,8 @@
       "database_name": "expenses-tracker-db",
       "database_id": "e26ee408-840b-478c-b71d-c881df75944b",
       "migrations_dir": "../../packages/db/drizzle",
+      // drizzle-kit 1.0 writes one folder per migration ({ts}_{name}/migration.sql).
+      "migrations_pattern": "../../packages/db/drizzle/*/migration.sql",
     },
   ],
 }

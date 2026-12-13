@@ -1,5 +1,5 @@
 import type { Transaction } from '@tracker/shared'
-import { Pencil, Trash2, RefreshCw, MoreHorizontal } from 'lucide-react'
+import { Pencil, Trash2, RefreshCw, MoreHorizontal, Split } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import {
   DropdownMenu,
@@ -70,6 +70,11 @@ export function TransactionTable({ transactions, onEdit, onDelete }: Transaction
                   {tx.recurringId && (
                     <span title={t('transactions.recurringBadge')} className="inline-flex">
                       <RefreshCw className="h-3.5 w-3.5 text-muted-foreground" aria-label={t('transactions.recurringBadge')} />
+                    </span>
+                  )}
+                  {tx.splitGroup && (
+                    <span title={t('transactions.split.badge')} className="inline-flex">
+                      <Split className="h-3.5 w-3.5 text-muted-foreground" aria-label={t('transactions.split.badge')} />
                     </span>
                   )}
                 </div>
@@ -153,6 +158,9 @@ function MobileTransactionList({
                         <span className="truncate">{tx.description || t('dashboard.untitled')}</span>
                         {tx.recurringId && (
                           <RefreshCw className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-label={t('transactions.recurringBadge')} />
+                        )}
+                        {tx.splitGroup && (
+                          <Split className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-label={t('transactions.split.badge')} />
                         )}
                       </p>
                       {tx.category && (

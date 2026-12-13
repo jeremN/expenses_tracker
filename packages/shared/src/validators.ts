@@ -41,6 +41,17 @@ export const updateTransactionSchema = Schema.Struct({
   categoryId: Schema.optionalKey(PositiveInt),
 })
 
+/**
+ * Split one transaction into 2–10 parts, each with its own category. The
+ * amounts must add up to the original amount exactly (checked server-side
+ * against the stored row).
+ */
+export const splitTransactionSchema = Schema.Struct({
+  parts: Schema.Array(
+    Schema.Struct({ categoryId: PositiveInt, amount: PositiveInt }),
+  ).check(Schema.isMinLength(2), Schema.isMaxLength(10)),
+})
+
 // --- Category ---
 export const createCategorySchema = Schema.Struct({
   name: Name1to50,

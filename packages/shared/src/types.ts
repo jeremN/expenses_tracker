@@ -44,6 +44,8 @@ export interface Transaction {
   date: string
   categoryId: number | null
   recurringId: number | null
+  /** Shared by the parts of a split purchase (the id of the row that was split). */
+  splitGroup: number | null
   createdAt: string
   updatedAt: string
   category?: Category | null

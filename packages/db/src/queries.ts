@@ -1,4 +1,4 @@
-import { eq, and, or, like, desc, sql, count, gte, lte } from 'drizzle-orm'
+import { eq, and, or, like, desc, asc, sql, count, gte, lte, inArray, ne } from 'drizzle-orm'
 import type { SQLiteAsyncDatabase } from 'drizzle-orm/sqlite-core/async'
 import * as schema from './schema'
 
@@ -205,6 +205,89 @@ export function updateTransaction(db: DB, id: number, data: Partial<{
     .set({ ...data, updatedAt: sql`(current_timestamp)` })
     .where(eq(schema.transactions.id, id))
     .returning().get()
+}
+
+// --- Split transactions ---
+// Each part is an ordinary transaction (own category and amount), so budgets,
+// stats and filters need no special case. Parts share `split_group` = the id
+// of the row that was split; that row keeps its recurring link, so the
+// recurring generator never re-creates it.
+
+export function getSplitGroup(db: DB, group: number) {
+  return db.select().from(schema.transactions)
+    .where(eq(schema.transactions.splitGroup, group))
+    .orderBy(asc(schema.transactions.id))
+}
+
+/**
+ * Split row `id` into `parts` (first part stays on the original row). D1 has
+ * no interactive transactions, so writes are ordered to fail safe: new parts
+ * are inserted first, then the original shrinks; if that fails the new parts
+ * are removed again, so totals are never counted twice.
+ */
+export type SplitResult =
+  | { parts: (typeof schema.transactions.$inferSelect)[] }
+  | { error: 'NOT_FOUND' }
+  | { error: 'AMOUNT_MISMATCH'; expected: number; got: number }
+
+export async function splitTransaction(
+  db: DB,
+  id: number,
+  parts: ReadonlyArray<{ categoryId: number; amount: number }>,
+): Promise<SplitResult> {
+  const original = await db.select().from(schema.transactions).where(eq(schema.transactions.id, id)).get()
+  if (!original) return { error: 'NOT_FOUND' }
+  const total = parts.reduce((s, p) => s + p.amount, 0)
+  if (total !== original.amount) return { error: 'AMOUNT_MISMATCH', expected: original.amount, got: total }
+  const group = original.splitGroup ?? original.id
+  const [first, ...rest] = parts
+
+  const inserted = await db.insert(schema.transactions).values(rest.map((p) => ({
+    type: original.type,
+    amount: p.amount,
+    description: original.description,
+    date: original.date,
+    categoryId: p.categoryId,
+    splitGroup: group,
+  }))).returning({ id: schema.transactions.id })
+  try {
+    await db.update(schema.transactions)
+      .set({ amount: first.amount, categoryId: first.categoryId, splitGroup: group, updatedAt: sql`(current_timestamp)` })
+      .where(eq(schema.transactions.id, id))
+  } catch (e) {
+    await db.delete(schema.transactions).where(inArray(schema.transactions.id, inserted.map((r) => r.id)))
+    throw e
+  }
+  return { parts: await getSplitGroup(db, group) }
+}
+
+/**
+ * Join a split back into one transaction: the lowest-id part absorbs the
+ * total (and keeps its category), the others are deleted. Same fail-safe
+ * ordering: if deleting fails, the kept row's amount is restored.
+ */
+export async function unsplitTransaction(db: DB, group: number) {
+  const parts = await getSplitGroup(db, group)
+  if (parts.length === 0) return undefined
+  const [keep, ...others] = parts
+  const total = parts.reduce((s, p) => s + p.amount, 0)
+  await db.update(schema.transactions)
+    .set({ amount: total, splitGroup: null, updatedAt: sql`(current_timestamp)` })
+    .where(eq(schema.transactions.id, keep.id))
+  if (others.length > 0) {
+    try {
+      await db.delete(schema.transactions).where(and(
+        eq(schema.transactions.splitGroup, group),
+        ne(schema.transactions.id, keep.id),
+      ))
+    } catch (e) {
+      await db.update(schema.transactions)
+        .set({ amount: keep.amount, splitGroup: group })
+        .where(eq(schema.transactions.id, keep.id))
+      throw e
+    }
+  }
+  return db.select().from(schema.transactions).where(eq(schema.transactions.id, keep.id)).get()
 }
 
 export function deleteTransaction(db: DB, id: number) {

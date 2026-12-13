@@ -88,8 +88,8 @@ describe('buildExportZip', () => {
     const bytes = await buildExportZip({} as any)
     const zip = await JSZip.loadAsync(bytes)
     const txCSV = await zip.file('transactions.csv')!.async('string')
-    expect(txCSV).toContain('id,type,amount,description,date,category_id,recurring_id,created_at,updated_at')
-    expect(txCSV).toContain('1,expense,1234,Coffee,2026-05-15,1,,2026-05-15 10:00:00,2026-05-15 10:00:00')
+    expect(txCSV).toContain('id,type,amount,description,date,category_id,recurring_id,split_group,created_at,updated_at')
+    expect(txCSV).toContain('1,expense,1234,Coffee,2026-05-15,1,,,2026-05-15 10:00:00,2026-05-15 10:00:00')
 
     const catCSV = await zip.file('categories.csv')!.async('string')
     expect(catCSV).toContain('id,name,color,icon,created_at')

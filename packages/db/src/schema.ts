@@ -31,10 +31,14 @@ export const transactions = sqliteTable('transactions', {
   date: text('date').notNull(), // YYYY-MM-DD
   categoryId: integer('category_id').references(() => categories.id),
   recurringId: integer('recurring_id').references(() => recurringRules.id),
+  // Parts of one split purchase share the id of the row that was split
+  // (that row included). NULL for ordinary transactions.
+  splitGroup: integer('split_group'),
   createdAt: text('created_at').default(sql`(current_timestamp)`).notNull(),
   updatedAt: text('updated_at').default(sql`(current_timestamp)`).notNull(),
 }, (table) => [
   uniqueIndex('uniq_recurring_date').on(table.recurringId, table.date),
+  index('idx_transactions_split_group').on(table.splitGroup),
   index('idx_transactions_date').on(table.date),
   index('idx_transactions_category_id').on(table.categoryId),
   index('idx_transactions_type').on(table.type),

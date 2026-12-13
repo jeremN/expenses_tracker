@@ -3,12 +3,15 @@ import {
   getTransactions,
   countTransactions,
   summarizeTransactions,
+  splitTransaction,
+  getSplitGroup,
+  unsplitTransaction,
   getTransactionById,
   createTransaction,
   updateTransaction,
   deleteTransaction,
 } from "@tracker/db"
-import { createTransactionSchema, transactionTypeSchema, updateTransactionSchema } from "@tracker/shared"
+import { createTransactionSchema, splitTransactionSchema, transactionTypeSchema, updateTransactionSchema, NotFoundError, ValidationError, type Transaction } from "@tracker/shared"
 import { defineContract, implement, orNotFound, query, withId } from "./core"
 import { IdInput, MonthString, PositiveInt } from "./inputs"
 
@@ -87,6 +90,46 @@ export const deleteTransactionCap = implement(
     ),
 )
 
+export const splitTransactionCap = implement(
+  defineContract({
+    name: "split_transaction",
+    description:
+      "Split a transaction into 2-10 parts, each with its own categoryId and amount (positive cents). The parts must add up to the transaction's amount exactly. Each part becomes its own transaction sharing splitGroup; the first part stays on the original row.",
+    input: withId(splitTransactionSchema),
+    mutates: true,
+  }),
+  ({ id, parts }) =>
+    query((db) => splitTransaction(db, id, parts)).pipe(
+      Effect.flatMap((r): Effect.Effect<Transaction[], NotFoundError | ValidationError> => {
+        if ("parts" in r) return Effect.succeed(r.parts)
+        if (r.error === "NOT_FOUND") return Effect.fail(new NotFoundError({ message: "Transaction not found" }))
+        return Effect.fail(
+          new ValidationError({ message: `Parts add up to ${r.got} but the transaction is ${r.expected} (cents)` }),
+        )
+      }),
+    ),
+)
+
+export const listSplitPartsCap = implement(
+  defineContract({
+    name: "list_split_parts",
+    description: "List the parts of a split transaction (all transactions sharing splitGroup), oldest first.",
+    input: Schema.Struct({ group: PositiveInt }),
+  }),
+  ({ group }) => query((db) => getSplitGroup(db, group)),
+)
+
+export const unsplitTransactionCap = implement(
+  defineContract({
+    name: "unsplit_transaction",
+    description: "Join the parts of a split transaction (by splitGroup) back into one transaction holding the total.",
+    input: Schema.Struct({ group: PositiveInt }),
+    mutates: true,
+  }),
+  ({ group }) => query((db) => unsplitTransaction(db, group)).pipe(Effect.flatMap(orNotFound("Split not found"))),
+)
+
 export const transactionCapabilities = [
   listTransactions, countTransactionsCap, summarizeTransactionsCap, getTransaction, createTransactionCap, updateTransactionCap, deleteTransactionCap,
+  splitTransactionCap, listSplitPartsCap, unsplitTransactionCap,
 ]
