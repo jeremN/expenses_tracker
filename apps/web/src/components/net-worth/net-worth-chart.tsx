@@ -1,5 +1,5 @@
 import type { NetWorthSnapshot } from '@tracker/shared'
-import { LineChart } from '~/components/charts/line-chart'
+import { RangeTrend } from '~/components/charts/range-trend'
 import { useTranslation } from '~/i18n'
 
 interface NetWorthChartProps {
@@ -20,11 +20,9 @@ export function NetWorthChart({ snapshots }: NetWorthChartProps) {
   }
 
   return (
-    <div className="rounded-2xl bg-card p-4 sm:p-6">
-      <LineChart
-        label={t('netWorth.title')}
-        points={snapshots.map((s) => ({ date: s.date, value: s.netWorth }))}
-      />
-    </div>
+    <RangeTrend
+      label={t('netWorth.title')}
+      points={snapshots.map((s) => ({ date: s.date, value: s.netWorth }))}
+    />
   )
 }

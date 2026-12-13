@@ -38,3 +38,35 @@ export function monthLabel(key: string, locale: 'en' | 'fr', style: 'short' | 'l
     ...(style === 'long' ? { year: 'numeric' } : {}),
   })
 }
+
+export type TimeRange = '1M' | '3M' | 'YTD' | '1Y' | 'ALL'
+export const TIME_RANGES: TimeRange[] = ['1M', '3M', 'YTD', '1Y', 'ALL']
+
+const isoDate = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+/** First day (ISO) covered by `range`, counted back from `today`; null for ALL. */
+export function rangeStart(range: TimeRange, today = new Date()): string | null {
+  const y = today.getFullYear(), m = today.getMonth(), d = today.getDate()
+  switch (range) {
+    case '1M': return isoDate(new Date(y, m - 1, d))
+    case '3M': return isoDate(new Date(y, m - 3, d))
+    case 'YTD': return isoDate(new Date(y, 0, 1))
+    case '1Y': return isoDate(new Date(y - 1, m, d))
+    case 'ALL': return null
+  }
+}
+
+/**
+ * Points inside `range`, oldest first. The last point *before* the range is
+ * kept as the baseline, so the line (and the change figure) starts from the
+ * value you held when the range began rather than from the first update in it.
+ */
+export function filterRange<T extends { date: string }>(points: T[], range: TimeRange, today = new Date()): T[] {
+  const sorted = [...points].sort((a, b) => a.date.localeCompare(b.date))
+  const start = rangeStart(range, today)
+  if (start === null) return sorted
+  const firstIn = sorted.findIndex((p) => p.date >= start)
+  if (firstIn === -1) return sorted.slice(-1)
+  return sorted.slice(Math.max(0, firstIn - 1))
+}

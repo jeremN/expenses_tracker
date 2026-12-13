@@ -3,6 +3,7 @@ import { Plus, Wallet } from 'lucide-react'
 import { cn } from '~/lib/utils'
 import { useTranslation } from '~/i18n'
 import { NAV_SECTIONS, isActivePath } from './nav-items'
+import { PrivacyToggle } from '~/components/privacy-toggle'
 
 /** Desktop/tablet sidebar: same sections as the phone tab bar + More sheet. */
 export function Sidebar({ className }: { className?: string }) {
@@ -20,7 +21,8 @@ export function Sidebar({ className }: { className?: string }) {
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-solid text-white" aria-hidden>
           <Wallet className="h-[18px] w-[18px]" />
         </span>
-        <span className="text-headline">{t('common.appName')}</span>
+        <span className="flex-1 text-headline">{t('common.appName')}</span>
+        <PrivacyToggle className="h-8 w-8 md:h-8 md:w-8 border-0 bg-transparent text-muted-foreground hover:text-foreground" />
       </div>
 
       <div className="px-3 pb-2">

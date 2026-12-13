@@ -11,6 +11,8 @@ import { Amount } from '~/components/ui/amount'
 import { Skeleton } from '~/components/ui/skeleton'
 import { RouteError } from '~/components/route-error'
 import { NetWorthChart } from '~/components/net-worth/net-worth-chart'
+import { AllocationBar } from '~/components/net-worth/allocation-bar'
+import { PrivacyToggle } from '~/components/privacy-toggle'
 import { groupAccountsByKind, latestNetWorthDelta } from '~/lib/net-worth.helpers'
 import { useFormat } from '~/lib/format'
 import { useTranslation } from '~/i18n'
@@ -123,6 +125,7 @@ function NetWorthPage() {
         actions={
           <>
         <div className="flex items-center gap-2">
+          <PrivacyToggle className="md:hidden" />
           <Button className={headerActionClass} variant="outline" asChild>
             <Link to="/accounts">
               <Settings2 className="h-4 w-4" />
@@ -181,6 +184,9 @@ function NetWorthPage() {
 
       {/* Trend */}
       <NetWorthChart snapshots={data.snapshots} />
+
+      {/* Allocation */}
+      {hasAccounts && <AllocationBar accounts={data.accounts} />}
 
       {/* Breakdown */}
       {hasAccounts && (

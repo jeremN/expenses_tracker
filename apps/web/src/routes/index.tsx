@@ -14,8 +14,12 @@ import { Skeleton } from '~/components/ui/skeleton'
 import { RouteError } from '~/components/route-error'
 import { useTranslation } from '~/i18n'
 import { withServerFn } from '~/server/logger'
-import { runCapability, generateRecurringCap, getMonthlySummaryCap, listTransactions, listCategories, getBudgetOverviewCap, getNetWorth, listNetWorthSnapshots } from '~/server/capabilities'
+import { runCapability, generateRecurringCap, getMonthlySummaryCap, listTransactions, listCategories, getBudgetOverviewCap, getNetWorth, listNetWorthSnapshots, listRecurringRules } from '~/server/capabilities'
+import { cumulativeByDay, upcomingOccurrences } from '~/lib/money-calendar'
+import { SpendingPace, type PaceData } from '~/components/dashboard/spending-pace'
+import { UpcomingBills, type UpcomingItem } from '~/components/dashboard/upcoming-bills'
 import { PageHeader, headerActionClass } from '~/components/layout/page-header'
+import { PrivacyToggle } from '~/components/privacy-toggle'
 
 // --- Server Functions ---
 
@@ -39,7 +43,7 @@ const getDashboardData = createServerFn({ method: 'GET' }).handler(withServerFn(
   const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1)
   const previousMonth = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`
 
-  const [monthly, prevYearMonthly, recentTransactions, categories, budgetRows, netWorth, nwSnapshots] = await Promise.all([
+  const [monthly, prevYearMonthly, recentTransactions, categories, budgetRows, netWorth, nwSnapshots, monthExpenses, prevMonthExpenses, ruleRows] = await Promise.all([
     runCapability(getMonthlySummaryCap, { year: currentYear }),
     // The 6-month cash-flow window can reach into the previous year.
     runCapability(getMonthlySummaryCap, { year: (now.getFullYear() - 1).toString() }),
@@ -48,7 +52,31 @@ const getDashboardData = createServerFn({ method: 'GET' }).handler(withServerFn(
     runCapability(getBudgetOverviewCap, { month: currentMonth }),
     runCapability(getNetWorth, {}),
     runCapability(listNetWorthSnapshots, {}),
+    runCapability(listTransactions, { month: currentMonth, type: 'expense', limit: 5000 }),
+    runCapability(listTransactions, { month: previousMonth, type: 'expense', limit: 5000 }),
+    runCapability(listRecurringRules, {}),
   ])
+
+  // Spending pace: running daily totals, this month up to today vs all of last month.
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
+  const prevDays = new Date(prevDate.getFullYear(), prevDate.getMonth() + 1, 0).getDate()
+  const pace = {
+    daysInMonth,
+    current: cumulativeByDay(monthExpenses, daysInMonth, now.getDate()),
+    previous: cumulativeByDay(prevMonthExpenses, prevDays),
+  }
+
+  // Next 31 days of recurring bills and income: long enough that every monthly rule shows once.
+  const rules = ruleRows.map((r) => ({ ...r.recurring_rules, category: r.categories }))
+  const upcoming = upcomingOccurrences(rules, now, 31).slice(0, 6).map((o) => ({
+    id: `${o.rule.id}-${o.date}`,
+    date: o.date,
+    inDays: o.inDays,
+    type: o.rule.type,
+    amount: o.rule.amount,
+    description: o.rule.description,
+    category: o.rule.category ? { name: o.rule.category.name, color: o.rule.category.color, icon: o.rule.category.icon } : null,
+  }))
 
   const budgetItems: BudgetOverviewItem[] = budgetRows.map((r) => ({
     categoryId: r.category_id,
@@ -77,6 +105,8 @@ const getDashboardData = createServerFn({ method: 'GET' }).handler(withServerFn(
     recentTransactions,
     categories,
     budgetItems,
+    pace,
+    upcoming,
     netWorth: {
       has: netWorth.accounts.some((a) => a.isActive),
       netWorth: netWorth.netWorth,
@@ -127,6 +157,8 @@ interface DashboardData {
   recentTransactions: Transaction[]
   categories: Category[]
   budgetItems: BudgetOverviewItem[]
+  pace: PaceData
+  upcoming: UpcomingItem[]
   netWorth: {
     has: boolean
     netWorth: number
@@ -148,12 +180,15 @@ function DashboardPage() {
         title={t('dashboard.title')}
         subtitle={t('dashboard.subtitle')}
         actions={
+          <>
+          <PrivacyToggle className="md:hidden" />
           <Button asChild className={headerActionClass}>
             <Link to="/transactions/new">
               <Plus className="h-4 w-4" />
               <span className="max-sm:sr-only">{t('transactions.add')}</span>
             </Link>
           </Button>
+          </>
         }
       />
 
@@ -204,10 +239,12 @@ function DashboardPage() {
       ) : (
         <div className="grid gap-5 lg:grid-cols-5 lg:gap-6">
           <div className="space-y-5 lg:col-span-3 lg:space-y-6">
+            <SpendingPace data={data.pace} />
             <CashFlowCard data={data.monthlyData} />
             {hasBudgets && <BudgetSummary items={data.budgetItems} />}
           </div>
-          <div className="lg:col-span-2">
+          <div className="space-y-5 lg:col-span-2 lg:space-y-6">
+            <UpcomingBills items={data.upcoming} />
             <RecentTransactions transactions={data.recentTransactions} />
           </div>
         </div>

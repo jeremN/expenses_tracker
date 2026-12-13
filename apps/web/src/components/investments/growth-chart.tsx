@@ -1,5 +1,5 @@
 import type { InvestmentSnapshot } from '@tracker/shared'
-import { LineChart } from '~/components/charts/line-chart'
+import { RangeTrend } from '~/components/charts/range-trend'
 import { useTranslation } from '~/i18n'
 
 interface GrowthChartProps {
@@ -20,11 +20,9 @@ export function GrowthChart({ snapshots }: GrowthChartProps) {
   }
 
   return (
-    <div className="rounded-2xl bg-card p-4 sm:p-6">
-      <LineChart
-        label={t('investments.summary.currentValue')}
-        points={snapshots.map((s) => ({ date: s.date, value: s.totalValue }))}
-      />
-    </div>
+    <RangeTrend
+      label={t('investments.summary.currentValue')}
+      points={snapshots.map((s) => ({ date: s.date, value: s.totalValue }))}
+    />
   )
 }

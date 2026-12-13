@@ -14,20 +14,21 @@ import { ThemeProvider } from '~/components/theme-provider'
 import { LocaleProvider, parseAcceptLanguage, type Locale } from '~/i18n'
 import { Toaster } from 'sonner'
 import { useTheme } from '~/components/theme-provider'
+import { PrivacyProvider, parsePrivacyCookie } from '~/lib/privacy'
 import { withServerFn } from '~/server/logger'
 
-const getInitialLocale = createServerFn({ method: 'GET' }).handler(
-  withServerFn('server-fn:getInitialLocale', async (): Promise<Locale> => {
+const getInitialPrefs = createServerFn({ method: 'GET' }).handler(
+  withServerFn('server-fn:getInitialPrefs', async (): Promise<{ locale: Locale; privacy: boolean }> => {
     const request = getRequest()
-    return parseAcceptLanguage(request?.headers.get('accept-language') ?? null)
+    return {
+      locale: parseAcceptLanguage(request?.headers.get('accept-language') ?? null),
+      privacy: parsePrivacyCookie(request?.headers.get('cookie')),
+    }
   }),
 )
 
 export const Route = createRootRoute({
-  loader: async (): Promise<{ locale: Locale }> => {
-    const locale = await getInitialLocale()
-    return { locale }
-  },
+  loader: async (): Promise<{ locale: Locale; privacy: boolean }> => getInitialPrefs(),
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
@@ -49,9 +50,9 @@ export const Route = createRootRoute({
 })
 
 function RootComponent() {
-  const { locale } = Route.useLoaderData()
+  const { locale, privacy } = Route.useLoaderData()
   return (
-    <RootDocument locale={locale}>
+    <RootDocument locale={locale} privacy={privacy}>
       <Outlet />
     </RootDocument>
   )
@@ -59,8 +60,9 @@ function RootComponent() {
 
 function RootDocument({
   locale,
+  privacy,
   children,
-}: Readonly<{ locale: Locale; children: ReactNode }>) {
+}: Readonly<{ locale: Locale; privacy: boolean; children: ReactNode }>) {
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
@@ -68,6 +70,7 @@ function RootDocument({
       </head>
       <body>
         <LocaleProvider initial={locale}>
+          <PrivacyProvider initial={privacy}>
           <ThemeProvider>
             <div className="flex min-h-dvh">
               <Sidebar className="hidden md:flex" />
@@ -78,6 +81,7 @@ function RootDocument({
             </div>
             <ToasterWithTheme />
           </ThemeProvider>
+          </PrivacyProvider>
         </LocaleProvider>
         <Scripts />
       </body>

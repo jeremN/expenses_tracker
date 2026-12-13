@@ -57,3 +57,37 @@ export function toValuationSeries(valuations: AccountValuationEntry[]): Valuatio
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
     .map((v) => ({ id: v.id, date: v.date, value: v.value }))
 }
+
+export type AssetClass = 'cash' | 'investments' | 'realEstate' | 'crypto' | 'vehicles' | 'other'
+
+/** Fixed order = fixed palette slot: a class keeps its color whatever else is present. */
+export const ASSET_CLASSES: AssetClass[] = ['cash', 'investments', 'realEstate', 'crypto', 'vehicles', 'other']
+
+const CLASS_OF: Record<Account['type'], AssetClass> = {
+  cash: 'cash', checking: 'cash', savings: 'cash',
+  brokerage: 'investments', retirement: 'investments',
+  real_estate: 'realEstate', crypto: 'crypto', vehicle: 'vehicles',
+  loan: 'other', credit_card: 'other', other: 'other',
+}
+
+export interface AllocationSlice {
+  key: AssetClass
+  /** Index into the categorical palette (--series-N is slot + 1). */
+  slot: number
+  value: number
+  share: number
+}
+
+/** Active assets summed by asset class, biggest first; empty classes dropped. */
+export function allocationByClass(accounts: Account[]): AllocationSlice[] {
+  const sums = new Map<AssetClass, number>()
+  for (const a of accounts) {
+    if (!a.isActive || a.kind !== 'asset' || a.currentValue <= 0) continue
+    const k = CLASS_OF[a.type]
+    sums.set(k, (sums.get(k) ?? 0) + a.currentValue)
+  }
+  const total = [...sums.values()].reduce((s, v) => s + v, 0)
+  return ASSET_CLASSES.filter((k) => sums.has(k))
+    .map((key) => ({ key, slot: ASSET_CLASSES.indexOf(key), value: sums.get(key)!, share: sums.get(key)! / total }))
+    .sort((a, b) => b.value - a.value)
+}

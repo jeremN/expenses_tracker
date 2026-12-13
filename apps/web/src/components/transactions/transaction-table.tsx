@@ -146,7 +146,7 @@ function MobileTransactionList({
                   params={{ id: String(tx.id) }}
                   className="flex min-h-14 min-w-0 flex-1 items-center gap-3 pl-3 active:bg-accent"
                 >
-                  <TxIcon type={tx.type} color={tx.category?.color} />
+                  <TxIcon type={tx.type} color={tx.category?.color} icon={tx.category?.icon} />
                   <div className={cn('flex min-h-14 min-w-0 flex-1 items-center gap-2 py-2', i > 0 && 'border-t border-border')}>
                     <div className="min-w-0 flex-1">
                       <p className="flex items-center gap-1.5 truncate text-[0.9375rem] font-medium">

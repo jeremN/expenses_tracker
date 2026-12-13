@@ -1,4 +1,5 @@
 import { useLocale, type Locale, type Currency } from '~/i18n'
+import { maskAmount, usePrivacy } from './privacy'
 
 const TAGS: Record<Locale, string> = { en: 'en-US', fr: 'fr-FR' }
 
@@ -60,9 +61,11 @@ export function currencySymbol(locale: Locale, currency: Currency): string {
 /** Hook binding the formatters to the active locale and currency from context. */
 export function useFormat() {
   const { locale, currency } = useLocale()
+  const { hidden } = usePrivacy()
+  const mask = (s: string) => (hidden ? maskAmount(s) : s)
   return {
-    formatMoney: (cents: number) => formatMoney(cents, locale, currency),
-    formatMoneyCompact: (cents: number) => formatMoneyCompact(cents, locale, currency),
+    formatMoney: (cents: number) => mask(formatMoney(cents, locale, currency)),
+    formatMoneyCompact: (cents: number) => mask(formatMoneyCompact(cents, locale, currency)),
     formatDate: (iso: string) => formatDate(iso, locale),
     currencySymbol: currencySymbol(locale, currency),
   }

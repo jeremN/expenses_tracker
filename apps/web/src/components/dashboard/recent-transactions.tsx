@@ -1,3 +1,4 @@
+import { CategoryIcon } from '~/lib/category-icon'
 import { Link } from '@tanstack/react-router'
 import { ArrowDownLeft, ArrowUpRight, ChevronRight, Receipt } from 'lucide-react'
 import type { Transaction } from '@tracker/shared'
@@ -46,15 +47,20 @@ export function groupByDay<T extends { date: string }>(items: T[]): [string, T[]
 }
 
 /** Leading icon: tinted by category color (identity), arrow carries direction. */
-export function TxIcon({ type, color }: { type: string; color?: string | null }) {
-  const Icon = type === 'income' ? ArrowDownLeft : ArrowUpRight
+/**
+ * Leading icon for a money row: the category's own glyph on a wash of its
+ * color (Revolut/Finary style), or a direction arrow when uncategorized.
+ * The glyph stays in the text color — the tint is only the background.
+ */
+export function TxIcon({ type, color, icon }: { type: string; color?: string | null; icon?: string | null }) {
+  const Arrow = type === 'income' ? ArrowDownLeft : ArrowUpRight
   return (
     <span
       aria-hidden
       className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-foreground"
       style={color ? { backgroundColor: `color-mix(in oklab, ${color} 22%, transparent)` } : undefined}
     >
-      <Icon className="h-4 w-4" />
+      {icon ? <CategoryIcon name={icon} className="h-4 w-4" /> : <Arrow className="h-4 w-4" />}
     </span>
   )
 }
@@ -93,7 +99,7 @@ export function RecentTransactions({ transactions, limit = 8 }: RecentTransactio
                       params={{ id: String(tx.id) }}
                       className="flex min-h-14 items-center gap-3 pl-3 transition-colors hover:bg-accent/50 active:bg-accent"
                     >
-                      <TxIcon type={tx.type} color={tx.category?.color} />
+                      <TxIcon type={tx.type} color={tx.category?.color} icon={tx.category?.icon} />
                       <div
                         className={cn(
                           'flex min-h-14 min-w-0 flex-1 items-center gap-2 py-2 pr-3',
