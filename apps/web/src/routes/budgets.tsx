@@ -1,8 +1,6 @@
 import { createFileRoute, useRouter, Link } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { Schema } from 'effect'
-import { getDB } from '~/server/db'
-import { getBudgetOverview, upsertBudget, deleteBudget } from '@tracker/db'
 import { upsertBudgetSchema } from '@tracker/shared'
 import type { BudgetOverviewItem } from '@tracker/shared'
 import { Tags } from 'lucide-react'
@@ -16,6 +14,7 @@ import { useTranslation, type Locale } from '~/i18n'
 import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
+import { runCapability, getBudgetOverviewCap, upsertBudgetCap, deleteBudgetCap } from '~/server/capabilities'
 import { sv } from '~/server/schema-validator'
 
 const LOCALE_TAGS: Record<Locale, string> = { en: 'en-US', fr: 'fr-FR' }
@@ -45,10 +44,9 @@ interface OverviewRow {
 
 const getBudgetData = createServerFn({ method: 'GET' }).handler(
   withServerFn('server-fn:getBudgetData', async () => {
-    const db = getDB()
     const month = currentMonth()
-    const result = (await getBudgetOverview(db, month)) as { results: OverviewRow[] }
-    const items: BudgetOverviewItem[] = (result.results ?? []).map((r) => ({
+    const rows = await runCapability(getBudgetOverviewCap, { month })
+    const items: BudgetOverviewItem[] = rows.map((r) => ({
       categoryId: r.category_id,
       categoryName: r.category_name,
       categoryColor: r.category_color,
@@ -61,18 +59,11 @@ const getBudgetData = createServerFn({ method: 'GET' }).handler(
 
 const setServerBudget = createServerFn({ method: 'POST' })
   .validator(sv(upsertBudgetSchema))
-  .handler(withServerFn('server-fn:setServerBudget', async ({ data }) => {
-    const db = getDB()
-    return upsertBudget(db, data.categoryId, data.amount)
-  }))
+  .handler(withServerFn('server-fn:setServerBudget', ({ data }) => runCapability(upsertBudgetCap, data)))
 
 const clearServerBudget = createServerFn({ method: 'POST' })
   .validator(sv(Schema.Struct({ categoryId: Schema.Number })))
-  .handler(withServerFn('server-fn:clearServerBudget', async ({ data }) => {
-    const db = getDB()
-    await deleteBudget(db, data.categoryId)
-    return { success: true }
-  }))
+  .handler(withServerFn('server-fn:clearServerBudget', ({ data }) => runCapability(deleteBudgetCap, data)))
 
 // --- Route ---
 

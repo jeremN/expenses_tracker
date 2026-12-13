@@ -1,12 +1,5 @@
 import { useState } from 'react'
 import { createFileRoute, useRouter } from '@tanstack/react-router'
-import { createServerFn } from '@tanstack/react-start'
-import { getDB } from '~/server/db'
-import { createCategory, updateCategory, deleteCategory } from '@tracker/db'
-import { Schema } from 'effect'
-import { createCategorySchema, updateCategorySchema, assertFound } from '@tracker/shared'
-import { withServerFn } from '~/server/logger'
-import { sv, svWithId } from '~/server/schema-validator'
 import type { Category, CreateCategory } from '@tracker/shared'
 import { Plus } from 'lucide-react'
 import { Button } from '~/components/ui/button'
@@ -21,35 +14,35 @@ import { CategoryForm } from '~/components/categories/category-form'
 import { CategoryList } from '~/components/categories/category-list'
 import { Skeleton } from '~/components/ui/skeleton'
 import { RouteError } from '~/components/route-error'
-import { getServerCategories } from '~/server/shared-fns'
 import { useTranslation } from '~/i18n'
 import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
+import { createServerFn } from '@tanstack/react-start'
+import { Schema } from 'effect'
+import { createCategorySchema, updateCategorySchema } from '@tracker/shared'
+import { withServerFn } from '~/server/logger'
+import { sv, svWithId } from '~/server/schema-validator'
+import { getServerCategories } from '~/server/shared-fns'
+import {
+  runCapability,
+  createCategoryCap,
+  updateCategoryCap,
+  deleteCategoryCap,
+} from '~/server/capabilities'
 
-// --- Server Functions ---
+// --- Server Functions (thin projections of capabilities) ---
 
 const createServerCategory = createServerFn({ method: 'POST' })
   .validator(sv(createCategorySchema))
-  .handler(withServerFn('server-fn:createServerCategory', async ({ data }) => {
-    const db = getDB()
-    return await createCategory(db, data)
-  }))
+  .handler(withServerFn('server-fn:createServerCategory', ({ data }) => runCapability(createCategoryCap, data)))
 
 const updateServerCategory = createServerFn({ method: 'POST' })
   .validator(svWithId(updateCategorySchema))
-  .handler(withServerFn('server-fn:updateServerCategory', async ({ data }) => {
-    const { id, ...rest } = data
-    const db = getDB()
-    return assertFound(await updateCategory(db, id, rest), 'Category not found')
-  }))
+  .handler(withServerFn('server-fn:updateServerCategory', ({ data }) => runCapability(updateCategoryCap, data)))
 
 const deleteServerCategory = createServerFn({ method: 'POST' })
   .validator(sv(Schema.Struct({ id: Schema.Number })))
-  .handler(withServerFn('server-fn:deleteServerCategory', async ({ data }) => {
-    const db = getDB()
-    assertFound(await deleteCategory(db, data.id), 'Category not found')
-    return { success: true }
-  }))
+  .handler(withServerFn('server-fn:deleteServerCategory', ({ data }) => runCapability(deleteCategoryCap, data)))
 
 // --- Route ---
 

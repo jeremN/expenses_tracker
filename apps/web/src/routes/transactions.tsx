@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { createFileRoute, useNavigate, useRouter, Link } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { getDB } from '~/server/db'
-import { getTransactions, countTransactions, getCategories, deleteTransaction } from '@tracker/db'
 import { Schema } from 'effect'
 import type { Transaction, Category } from '@tracker/shared'
-import { assertFound } from '@tracker/shared'
 import { sv } from '~/server/schema-validator'
 import { Plus, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '~/components/ui/button'
@@ -24,6 +21,7 @@ import { useTranslation } from '~/i18n'
 import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
+import { runCapability, countTransactionsCap, listCategories, listTransactions, deleteTransactionCap } from '~/server/capabilities'
 
 const PAGE_SIZE = 25
 
@@ -61,7 +59,6 @@ const txSearchServerSchema = Schema.Struct({
 const getServerTransactions = createServerFn({ method: 'GET' })
   .validator(sv(txSearchServerSchema))
   .handler(withServerFn('server-fn:getServerTransactions', async ({ data }) => {
-    const db = getDB()
     const filters = {
       month: data.month || undefined,
       categoryId: data.category && data.category !== 'all' ? Number(data.category) : undefined,
@@ -70,29 +67,24 @@ const getServerTransactions = createServerFn({ method: 'GET' })
     }
     // Count + categories first so we can clamp the page before fetching it.
     const [total, categories] = await Promise.all([
-      countTransactions(db, filters).then((r) => r?.value ?? 0),
-      getCategories(db),
+      runCapability(countTransactionsCap, filters),
+      runCapability(listCategories, {}),
     ])
     // Clamp to the available range: a stale URL (e.g. after deleting the last
     // rows on a page) must not overshoot into an empty offset.
     const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
     const page = Math.min(Math.max(data.page ?? 1, 1), pageCount)
-    const rows = await getTransactions(db, {
+    const transactions = await runCapability(listTransactions, {
       ...filters,
       limit: PAGE_SIZE,
       offset: (page - 1) * PAGE_SIZE,
     })
-    const transactions = rows.map((row) => ({ ...row.transactions, category: row.categories }))
     return { transactions, total, page, categories }
   }))
 
 const deleteServerTransaction = createServerFn({ method: 'POST' })
   .validator(sv(Schema.Struct({ id: Schema.Number })))
-  .handler(withServerFn('server-fn:deleteServerTransaction', async ({ data }) => {
-    const db = getDB()
-    assertFound(await deleteTransaction(db, data.id), 'Transaction not found')
-    return { success: true }
-  }))
+  .handler(withServerFn('server-fn:deleteServerTransaction', ({ data }) => runCapability(deleteTransactionCap, data)))
 
 // --- Route ---
 

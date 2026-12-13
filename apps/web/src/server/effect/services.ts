@@ -1,6 +1,6 @@
 import { Context, Effect, Layer } from "effect";
-import { drizzle } from "drizzle-orm/d1";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
+import { getDB } from "../db";
 import { env } from "cloudflare:workers";
 import type { AccessUser } from "../access";
 import { verifyAccessJwt } from "../access";
@@ -21,9 +21,7 @@ class AuthService extends Context.Service<
 
 export { DbService, AuthService };
 
-export const DbServiceLive = Layer.sync(DbService, () =>
-  drizzle(env.expenses_tracker_db),
-);
+export const DbServiceLive = Layer.sync(DbService, () => getDB());
 
 export const AuthServiceLive = Layer.succeed(AuthService, {
   requireUser: (request: Request) =>

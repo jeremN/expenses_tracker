@@ -1,34 +1,14 @@
 import { createServerFn } from "@tanstack/react-start"
-import { Effect, Schema } from "effect"
-import { getDB } from "~/server/db"
-import { deleteTransfer } from "@tracker/db"
-import { createTransferSchema, assertFound, AppError } from "@tracker/shared"
+import { Schema } from "effect"
+import { createTransferSchema } from "@tracker/shared"
 import { withServerFn } from "~/server/logger"
 import { sv } from "~/server/schema-validator"
-import * as transferProgram from "./effect/programs/transfer"
-import { RuntimeLayer } from "./effect/services"
+import { runCapability, createTransferCap, deleteTransferCap } from "~/server/capabilities"
 
 export const createServerTransfer = createServerFn({ method: "POST" })
   .validator(sv(createTransferSchema))
-  .handler(
-    withServerFn("server-fn:createServerTransfer", async ({ data }) => {
-      return Effect.runPromise(
-        transferProgram.create(data).pipe(
-          Effect.catch((e) => Effect.fail(new AppError(e._tag === "NotFoundError" ? "NOT_FOUND" : "VALIDATION", e.message))),
-          Effect.provide(RuntimeLayer),
-        ),
-      )
-    }),
-  )
+  .handler(withServerFn("server-fn:createServerTransfer", ({ data }) => runCapability(createTransferCap, data)))
 
 export const deleteServerTransfer = createServerFn({ method: "POST" })
   .validator(sv(Schema.Struct({ id: Schema.Number })))
-  .handler(
-    withServerFn("server-fn:deleteServerTransfer", async ({ data }) => {
-      assertFound(
-        await deleteTransfer(getDB(), data.id),
-        "Transfer not found",
-      )
-      return { success: true }
-    }),
-  )
+  .handler(withServerFn("server-fn:deleteServerTransfer", ({ data }) => runCapability(deleteTransferCap, data)))

@@ -2,13 +2,7 @@ import { useState } from 'react'
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { Schema } from 'effect'
-import { getDB } from '~/server/db'
-import {
-  getInvestmentSnapshots,
-  createInvestmentSnapshot,
-  deleteInvestmentSnapshot,
-} from '@tracker/db'
-import { createInvestmentSnapshotSchema, assertFound } from '@tracker/shared'
+import { createInvestmentSnapshotSchema } from '@tracker/shared'
 import type { InvestmentSnapshot } from '@tracker/shared'
 import { Plus, TrendingUp, TrendingDown } from 'lucide-react'
 import { Button } from '~/components/ui/button'
@@ -35,31 +29,22 @@ import { useTranslation } from '~/i18n'
 import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
+import { runCapability, listInvestmentSnapshots, createInvestmentSnapshotCap, deleteInvestmentSnapshotCap } from '~/server/capabilities'
 import { sv } from '~/server/schema-validator'
 
 // --- Server Functions ---
 
 const getServerSnapshots = createServerFn({ method: 'GET' }).handler(
-  withServerFn('server-fn:getServerSnapshots', async () => {
-    const db = getDB()
-    return getInvestmentSnapshots(db)
-  }),
+  withServerFn('server-fn:getServerSnapshots', () => runCapability(listInvestmentSnapshots, {})),
 )
 
 const createServerSnapshot = createServerFn({ method: 'POST' })
   .validator(sv(createInvestmentSnapshotSchema))
-  .handler(withServerFn('server-fn:createServerSnapshot', async ({ data }) => {
-    const db = getDB()
-    return createInvestmentSnapshot(db, data)
-  }))
+  .handler(withServerFn('server-fn:createServerSnapshot', ({ data }) => runCapability(createInvestmentSnapshotCap, data)))
 
 const deleteServerSnapshot = createServerFn({ method: 'POST' })
   .validator(sv(Schema.Struct({ id: Schema.Number })))
-  .handler(withServerFn('server-fn:deleteServerSnapshot', async ({ data }) => {
-    const db = getDB()
-    assertFound(await deleteInvestmentSnapshot(db, data.id), 'Investment snapshot not found')
-    return { success: true }
-  }))
+  .handler(withServerFn('server-fn:deleteServerSnapshot', ({ data }) => runCapability(deleteInvestmentSnapshotCap, data)))
 
 // --- Route ---
 

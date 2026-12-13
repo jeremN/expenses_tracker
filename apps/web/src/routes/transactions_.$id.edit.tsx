@@ -1,9 +1,7 @@
 import { useState } from 'react'
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { getDB } from '~/server/db'
-import { getTransactionById, updateTransaction } from '@tracker/db'
-import { updateTransactionSchema, AppError, assertFound } from '@tracker/shared'
+import { updateTransactionSchema } from '@tracker/shared'
 import type { Category, Transaction, UpdateTransaction } from '@tracker/shared'
 import { Schema } from 'effect'
 import { sv, svWithId } from '~/server/schema-validator'
@@ -15,25 +13,17 @@ import { useTranslation } from '~/i18n'
 import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
+import { runCapability, getTransaction, updateTransactionCap } from '~/server/capabilities'
 
 // --- Server Functions ---
 
 const getServerTransaction = createServerFn({ method: 'GET' })
   .validator(sv(Schema.Struct({ id: Schema.Number })))
-  .handler(withServerFn('server-fn:getServerTransaction', async ({ data }) => {
-    const db = getDB()
-    const row = await getTransactionById(db, data.id)
-    if (!row) throw new AppError('NOT_FOUND', 'Transaction not found')
-    return { ...row.transactions, category: row.categories }
-  }))
+  .handler(withServerFn('server-fn:getServerTransaction', ({ data }) => runCapability(getTransaction, data)))
 
 const updateServerTransaction = createServerFn({ method: 'POST' })
   .validator(svWithId(updateTransactionSchema))
-  .handler(withServerFn('server-fn:updateServerTransaction', async ({ data }) => {
-    const { id, ...rest } = data
-    const db = getDB()
-    return assertFound(await updateTransaction(db, id, rest), 'Transaction not found')
-  }))
+  .handler(withServerFn('server-fn:updateServerTransaction', ({ data }) => runCapability(updateTransactionCap, data)))
 
 // --- Route ---
 

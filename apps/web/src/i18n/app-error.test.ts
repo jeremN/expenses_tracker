@@ -25,6 +25,12 @@ describe('toAppError', () => {
     expect(e).toBeInstanceOf(AppError)
     expect(e.code).toBe('DUPLICATE_NAME')
   })
+  it('classifies a Drizzle-wrapped UNIQUE error by its cause', () => {
+    const wrapped = new Error('Failed query: insert into "categories" ...', {
+      cause: new Error('D1_ERROR: UNIQUE constraint failed: categories.name: SQLITE_CONSTRAINT'),
+    })
+    expect(toAppError(wrapped).code).toBe('DUPLICATE_NAME')
+  })
   it('maps a generic Error to INTERNAL', () => {
     expect(toAppError(new Error('boom')).code).toBe('INTERNAL')
   })

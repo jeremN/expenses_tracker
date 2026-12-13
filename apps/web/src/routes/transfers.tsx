@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { getDB } from '~/server/db'
-import { getAccounts, getTransfers } from '@tracker/db'
 import type { Account, AssetTransfer, CreateTransfer } from '@tracker/shared'
 import { ArrowLeftRight } from 'lucide-react'
 import { toast } from 'sonner'
@@ -21,13 +19,16 @@ import {
 import { Skeleton } from '~/components/ui/skeleton'
 import { RouteError } from '~/components/route-error'
 import { withServerFn } from '~/server/logger'
+import { runCapability, listAccounts, listTransfers } from '~/server/capabilities'
 import { useTranslation } from '~/i18n'
 import { translateApiError } from '~/i18n/errors'
 
 const getServerTransfers = createServerFn({ method: 'GET' }).handler(
   withServerFn('server-fn:getServerTransfers', async () => {
-    const db = getDB()
-    const [accounts, transfers] = await Promise.all([getAccounts(db), getTransfers(db)])
+    const [accounts, transfers] = await Promise.all([
+      runCapability(listAccounts, {}),
+      runCapability(listTransfers, {}),
+    ])
     return { accounts, transfers }
   }),
 )

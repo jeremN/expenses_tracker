@@ -9,6 +9,7 @@
     "test": "vitest run",
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
+    "env:check": "varlock load",
     "deploy": "alchemy deploy"
   },
   "dependencies": {
@@ -31,6 +32,8 @@
     "@tanstack/react-start": "^1.170.1",
     "@tracker/db": "workspace:*",
     "@tracker/shared": "workspace:*",
+    "@varlock/cloudflare-integration": "1.6.5",
+    "@xstate/react": "^6.1.0",
     "alchemy": "2.0.0-beta.88",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -45,7 +48,9 @@
     "react-hook-form": "^7.92.0",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "varlock": "1.26.0",
+    "xstate": "^5.33.5"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.72.1",

@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { getDB } from '~/server/db'
-import { getMonthlySummary, getCategoryBreakdown } from '@tracker/db'
 import { Schema } from 'effect'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '~/components/ui/button'
@@ -26,25 +24,18 @@ import { Skeleton } from '~/components/ui/skeleton'
 import { RouteError } from '~/components/route-error'
 import { useTranslation } from '~/i18n'
 import { withServerFn } from '~/server/logger'
+import { runCapability, getMonthlySummaryCap, getCategoryBreakdownCap } from '~/server/capabilities'
 import { sv } from '~/server/schema-validator'
 
 // --- Server Functions ---
 
 const getMonthlyStats = createServerFn({ method: 'GET' })
   .validator(sv(Schema.Struct({ year: Schema.String.check(Schema.isPattern(/^\d{4}$/)) })))
-  .handler(withServerFn('server-fn:getMonthlyStats', async ({ data }) => {
-    const db = getDB()
-    const result = await getMonthlySummary(db, data.year)
-    return (result.results ?? []) as unknown as MonthlySummaryRow[]
-  }))
+  .handler(withServerFn('server-fn:getMonthlyStats', ({ data }) => runCapability(getMonthlySummaryCap, data)))
 
 const getCategoryStats = createServerFn({ method: 'GET' })
   .validator(sv(Schema.Struct({ month: Schema.String.check(Schema.isPattern(/^\d{4}-\d{2}$/)) })))
-  .handler(withServerFn('server-fn:getCategoryStats', async ({ data }) => {
-    const db = getDB()
-    const result = await getCategoryBreakdown(db, data.month)
-    return (result.results ?? []) as unknown as CategoryBreakdownRow[]
-  }))
+  .handler(withServerFn('server-fn:getCategoryStats', ({ data }) => runCapability(getCategoryBreakdownCap, data)))
 
 // --- Helpers ---
 

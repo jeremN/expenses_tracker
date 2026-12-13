@@ -10,7 +10,7 @@ import { AppError } from '@tracker/shared'
  * verify it against the team JWKS so a request that bypassed the edge
  * (e.g., a direct workers.dev hit) is rejected.
  *
- * Env vars (declared in wrangler.jsonc `vars`):
+ * Env vars (declared in `.env.schema`, validated by varlock):
  *   CF_ACCESS_TEAM_DOMAIN  e.g. "jeremie-personal.cloudflareaccess.com"
  *   CF_ACCESS_AUD          the application's Audience tag (hex string)
  *
@@ -21,9 +21,9 @@ type AccessEnv = {
   CF_ACCESS_TEAM_DOMAIN?: string
   CF_ACCESS_AUD?: string
   /**
-   * Dev-only escape hatch. When set (typically in `.dev.vars`), the auth
+   * Dev-only escape hatch. When set (typically in `.env.local`), the auth
    * check is replaced with a fake user with this email. Never set this in
-   * production — the committed wrangler.jsonc has no such var, so prod
+   * production — alchemy.run.ts does not deploy this var, so prod
    * deploys cannot be tricked into bypassing auth. Additionally, the bypass
    * is build-gated: `import.meta.env.DEV` is statically replaced with
    * `false` by Vite in production builds, so the branch is dead-code-

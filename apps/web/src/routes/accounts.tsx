@@ -2,33 +2,18 @@ import { useState } from 'react'
 import { createFileRoute, useRouter, Link } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { Schema } from 'effect'
-import { getDB } from '~/server/db'
-import {
-  getAccounts,
-  getHoldings,
-  getTransfers,
-  getAccountValuations,
-  createAccount,
-  updateAccount,
-  deleteAccount,
-  reconcileAccount,
-  createHolding,
-  deleteHolding,
-  CASH_FLOW_ACCOUNT_TYPES,
-} from '@tracker/db'
+import { CASH_FLOW_ACCOUNT_TYPES } from '@tracker/db'
 import {
   createAccountSchema,
   updateAccountSchema,
   createHoldingSchema,
   reconcileAccountSchema,
-  assertFound,
 } from '@tracker/shared'
 import type { Account, Holding, AssetTransfer, AccountValuationEntry, CreateAccount, CreateHolding, CreateTransfer } from '@tracker/shared'
 import { Plus, Pencil, Trash2, Scale, ArrowLeftRight, History } from 'lucide-react'
 import { TransferForm } from '~/components/accounts/transfer-form'
 import { TransferList } from '~/components/accounts/transfer-list'
 import { ValuationHistory } from '~/components/accounts/valuation-history'
-import { createServerTransfer, deleteServerTransfer } from '~/server/transfer-fns'
 import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
 import { Card } from '~/components/ui/card'
@@ -51,80 +36,67 @@ import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
 import { sv, svWithId } from '~/server/schema-validator'
+import { createServerTransfer, deleteServerTransfer } from '~/server/transfer-fns'
+import {
+  runCapability,
+  listAccounts,
+  listHoldings,
+  listTransfers,
+  listAccountValuations,
+  createAccountCap,
+  updateAccountCap,
+  deleteAccountCap,
+  reconcileAccountCap,
+  createHoldingCap,
+  deleteHoldingCap,
+} from '~/server/capabilities'
 
-// --- Server Functions ---
+// --- Server Functions (thin projections of capabilities) ---
 
 const getServerAccounts = createServerFn({ method: 'GET' }).handler(
   withServerFn('server-fn:getServerAccounts', async () => {
-    const db = getDB()
-    const accounts = await getAccounts(db)
+    const [accounts, transfers] = await Promise.all([
+      runCapability(listAccounts, {}),
+      runCapability(listTransfers, { limit: 25 }),
+    ])
     // Holdings only exist on `tracked` accounts.
     const tracked = accounts.filter((a) => a.valuation === 'tracked')
-    const lists = await Promise.all(tracked.map((a) => getHoldings(db, a.id)))
+    const lists = await Promise.all(tracked.map((a) => runCapability(listHoldings, { accountId: a.id })))
     const holdings: Record<number, Holding[]> = {}
     tracked.forEach((a, i) => { holdings[a.id] = lists[i] })
-    const transfers = await getTransfers(db, 25)
     return { accounts, holdings, transfers }
   }),
 )
 
-// Fetched on demand when the History dialog opens (valuation rows grow over
-// time, so they're not loaded with every accounts page render).
+// Fetched on demand when the History dialog opens.
 const getServerAccountValuations = createServerFn({ method: 'GET' })
   .validator(sv(Schema.Struct({ accountId: Schema.Number })))
-  .handler(withServerFn('server-fn:getServerAccountValuations', async ({ data }) => {
-    return getAccountValuations(getDB(), data.accountId, 60)
-  }))
+  .handler(withServerFn('server-fn:getServerAccountValuations', ({ data }) =>
+    runCapability(listAccountValuations, { accountId: data.accountId, limit: 60 })))
 
 const createServerAccount = createServerFn({ method: 'POST' })
   .validator(sv(createAccountSchema))
-  .handler(withServerFn('server-fn:createServerAccount', async ({ data }) => {
-    return createAccount(getDB(), data)
-  }))
+  .handler(withServerFn('server-fn:createServerAccount', ({ data }) => runCapability(createAccountCap, data)))
 
 const updateServerAccount = createServerFn({ method: 'POST' })
-  .validator((input: unknown): { id: number; data: typeof updateAccountSchema.Type } => {
-    const obj = input as Record<string, unknown>
-    const id = Number(obj.id)
-    if (!Number.isInteger(id) || id <= 0) throw new Error('Invalid id')
-    const result = Schema.decodeUnknownResult(updateAccountSchema as any)(obj.data)
-    if (result._tag !== 'Success') throw new Error('Validation failed')
-    return { id, data: result.success as typeof updateAccountSchema.Type }
-  })
-  .handler(withServerFn('server-fn:updateServerAccount', async ({ data }) => {
-    return assertFound(await updateAccount(getDB(), data.id, data.data), 'Account not found')
-  }))
+  .validator(svWithId(updateAccountSchema))
+  .handler(withServerFn('server-fn:updateServerAccount', ({ data }) => runCapability(updateAccountCap, data)))
 
 const deleteServerAccount = createServerFn({ method: 'POST' })
   .validator(sv(Schema.Struct({ id: Schema.Number })))
-  .handler(withServerFn('server-fn:deleteServerAccount', async ({ data }) => {
-    assertFound(await deleteAccount(getDB(), data.id), 'Account not found')
-    return { success: true }
-  }))
+  .handler(withServerFn('server-fn:deleteServerAccount', ({ data }) => runCapability(deleteAccountCap, data)))
 
 const reconcileServerAccount = createServerFn({ method: 'POST' })
   .validator(svWithId(reconcileAccountSchema))
-  .handler(withServerFn('server-fn:reconcileServerAccount', async ({ data }) => {
-    const result = await reconcileAccount(getDB(), data.id, {
-      value: data.value,
-      date: data.date ?? new Date().toISOString().slice(0, 10),
-      note: data.note,
-    })
-    return assertFound(result, 'Account not found')
-  }))
+  .handler(withServerFn('server-fn:reconcileServerAccount', ({ data }) => runCapability(reconcileAccountCap, data)))
 
 const createServerHolding = createServerFn({ method: 'POST' })
   .validator(sv(createHoldingSchema))
-  .handler(withServerFn('server-fn:createServerHolding', async ({ data }) => {
-    return createHolding(getDB(), data)
-  }))
+  .handler(withServerFn('server-fn:createServerHolding', ({ data }) => runCapability(createHoldingCap, data)))
 
 const deleteServerHolding = createServerFn({ method: 'POST' })
   .validator(sv(Schema.Struct({ id: Schema.Number })))
-  .handler(withServerFn('server-fn:deleteServerHolding', async ({ data }) => {
-    assertFound(await deleteHolding(getDB(), data.id), 'Holding not found')
-    return { success: true }
-  }))
+  .handler(withServerFn('server-fn:deleteServerHolding', ({ data }) => runCapability(deleteHoldingCap, data)))
 
 // --- Route ---
 
@@ -202,7 +174,7 @@ function AccountsPage() {
   }
   function handleUpdate(values: CreateAccount) {
     if (!editTarget) return
-    run(() => updateServerAccount({ data: { id: editTarget.id, data: values } }), 'toast.updated', () => setEditTarget(null))
+    run(() => updateServerAccount({ data: { ...values, id: editTarget.id } }), 'toast.updated', () => setEditTarget(null))
   }
   function handleDelete() {
     if (!deleteTarget) return

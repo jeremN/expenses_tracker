@@ -1,10 +1,13 @@
 import { Schema } from 'effect'
 
-function stripUndefined(input: unknown): unknown {
-  if (typeof input !== 'object' || input === null || Array.isArray(input)) return input
+/** Drop `undefined`-valued keys at every depth: `Schema.optionalKey` accepts an absent key but not an explicit `undefined`. */
+export function stripUndefined(input: unknown): unknown {
+  if (Array.isArray(input)) return input.map(stripUndefined)
+  if (typeof input !== 'object' || input === null) return input
+  if (Object.getPrototypeOf(input) !== Object.prototype) return input
   const out: Record<string, unknown> = {}
-  for (const [k, v] of Object.entries(input as Record<string, unknown>)) {
-    if (v !== undefined) out[k] = v
+  for (const [k, v] of Object.entries(input)) {
+    if (v !== undefined) out[k] = stripUndefined(v)
   }
   return out
 }

@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { getDB } from '~/server/db'
-import { createTransaction } from '@tracker/db'
 import { createTransactionSchema } from '@tracker/shared'
 import { sv } from '~/server/schema-validator'
 import type { Category, CreateTransaction } from '@tracker/shared'
@@ -14,13 +12,11 @@ import { useTranslation } from '~/i18n'
 import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
+import { runCapability, createTransactionCap } from '~/server/capabilities'
 
 const createServerTransaction = createServerFn({ method: 'POST' })
   .validator(sv(createTransactionSchema))
-  .handler(withServerFn('server-fn:createServerTransaction', async ({ data }) => {
-    const db = getDB()
-    return createTransaction(db, data)
-  }))
+  .handler(withServerFn('server-fn:createServerTransaction', ({ data }) => runCapability(createTransactionCap, data)))
 
 // --- Route ---
 

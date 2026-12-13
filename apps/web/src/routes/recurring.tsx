@@ -1,19 +1,10 @@
 import { useState } from 'react'
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { getDB } from '~/server/db'
-import {
-  getRecurringRules,
-  getCategories,
-  createRecurringRule,
-  updateRecurringRule,
-  deleteRecurringRule,
-} from '@tracker/db'
 import { Schema } from 'effect'
 import {
   createRecurringRuleSchema,
   updateRecurringRuleSchema,
-  assertFound,
 } from '@tracker/shared'
 import type { RecurringRule, CreateRecurringRule, Category } from '@tracker/shared'
 import { Plus } from 'lucide-react'
@@ -33,16 +24,16 @@ import { useTranslation } from '~/i18n'
 import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
+import { runCapability, listRecurringRules, listCategories, createRecurringRuleCap, updateRecurringRuleCap, deleteRecurringRuleCap } from '~/server/capabilities'
 import { sv, svWithId } from '~/server/schema-validator'
 
 // --- Server Functions ---
 
 const getServerRecurringRules = createServerFn({ method: 'GET' }).handler(
   withServerFn('server-fn:getServerRecurringRules', async () => {
-    const db = getDB()
     const [rules, categories] = await Promise.all([
-      getRecurringRules(db),
-      getCategories(db),
+      runCapability(listRecurringRules, {}),
+      runCapability(listCategories, {}),
     ])
     return { rules, categories }
   }),
@@ -50,36 +41,19 @@ const getServerRecurringRules = createServerFn({ method: 'GET' }).handler(
 
 const createServerRecurringRule = createServerFn({ method: 'POST' })
   .validator(sv(createRecurringRuleSchema))
-  .handler(withServerFn('server-fn:createServerRecurringRule', async ({ data }) => {
-    const db = getDB()
-    return createRecurringRule(db, data)
-  }))
+  .handler(withServerFn('server-fn:createServerRecurringRule', ({ data }) => runCapability(createRecurringRuleCap, data)))
 
 const updateServerRecurringRule = createServerFn({ method: 'POST' })
   .validator(svWithId(updateRecurringRuleSchema))
-  .handler(withServerFn('server-fn:updateServerRecurringRule', async ({ data }) => {
-    const { id, ...rest } = data
-    const db = getDB()
-    return assertFound(await updateRecurringRule(db, id, rest), 'Recurring rule not found')
-  }))
+  .handler(withServerFn('server-fn:updateServerRecurringRule', ({ data }) => runCapability(updateRecurringRuleCap, data)))
 
 const deleteServerRecurringRule = createServerFn({ method: 'POST' })
   .validator(sv(Schema.Struct({ id: Schema.Number })))
-  .handler(withServerFn('server-fn:deleteServerRecurringRule', async ({ data }) => {
-    const db = getDB()
-    assertFound(await deleteRecurringRule(db, data.id), 'Recurring rule not found')
-    return { success: true }
-  }))
+  .handler(withServerFn('server-fn:deleteServerRecurringRule', ({ data }) => runCapability(deleteRecurringRuleCap, data)))
 
 const toggleServerRecurringRule = createServerFn({ method: 'POST' })
   .validator(sv(Schema.Struct({ id: Schema.Number, isActive: Schema.Boolean })))
-  .handler(withServerFn('server-fn:toggleServerRecurringRule', async ({ data }) => {
-    const db = getDB()
-    return assertFound(
-      await updateRecurringRule(db, data.id, { isActive: data.isActive }),
-      'Recurring rule not found',
-    )
-  }))
+  .handler(withServerFn('server-fn:toggleServerRecurringRule', ({ data }) => runCapability(updateRecurringRuleCap, data)))
 
 // --- Route ---
 

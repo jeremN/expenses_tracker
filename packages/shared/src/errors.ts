@@ -38,10 +38,12 @@ export function toAppError(error: unknown): AppError {
   if (error instanceof ImportError) return new AppError('IMPORT_FAILED', error.message)
   if (error instanceof UnauthorizedError) return new AppError('UNAUTHORIZED', error.message)
   if (error instanceof Error) {
-    if (error.message.includes('UNIQUE constraint failed')) {
-      return new AppError('DUPLICATE_NAME', error.message)
+    // Drizzle wraps driver errors as "Failed query: <sql>" with the real error in `cause`.
+    const root = error.cause instanceof Error ? error.cause : error
+    if (root.message.includes('UNIQUE constraint failed')) {
+      return new AppError('DUPLICATE_NAME', root.message)
     }
-    return new AppError('INTERNAL', error.message)
+    return new AppError('INTERNAL', root.message)
   }
   return new AppError('INTERNAL', 'Unknown error')
 }

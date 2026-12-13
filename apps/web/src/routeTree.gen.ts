@@ -28,6 +28,7 @@ import { Route as ApiExportRouteImport } from './routes/api/export'
 import { Route as ApiHoldingsRouteImport } from './routes/api/holdings'
 import { Route as ApiImportRouteImport } from './routes/api/import'
 import { Route as ApiInvestmentsRouteImport } from './routes/api/investments'
+import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as ApiNetWorthRouteImport } from './routes/api/net-worth'
 import { Route as ApiRecurringRouteImport } from './routes/api/recurring'
 import { Route as ApiTransactionsRouteImport } from './routes/api/transactions'
@@ -141,6 +142,11 @@ const ApiImportRoute = ApiImportRouteImport.update({
 const ApiInvestmentsRoute = ApiInvestmentsRouteImport.update({
   id: '/api/investments',
   path: '/api/investments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMcpRoute = ApiMcpRouteImport.update({
+  id: '/api/mcp',
+  path: '/api/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiNetWorthRoute = ApiNetWorthRouteImport.update({
@@ -260,6 +266,7 @@ export interface FileRoutesByFullPath {
   '/api/holdings': typeof ApiHoldingsRouteWithChildren
   '/api/import': typeof ApiImportRoute
   '/api/investments': typeof ApiInvestmentsRouteWithChildren
+  '/api/mcp': typeof ApiMcpRoute
   '/api/net-worth': typeof ApiNetWorthRouteWithChildren
   '/api/recurring': typeof ApiRecurringRouteWithChildren
   '/api/transactions': typeof ApiTransactionsRouteWithChildren
@@ -300,6 +307,7 @@ export interface FileRoutesByTo {
   '/api/holdings': typeof ApiHoldingsRouteWithChildren
   '/api/import': typeof ApiImportRoute
   '/api/investments': typeof ApiInvestmentsRouteWithChildren
+  '/api/mcp': typeof ApiMcpRoute
   '/api/net-worth': typeof ApiNetWorthRouteWithChildren
   '/api/recurring': typeof ApiRecurringRouteWithChildren
   '/api/transactions': typeof ApiTransactionsRouteWithChildren
@@ -341,6 +349,7 @@ export interface FileRoutesById {
   '/api/holdings': typeof ApiHoldingsRouteWithChildren
   '/api/import': typeof ApiImportRoute
   '/api/investments': typeof ApiInvestmentsRouteWithChildren
+  '/api/mcp': typeof ApiMcpRoute
   '/api/net-worth': typeof ApiNetWorthRouteWithChildren
   '/api/recurring': typeof ApiRecurringRouteWithChildren
   '/api/transactions': typeof ApiTransactionsRouteWithChildren
@@ -383,6 +392,7 @@ export interface FileRouteTypes {
     | '/api/holdings'
     | '/api/import'
     | '/api/investments'
+    | '/api/mcp'
     | '/api/net-worth'
     | '/api/recurring'
     | '/api/transactions'
@@ -423,6 +433,7 @@ export interface FileRouteTypes {
     | '/api/holdings'
     | '/api/import'
     | '/api/investments'
+    | '/api/mcp'
     | '/api/net-worth'
     | '/api/recurring'
     | '/api/transactions'
@@ -463,6 +474,7 @@ export interface FileRouteTypes {
     | '/api/holdings'
     | '/api/import'
     | '/api/investments'
+    | '/api/mcp'
     | '/api/net-worth'
     | '/api/recurring'
     | '/api/transactions'
@@ -504,6 +516,7 @@ export interface RootRouteChildren {
   ApiHoldingsRoute: typeof ApiHoldingsRouteWithChildren
   ApiImportRoute: typeof ApiImportRoute
   ApiInvestmentsRoute: typeof ApiInvestmentsRouteWithChildren
+  ApiMcpRoute: typeof ApiMcpRoute
   ApiNetWorthRoute: typeof ApiNetWorthRouteWithChildren
   ApiRecurringRoute: typeof ApiRecurringRouteWithChildren
   ApiTransactionsRoute: typeof ApiTransactionsRouteWithChildren
@@ -647,6 +660,13 @@ declare module '@tanstack/react-router' {
       path: '/api/investments'
       fullPath: '/api/investments'
       preLoaderRoute: typeof ApiInvestmentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mcp': {
+      id: '/api/mcp'
+      path: '/api/mcp'
+      fullPath: '/api/mcp'
+      preLoaderRoute: typeof ApiMcpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/net-worth': {
@@ -936,6 +956,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHoldingsRoute: ApiHoldingsRouteWithChildren,
   ApiImportRoute: ApiImportRoute,
   ApiInvestmentsRoute: ApiInvestmentsRouteWithChildren,
+  ApiMcpRoute: ApiMcpRoute,
   ApiNetWorthRoute: ApiNetWorthRouteWithChildren,
   ApiRecurringRoute: ApiRecurringRouteWithChildren,
   ApiTransactionsRoute: ApiTransactionsRouteWithChildren,
@@ -950,10 +971,11 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

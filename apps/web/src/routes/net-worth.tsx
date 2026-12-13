@@ -2,15 +2,7 @@ import { useState } from 'react'
 import { createFileRoute, useRouter, Link } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { Schema } from 'effect'
-import { getDB } from '~/server/db'
-import {
-  getNetWorthTotals,
-  getAccounts,
-  getNetWorthSnapshots,
-  upsertNetWorthSnapshot,
-  deleteNetWorthSnapshot,
-} from '@tracker/db'
-import { createNetWorthSnapshotSchema, assertFound } from '@tracker/shared'
+import { createNetWorthSnapshotSchema } from '@tracker/shared'
 import type { Account, NetWorthSnapshot } from '@tracker/shared'
 import { CameraIcon, Trash2, Settings2 } from 'lucide-react'
 import { Button } from '~/components/ui/button'
@@ -25,50 +17,28 @@ import { useTranslation } from '~/i18n'
 import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
+import { runCapability, getNetWorth, listNetWorthSnapshots, createNetWorthSnapshotCap, deleteNetWorthSnapshotCap } from '~/server/capabilities'
 import { sv } from '~/server/schema-validator'
 
 // --- Server Functions ---
 
 const getServerNetWorth = createServerFn({ method: 'GET' }).handler(
   withServerFn('server-fn:getServerNetWorth', async () => {
-    const db = getDB()
-    const [totals, accounts, snapshots] = await Promise.all([
-      getNetWorthTotals(db),
-      getAccounts(db),
-      getNetWorthSnapshots(db),
+    const [summary, snapshots] = await Promise.all([
+      runCapability(getNetWorth, {}),
+      runCapability(listNetWorthSnapshots, {}),
     ])
-    return {
-      totalAssets: totals.totalAssets,
-      totalLiabilities: totals.totalLiabilities,
-      netWorth: totals.totalAssets - totals.totalLiabilities,
-      accounts,
-      snapshots,
-    }
+    return { ...summary, snapshots }
   }),
 )
 
 const createServerSnapshot = createServerFn({ method: 'POST' })
   .validator(sv(createNetWorthSnapshotSchema))
-  .handler(withServerFn('server-fn:createServerNetWorthSnapshot', async ({ data }) => {
-    const db = getDB()
-    // Totals computed server-side — a snapshot always reflects real state.
-    const totals = await getNetWorthTotals(db)
-    return upsertNetWorthSnapshot(db, {
-      date: data.date ?? new Date().toISOString().slice(0, 10),
-      totalAssets: totals.totalAssets,
-      totalLiabilities: totals.totalLiabilities,
-      netWorth: totals.totalAssets - totals.totalLiabilities,
-      note: data.note,
-    })
-  }))
+  .handler(withServerFn('server-fn:createServerNetWorthSnapshot', ({ data }) => runCapability(createNetWorthSnapshotCap, data)))
 
 const deleteServerSnapshot = createServerFn({ method: 'POST' })
   .validator(sv(Schema.Struct({ id: Schema.Number })))
-  .handler(withServerFn('server-fn:deleteServerNetWorthSnapshot', async ({ data }) => {
-    const db = getDB()
-    assertFound(await deleteNetWorthSnapshot(db, data.id), 'Net worth snapshot not found')
-    return { success: true }
-  }))
+  .handler(withServerFn('server-fn:deleteServerNetWorthSnapshot', ({ data }) => runCapability(deleteNetWorthSnapshotCap, data)))
 
 // --- Route ---
 

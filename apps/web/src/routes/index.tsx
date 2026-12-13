@@ -1,9 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { Plus, Upload } from 'lucide-react'
-import { getDB } from '~/server/db'
-import { getMonthlySummary, getTransactions, getCategories, getBudgetOverview, getNetWorthTotals, getAccounts, getNetWorthSnapshots } from '@tracker/db'
-import { generateMissingTransactions } from '~/server/recurring'
 import type { MonthlySummary, Transaction, Category, BudgetOverviewItem } from '@tracker/shared'
 import { SummaryCards } from '~/components/dashboard/summary-cards'
 import { MonthlyChart } from '~/components/dashboard/monthly-chart'
@@ -17,6 +14,7 @@ import { Skeleton } from '~/components/ui/skeleton'
 import { RouteError } from '~/components/route-error'
 import { useTranslation } from '~/i18n'
 import { withServerFn } from '~/server/logger'
+import { runCapability, generateRecurringCap, getMonthlySummaryCap, listTransactions, listCategories, getBudgetOverviewCap, getNetWorth, listNetWorthSnapshots } from '~/server/capabilities'
 
 // --- Server Functions ---
 
@@ -29,10 +27,8 @@ interface OverviewRow {
 }
 
 const getDashboardData = createServerFn({ method: 'GET' }).handler(withServerFn('server-fn:getDashboardData', async () => {
-  const db = getDB()
-
   // Generate any missing recurring transactions first
-  await generateMissingTransactions()
+  await runCapability(generateRecurringCap, {})
 
   const now = new Date()
   const currentYear = now.getFullYear().toString()
@@ -42,22 +38,20 @@ const getDashboardData = createServerFn({ method: 'GET' }).handler(withServerFn(
   const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1)
   const previousMonth = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`
 
-  // Fetch data in parallel
-  const [summaryResult, transactionRows, categories, budgetOverview, nwTotals, accounts, nwSnapshots] = await Promise.all([
-    getMonthlySummary(db, currentYear),
-    getTransactions(db),
-    getCategories(db),
-    getBudgetOverview(db, currentMonth),
-    getNetWorthTotals(db),
-    getAccounts(db),
-    getNetWorthSnapshots(db),
+  const [monthly, prevYearMonthly, recentTransactions, categories, budgetRows, netWorth, nwSnapshots] = await Promise.all([
+    runCapability(getMonthlySummaryCap, { year: currentYear }),
+    // Previous month may fall in the previous year (January).
+    prevDate.getFullYear() < now.getFullYear()
+      ? runCapability(getMonthlySummaryCap, { year: prevDate.getFullYear().toString() })
+      : Promise.resolve([]),
+    runCapability(listTransactions, { limit: 10 }),
+    runCapability(listCategories, {}),
+    runCapability(getBudgetOverviewCap, { month: currentMonth }),
+    runCapability(getNetWorth, {}),
+    runCapability(listNetWorthSnapshots, {}),
   ])
 
-  const budgetItems: BudgetOverviewItem[] = (
-    (budgetOverview as unknown as { rows?: OverviewRow[]; results?: OverviewRow[] }).results ??
-    (budgetOverview as unknown as { rows?: OverviewRow[] }).rows ??
-    []
-  ).map((r) => ({
+  const budgetItems: BudgetOverviewItem[] = budgetRows.map((r) => ({
     categoryId: r.category_id,
     categoryName: r.category_name,
     categoryColor: r.category_color,
@@ -65,27 +59,9 @@ const getDashboardData = createServerFn({ method: 'GET' }).handler(withServerFn(
     spent: Number(r.spent) || 0,
   }))
 
-  // Also fetch previous year's summary if previous month is in a different year
-  let prevYearSummary: { results: unknown[] } = { results: [] }
-  if (prevDate.getFullYear() < now.getFullYear()) {
-    prevYearSummary = await getMonthlySummary(db, prevDate.getFullYear().toString()) as { results: unknown[] }
-  }
-
-  // Parse monthly summary results
-  const allMonthlyData = [
-    ...((prevYearSummary.results ?? []) as Array<{ month: string; income: number; expenses: number; balance: number }>),
-    ...((summaryResult.results ?? []) as Array<{ month: string; income: number; expenses: number; balance: number }>),
-  ]
-
-  // Find current and previous month data
+  const allMonthlyData = [...prevYearMonthly, ...monthly]
   const currentMonthData = allMonthlyData.find((m) => m.month === currentMonth)
   const previousMonthData = allMonthlyData.find((m) => m.month === previousMonth)
-
-  // Map transaction rows to include category info
-  const transactions = transactionRows.map((row) => ({
-    ...row.transactions,
-    category: row.categories,
-  }))
 
   return {
     currentMonth: {
@@ -99,14 +75,14 @@ const getDashboardData = createServerFn({ method: 'GET' }).handler(withServerFn(
       balance: previousMonthData?.balance ?? 0,
     },
     monthlyData: allMonthlyData as MonthlySummary[],
-    recentTransactions: transactions.slice(0, 10),
+    recentTransactions,
     categories,
     budgetItems,
     netWorth: {
-      has: accounts.some((a) => a.isActive),
-      netWorth: nwTotals.totalAssets - nwTotals.totalLiabilities,
-      totalAssets: nwTotals.totalAssets,
-      totalLiabilities: nwTotals.totalLiabilities,
+      has: netWorth.accounts.some((a) => a.isActive),
+      netWorth: netWorth.netWorth,
+      totalAssets: netWorth.totalAssets,
+      totalLiabilities: netWorth.totalLiabilities,
       delta: latestNetWorthDelta(nwSnapshots),
     },
   }
