@@ -4,6 +4,7 @@ import {
   Ellipsis,
   House,
   Landmark,
+  Megaphone,
   Newspaper,
   PiggyBank,
   RefreshCw,
@@ -30,6 +31,7 @@ export type NavPath =
   | '/import'
   | '/settings'
   | '/recap'
+  | '/gazette'
 
 export interface NavItem {
   to: NavPath
@@ -68,6 +70,7 @@ export const NAV_SECTIONS: NavSection[] = [
       item('/net-worth', 'nav.netWorth', PiggyBank),
       item('/accounts', 'nav.accounts', Landmark),
       item('/investments', 'nav.investments', TrendingUp),
+      item('/gazette', 'nav.gazette', Megaphone),
       item('/transfers', 'nav.transfers', Repeat2),
     ],
   },

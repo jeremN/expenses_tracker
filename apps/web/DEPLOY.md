@@ -36,6 +36,24 @@ Secrets Store **Edit**, Account Settings **Read**, and Zone → Workers Routes
 `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD` come from `.env.schema` / varlock,
 as in development.
 
+### Gazette keys (optional)
+
+The Gazette runs on a cron (weekdays 22:15 UTC) and needs two keys. Put them
+in `apps/web/.env.local` (gitignored) before `pnpm deploy`; Alchemy uploads
+them as Worker secrets. Without them the app works and the Gazette page says
+what is missing.
+
+| Variable | What for |
+|---|---|
+| `TWELVE_DATA_API_KEY` | daily quotes for held tickers, free tier: 800 credits/day, 8/min |
+| `ANTHROPIC_API_KEY` | Claude writes the articles (`claude-opus-5-5`, a few cents per article) |
+| `GAZETTE_LOCALE` | `fr` (default) or `en` |
+| `GAZETTE_MOVE_PCT` | day move that triggers an article, default `3` |
+
+Tickers come from the `symbol` of your holdings, in Twelve Data's notation
+(`AAPL`, `AIR:Euronext`, `VWCE:XETR`…). News headlines come from Google News
+RSS and need no key.
+
 ## Deploy
 
 ```sh

@@ -9,6 +9,7 @@ import { netWorthCapabilities } from "./net-worth"
 import { statsCapabilities } from "./stats"
 import { transferCapabilities } from "./transfers"
 import { importCapabilities } from "./import-export"
+import { gazetteCapabilities } from "./gazette"
 
 export * from "./core"
 export * from "./categories"
@@ -21,6 +22,7 @@ export * from "./net-worth"
 export * from "./stats"
 export * from "./transfers"
 export * from "./import-export"
+export * from "./gazette"
 
 /** Every capability, for registry-driven surfaces (MCP). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -35,4 +37,5 @@ export const allCapabilities: ReadonlyArray<Capability<any, unknown>> = [
   ...statsCapabilities,
   ...transferCapabilities,
   ...importCapabilities,
+  ...gazetteCapabilities,
 ]

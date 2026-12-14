@@ -3,7 +3,10 @@
   "name": "expenses-tracker-v2",
   "compatibility_date": "2025-09-02",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/react-start/server-entry",
+  "main": "./src/worker.ts",
+  // Gazette: weekdays after the US close (see alchemy.run.ts). Local dev only;
+  // deploys go through Alchemy.
+  "triggers": { "crons": ["15 22 * * 1-5"] },
   "d1_databases": [
     {
       "binding": "expenses_tracker_db",

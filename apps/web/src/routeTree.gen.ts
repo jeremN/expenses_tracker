@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountsRouteImport } from './routes/accounts'
 import { Route as BudgetsRouteImport } from './routes/budgets'
 import { Route as CategoriesRouteImport } from './routes/categories'
+import { Route as GazetteRouteImport } from './routes/gazette'
 import { Route as ImportRouteImport } from './routes/import'
 import { Route as InvestmentsRouteImport } from './routes/investments'
 import { Route as NetWorthRouteImport } from './routes/net-worth'
@@ -68,6 +69,11 @@ const BudgetsRoute = BudgetsRouteImport.update({
 const CategoriesRoute = CategoriesRouteImport.update({
   id: '/categories',
   path: '/categories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GazetteRoute = GazetteRouteImport.update({
+  id: '/gazette',
+  path: '/gazette',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ImportRoute = ImportRouteImport.update({
@@ -257,6 +263,7 @@ export interface FileRoutesByFullPath {
   '/accounts': typeof AccountsRoute
   '/budgets': typeof BudgetsRoute
   '/categories': typeof CategoriesRoute
+  '/gazette': typeof GazetteRoute
   '/import': typeof ImportRoute
   '/investments': typeof InvestmentsRoute
   '/net-worth': typeof NetWorthRoute
@@ -299,6 +306,7 @@ export interface FileRoutesByTo {
   '/accounts': typeof AccountsRoute
   '/budgets': typeof BudgetsRoute
   '/categories': typeof CategoriesRoute
+  '/gazette': typeof GazetteRoute
   '/import': typeof ImportRoute
   '/investments': typeof InvestmentsRoute
   '/net-worth': typeof NetWorthRoute
@@ -342,6 +350,7 @@ export interface FileRoutesById {
   '/accounts': typeof AccountsRoute
   '/budgets': typeof BudgetsRoute
   '/categories': typeof CategoriesRoute
+  '/gazette': typeof GazetteRoute
   '/import': typeof ImportRoute
   '/investments': typeof InvestmentsRoute
   '/net-worth': typeof NetWorthRoute
@@ -386,6 +395,7 @@ export interface FileRouteTypes {
     | '/accounts'
     | '/budgets'
     | '/categories'
+    | '/gazette'
     | '/import'
     | '/investments'
     | '/net-worth'
@@ -428,6 +438,7 @@ export interface FileRouteTypes {
     | '/accounts'
     | '/budgets'
     | '/categories'
+    | '/gazette'
     | '/import'
     | '/investments'
     | '/net-worth'
@@ -470,6 +481,7 @@ export interface FileRouteTypes {
     | '/accounts'
     | '/budgets'
     | '/categories'
+    | '/gazette'
     | '/import'
     | '/investments'
     | '/net-worth'
@@ -513,6 +525,7 @@ export interface RootRouteChildren {
   AccountsRoute: typeof AccountsRoute
   BudgetsRoute: typeof BudgetsRoute
   CategoriesRoute: typeof CategoriesRoute
+  GazetteRoute: typeof GazetteRoute
   ImportRoute: typeof ImportRoute
   InvestmentsRoute: typeof InvestmentsRoute
   NetWorthRoute: typeof NetWorthRoute
@@ -568,6 +581,13 @@ declare module '@tanstack/react-router' {
       path: '/categories'
       fullPath: '/categories'
       preLoaderRoute: typeof CategoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gazette': {
+      id: '/gazette'
+      path: '/gazette'
+      fullPath: '/gazette'
+      preLoaderRoute: typeof GazetteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/import': {
@@ -961,6 +981,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountsRoute: AccountsRoute,
   BudgetsRoute: BudgetsRoute,
   CategoriesRoute: CategoriesRoute,
+  GazetteRoute: GazetteRoute,
   ImportRoute: ImportRoute,
   InvestmentsRoute: InvestmentsRoute,
   NetWorthRoute: NetWorthRoute,
