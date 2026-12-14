@@ -10,7 +10,7 @@
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "env:check": "varlock load",
-    "deploy": "alchemy deploy"
+    "deploy": "alchemy deploy --stage prod"
   },
   "dependencies": {
     "@alchemy.run/cloudflare": "2.0.0-beta.88",
