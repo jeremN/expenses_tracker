@@ -1,5 +1,5 @@
 import { useForm } from 'react-hook-form'
-import { useZodResolver } from '~/i18n/use-zod-resolver'
+import { useSchemaResolver } from '~/i18n/use-schema-resolver'
 import { createCategorySchema } from '@tracker/shared'
 import type { CreateCategory, Category } from '@tracker/shared'
 import { Button } from '~/components/ui/button'
@@ -16,17 +16,18 @@ import { useTranslation } from '~/i18n'
 import { CategoryIcon, CATEGORY_ICON_NAMES } from '~/lib/category-icon'
 import { cn } from '~/lib/utils'
 
+// The validated categorical palette (CVD-checked, fixed order) + a neutral.
+// Category colors appear beside chart labels, so presets stay distinguishable.
 const PRESET_COLORS = [
-  '#ef4444', // red
-  '#f97316', // orange
-  '#eab308', // yellow
-  '#22c55e', // green
-  '#14b8a6', // teal
-  '#3b82f6', // blue
-  '#8b5cf6', // violet
-  '#ec4899', // pink
-  '#6b7280', // gray
-  '#78716c', // stone
+  '#2867b2', // blue
+  '#d3602b', // orange
+  '#008c80', // teal
+  '#a98000', // ochre
+  '#c24d7c', // magenta
+  '#4f8c1e', // green
+  '#7058c4', // violet
+  '#c73b3b', // red
+  '#8a7f76', // gray
 ]
 
 interface CategoryFormProps {
@@ -38,10 +39,10 @@ interface CategoryFormProps {
 export function CategoryForm({ defaultValues, onSubmit, isSubmitting }: CategoryFormProps) {
   const { t } = useTranslation()
   const form = useForm<CreateCategory>({
-    resolver: useZodResolver(createCategorySchema),
+    resolver: useSchemaResolver(createCategorySchema),
     defaultValues: {
       name: defaultValues?.name ?? '',
-      color: defaultValues?.color ?? '#3b82f6',
+      color: defaultValues?.color ?? '#2867b2',
       icon: defaultValues?.icon ?? '',
     },
   })
@@ -92,11 +93,11 @@ export function CategoryForm({ defaultValues, onSubmit, isSubmitting }: Category
                     <Input
                       type="color"
                       className="h-10 w-14 cursor-pointer p-1"
-                      value={field.value ?? '#3b82f6'}
+                      value={field.value ?? '#2867b2'}
                       onChange={(e) => field.onChange(e.target.value)}
                     />
                     <Input
-                      placeholder="#3b82f6"
+                      placeholder="#2867b2"
                       value={field.value ?? ''}
                       onChange={(e) => field.onChange(e.target.value)}
                       className="flex-1"

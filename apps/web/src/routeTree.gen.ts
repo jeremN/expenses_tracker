@@ -13,9 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountsRouteImport } from './routes/accounts'
 import { Route as BudgetsRouteImport } from './routes/budgets'
 import { Route as CategoriesRouteImport } from './routes/categories'
+import { Route as GazetteRouteImport } from './routes/gazette'
 import { Route as ImportRouteImport } from './routes/import'
 import { Route as InvestmentsRouteImport } from './routes/investments'
 import { Route as NetWorthRouteImport } from './routes/net-worth'
+import { Route as RecapRouteImport } from './routes/recap'
 import { Route as RecurringRouteImport } from './routes/recurring'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StatsRouteImport } from './routes/stats'
@@ -28,6 +30,7 @@ import { Route as ApiExportRouteImport } from './routes/api/export'
 import { Route as ApiHoldingsRouteImport } from './routes/api/holdings'
 import { Route as ApiImportRouteImport } from './routes/api/import'
 import { Route as ApiInvestmentsRouteImport } from './routes/api/investments'
+import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as ApiNetWorthRouteImport } from './routes/api/net-worth'
 import { Route as ApiRecurringRouteImport } from './routes/api/recurring'
 import { Route as ApiTransactionsRouteImport } from './routes/api/transactions'
@@ -68,6 +71,11 @@ const CategoriesRoute = CategoriesRouteImport.update({
   path: '/categories',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GazetteRoute = GazetteRouteImport.update({
+  id: '/gazette',
+  path: '/gazette',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ImportRoute = ImportRouteImport.update({
   id: '/import',
   path: '/import',
@@ -81,6 +89,11 @@ const InvestmentsRoute = InvestmentsRouteImport.update({
 const NetWorthRoute = NetWorthRouteImport.update({
   id: '/net-worth',
   path: '/net-worth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecapRoute = RecapRouteImport.update({
+  id: '/recap',
+  path: '/recap',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RecurringRoute = RecurringRouteImport.update({
@@ -141,6 +154,11 @@ const ApiImportRoute = ApiImportRouteImport.update({
 const ApiInvestmentsRoute = ApiInvestmentsRouteImport.update({
   id: '/api/investments',
   path: '/api/investments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMcpRoute = ApiMcpRouteImport.update({
+  id: '/api/mcp',
+  path: '/api/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiNetWorthRoute = ApiNetWorthRouteImport.update({
@@ -245,9 +263,11 @@ export interface FileRoutesByFullPath {
   '/accounts': typeof AccountsRoute
   '/budgets': typeof BudgetsRoute
   '/categories': typeof CategoriesRoute
+  '/gazette': typeof GazetteRoute
   '/import': typeof ImportRoute
   '/investments': typeof InvestmentsRoute
   '/net-worth': typeof NetWorthRoute
+  '/recap': typeof RecapRoute
   '/recurring': typeof RecurringRoute
   '/settings': typeof SettingsRoute
   '/stats': typeof StatsRoute
@@ -260,6 +280,7 @@ export interface FileRoutesByFullPath {
   '/api/holdings': typeof ApiHoldingsRouteWithChildren
   '/api/import': typeof ApiImportRoute
   '/api/investments': typeof ApiInvestmentsRouteWithChildren
+  '/api/mcp': typeof ApiMcpRoute
   '/api/net-worth': typeof ApiNetWorthRouteWithChildren
   '/api/recurring': typeof ApiRecurringRouteWithChildren
   '/api/transactions': typeof ApiTransactionsRouteWithChildren
@@ -285,9 +306,11 @@ export interface FileRoutesByTo {
   '/accounts': typeof AccountsRoute
   '/budgets': typeof BudgetsRoute
   '/categories': typeof CategoriesRoute
+  '/gazette': typeof GazetteRoute
   '/import': typeof ImportRoute
   '/investments': typeof InvestmentsRoute
   '/net-worth': typeof NetWorthRoute
+  '/recap': typeof RecapRoute
   '/recurring': typeof RecurringRoute
   '/settings': typeof SettingsRoute
   '/stats': typeof StatsRoute
@@ -300,6 +323,7 @@ export interface FileRoutesByTo {
   '/api/holdings': typeof ApiHoldingsRouteWithChildren
   '/api/import': typeof ApiImportRoute
   '/api/investments': typeof ApiInvestmentsRouteWithChildren
+  '/api/mcp': typeof ApiMcpRoute
   '/api/net-worth': typeof ApiNetWorthRouteWithChildren
   '/api/recurring': typeof ApiRecurringRouteWithChildren
   '/api/transactions': typeof ApiTransactionsRouteWithChildren
@@ -326,9 +350,11 @@ export interface FileRoutesById {
   '/accounts': typeof AccountsRoute
   '/budgets': typeof BudgetsRoute
   '/categories': typeof CategoriesRoute
+  '/gazette': typeof GazetteRoute
   '/import': typeof ImportRoute
   '/investments': typeof InvestmentsRoute
   '/net-worth': typeof NetWorthRoute
+  '/recap': typeof RecapRoute
   '/recurring': typeof RecurringRoute
   '/settings': typeof SettingsRoute
   '/stats': typeof StatsRoute
@@ -341,6 +367,7 @@ export interface FileRoutesById {
   '/api/holdings': typeof ApiHoldingsRouteWithChildren
   '/api/import': typeof ApiImportRoute
   '/api/investments': typeof ApiInvestmentsRouteWithChildren
+  '/api/mcp': typeof ApiMcpRoute
   '/api/net-worth': typeof ApiNetWorthRouteWithChildren
   '/api/recurring': typeof ApiRecurringRouteWithChildren
   '/api/transactions': typeof ApiTransactionsRouteWithChildren
@@ -368,9 +395,11 @@ export interface FileRouteTypes {
     | '/accounts'
     | '/budgets'
     | '/categories'
+    | '/gazette'
     | '/import'
     | '/investments'
     | '/net-worth'
+    | '/recap'
     | '/recurring'
     | '/settings'
     | '/stats'
@@ -383,6 +412,7 @@ export interface FileRouteTypes {
     | '/api/holdings'
     | '/api/import'
     | '/api/investments'
+    | '/api/mcp'
     | '/api/net-worth'
     | '/api/recurring'
     | '/api/transactions'
@@ -408,9 +438,11 @@ export interface FileRouteTypes {
     | '/accounts'
     | '/budgets'
     | '/categories'
+    | '/gazette'
     | '/import'
     | '/investments'
     | '/net-worth'
+    | '/recap'
     | '/recurring'
     | '/settings'
     | '/stats'
@@ -423,6 +455,7 @@ export interface FileRouteTypes {
     | '/api/holdings'
     | '/api/import'
     | '/api/investments'
+    | '/api/mcp'
     | '/api/net-worth'
     | '/api/recurring'
     | '/api/transactions'
@@ -448,9 +481,11 @@ export interface FileRouteTypes {
     | '/accounts'
     | '/budgets'
     | '/categories'
+    | '/gazette'
     | '/import'
     | '/investments'
     | '/net-worth'
+    | '/recap'
     | '/recurring'
     | '/settings'
     | '/stats'
@@ -463,6 +498,7 @@ export interface FileRouteTypes {
     | '/api/holdings'
     | '/api/import'
     | '/api/investments'
+    | '/api/mcp'
     | '/api/net-worth'
     | '/api/recurring'
     | '/api/transactions'
@@ -489,9 +525,11 @@ export interface RootRouteChildren {
   AccountsRoute: typeof AccountsRoute
   BudgetsRoute: typeof BudgetsRoute
   CategoriesRoute: typeof CategoriesRoute
+  GazetteRoute: typeof GazetteRoute
   ImportRoute: typeof ImportRoute
   InvestmentsRoute: typeof InvestmentsRoute
   NetWorthRoute: typeof NetWorthRoute
+  RecapRoute: typeof RecapRoute
   RecurringRoute: typeof RecurringRoute
   SettingsRoute: typeof SettingsRoute
   StatsRoute: typeof StatsRoute
@@ -504,6 +542,7 @@ export interface RootRouteChildren {
   ApiHoldingsRoute: typeof ApiHoldingsRouteWithChildren
   ApiImportRoute: typeof ApiImportRoute
   ApiInvestmentsRoute: typeof ApiInvestmentsRouteWithChildren
+  ApiMcpRoute: typeof ApiMcpRoute
   ApiNetWorthRoute: typeof ApiNetWorthRouteWithChildren
   ApiRecurringRoute: typeof ApiRecurringRouteWithChildren
   ApiTransactionsRoute: typeof ApiTransactionsRouteWithChildren
@@ -544,6 +583,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CategoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/gazette': {
+      id: '/gazette'
+      path: '/gazette'
+      fullPath: '/gazette'
+      preLoaderRoute: typeof GazetteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/import': {
       id: '/import'
       path: '/import'
@@ -563,6 +609,13 @@ declare module '@tanstack/react-router' {
       path: '/net-worth'
       fullPath: '/net-worth'
       preLoaderRoute: typeof NetWorthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recap': {
+      id: '/recap'
+      path: '/recap'
+      fullPath: '/recap'
+      preLoaderRoute: typeof RecapRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/recurring': {
@@ -647,6 +700,13 @@ declare module '@tanstack/react-router' {
       path: '/api/investments'
       fullPath: '/api/investments'
       preLoaderRoute: typeof ApiInvestmentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mcp': {
+      id: '/api/mcp'
+      path: '/api/mcp'
+      fullPath: '/api/mcp'
+      preLoaderRoute: typeof ApiMcpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/net-worth': {
@@ -921,9 +981,11 @@ const rootRouteChildren: RootRouteChildren = {
   AccountsRoute: AccountsRoute,
   BudgetsRoute: BudgetsRoute,
   CategoriesRoute: CategoriesRoute,
+  GazetteRoute: GazetteRoute,
   ImportRoute: ImportRoute,
   InvestmentsRoute: InvestmentsRoute,
   NetWorthRoute: NetWorthRoute,
+  RecapRoute: RecapRoute,
   RecurringRoute: RecurringRoute,
   SettingsRoute: SettingsRoute,
   StatsRoute: StatsRoute,
@@ -936,6 +998,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHoldingsRoute: ApiHoldingsRouteWithChildren,
   ApiImportRoute: ApiImportRoute,
   ApiInvestmentsRoute: ApiInvestmentsRouteWithChildren,
+  ApiMcpRoute: ApiMcpRoute,
   ApiNetWorthRoute: ApiNetWorthRouteWithChildren,
   ApiRecurringRoute: ApiRecurringRouteWithChildren,
   ApiTransactionsRoute: ApiTransactionsRouteWithChildren,
@@ -950,10 +1013,11 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

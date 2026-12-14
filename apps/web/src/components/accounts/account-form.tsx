@@ -1,5 +1,5 @@
 import { useForm } from 'react-hook-form'
-import { useZodResolver } from '~/i18n/use-zod-resolver'
+import { useSchemaResolver } from '~/i18n/use-schema-resolver'
 import { createAccountSchema } from '@tracker/shared'
 import type { CreateAccount, Account, AccountType } from '@tracker/shared'
 import { Button } from '~/components/ui/button'
@@ -36,7 +36,7 @@ interface AccountFormProps {
 export function AccountForm({ defaultValues, onSubmit, isSubmitting }: AccountFormProps) {
   const { t } = useTranslation()
   const form = useForm<CreateAccount>({
-    resolver: useZodResolver(createAccountSchema),
+    resolver: useSchemaResolver(createAccountSchema),
     defaultValues: {
       name: defaultValues?.name ?? '',
       kind: defaultValues?.kind ?? 'asset',

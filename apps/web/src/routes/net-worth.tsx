@@ -1,16 +1,8 @@
 import { useState } from 'react'
 import { createFileRoute, useRouter, Link } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { z } from 'zod'
-import { getDB } from '~/server/db'
-import {
-  getNetWorthTotals,
-  getAccounts,
-  getNetWorthSnapshots,
-  upsertNetWorthSnapshot,
-  deleteNetWorthSnapshot,
-} from '@tracker/db'
-import { createNetWorthSnapshotSchema, assertFound } from '@tracker/shared'
+import { Schema } from 'effect'
+import { createNetWorthSnapshotSchema } from '@tracker/shared'
 import type { Account, NetWorthSnapshot } from '@tracker/shared'
 import { CameraIcon, Trash2, Settings2 } from 'lucide-react'
 import { Button } from '~/components/ui/button'
@@ -19,55 +11,37 @@ import { Amount } from '~/components/ui/amount'
 import { Skeleton } from '~/components/ui/skeleton'
 import { RouteError } from '~/components/route-error'
 import { NetWorthChart } from '~/components/net-worth/net-worth-chart'
+import { AllocationBar } from '~/components/net-worth/allocation-bar'
+import { PrivacyToggle } from '~/components/privacy-toggle'
 import { groupAccountsByKind, latestNetWorthDelta } from '~/lib/net-worth.helpers'
 import { useFormat } from '~/lib/format'
 import { useTranslation } from '~/i18n'
 import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
+import { runCapability, getNetWorth, listNetWorthSnapshots, createNetWorthSnapshotCap, deleteNetWorthSnapshotCap } from '~/server/capabilities'
+import { sv } from '~/server/schema-validator'
+import { PageHeader, headerActionClass } from '~/components/layout/page-header'
 
 // --- Server Functions ---
 
 const getServerNetWorth = createServerFn({ method: 'GET' }).handler(
   withServerFn('server-fn:getServerNetWorth', async () => {
-    const db = getDB()
-    const [totals, accounts, snapshots] = await Promise.all([
-      getNetWorthTotals(db),
-      getAccounts(db),
-      getNetWorthSnapshots(db),
+    const [summary, snapshots] = await Promise.all([
+      runCapability(getNetWorth, {}),
+      runCapability(listNetWorthSnapshots, {}),
     ])
-    return {
-      totalAssets: totals.totalAssets,
-      totalLiabilities: totals.totalLiabilities,
-      netWorth: totals.totalAssets - totals.totalLiabilities,
-      accounts,
-      snapshots,
-    }
+    return { ...summary, snapshots }
   }),
 )
 
 const createServerSnapshot = createServerFn({ method: 'POST' })
-  .validator(createNetWorthSnapshotSchema)
-  .handler(withServerFn('server-fn:createServerNetWorthSnapshot', async ({ data }) => {
-    const db = getDB()
-    // Totals computed server-side — a snapshot always reflects real state.
-    const totals = await getNetWorthTotals(db)
-    return upsertNetWorthSnapshot(db, {
-      date: data.date ?? new Date().toISOString().slice(0, 10),
-      totalAssets: totals.totalAssets,
-      totalLiabilities: totals.totalLiabilities,
-      netWorth: totals.totalAssets - totals.totalLiabilities,
-      note: data.note,
-    })
-  }))
+  .validator(sv(createNetWorthSnapshotSchema))
+  .handler(withServerFn('server-fn:createServerNetWorthSnapshot', ({ data }) => runCapability(createNetWorthSnapshotCap, data)))
 
 const deleteServerSnapshot = createServerFn({ method: 'POST' })
-  .validator(z.object({ id: z.number() }))
-  .handler(withServerFn('server-fn:deleteServerNetWorthSnapshot', async ({ data }) => {
-    const db = getDB()
-    assertFound(await deleteNetWorthSnapshot(db, data.id), 'Net worth snapshot not found')
-    return { success: true }
-  }))
+  .validator(sv(Schema.Struct({ id: Schema.Number })))
+  .handler(withServerFn('server-fn:deleteServerNetWorthSnapshot', ({ data }) => runCapability(deleteNetWorthSnapshotCap, data)))
 
 // --- Route ---
 
@@ -145,34 +119,42 @@ function NetWorthPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t('netWorth.title')}</h1>
-          <p className="text-sm text-muted-foreground">{t('netWorth.subtitle')}</p>
-        </div>
+      <PageHeader
+        title={t('netWorth.title')}
+        subtitle={t('netWorth.subtitle')}
+        actions={
+          <>
         <div className="flex items-center gap-2">
-          <Button variant="outline" asChild>
+          <PrivacyToggle className="md:hidden" />
+          <Button className={headerActionClass} variant="outline" asChild>
             <Link to="/accounts">
               <Settings2 className="h-4 w-4" />
-              {t('netWorth.manageAccounts')}
+              <span className="max-sm:sr-only">{t('netWorth.manageAccounts')}</span>
             </Link>
           </Button>
-          <Button onClick={handleSnapshot} disabled={isBusy || !hasAccounts}>
+          <Button className={headerActionClass} onClick={handleSnapshot} disabled={isBusy || !hasAccounts}>
             <CameraIcon className="h-4 w-4" />
-            {t('netWorth.snapshotNow')}
+            <span className="max-sm:sr-only">{t('netWorth.snapshotNow')}</span>
           </Button>
         </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Hero summary */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base font-medium">{t('netWorth.current')}</CardTitle>
+          <CardTitle className="text-headline">{t('netWorth.current')}</CardTitle>
         </CardHeader>
         <CardContent>
           {hasAccounts ? (
-            <div className="flex flex-wrap items-baseline gap-x-10 gap-y-3">
-              <Amount cents={data.netWorth} tone="signed" animate className="text-4xl font-semibold" />
+            <div className="grid grid-cols-2 items-baseline gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-10">
+              <Amount
+                cents={data.netWorth}
+                tone="neutral"
+                sign={data.netWorth < 0}
+                className="font-figure col-span-2 text-[3.25rem] leading-none tracking-[-0.035em] proportional-nums sm:text-6xl"
+              />
               <div>
                 <p className="text-sm text-muted-foreground">{t('netWorth.assets')}</p>
                 <Amount cents={data.totalAssets} tone="neutral" className="text-xl font-semibold" />
@@ -202,6 +184,9 @@ function NetWorthPage() {
       {/* Trend */}
       <NetWorthChart snapshots={data.snapshots} />
 
+      {/* Allocation */}
+      {hasAccounts && <AllocationBar accounts={data.accounts} />}
+
       {/* Breakdown */}
       {hasAccounts && (
         <div className="grid gap-6 md:grid-cols-2">
@@ -213,22 +198,23 @@ function NetWorthPage() {
       {/* Snapshot history */}
       {data.snapshots.length > 0 && (
         <div>
-          <h2 className="mb-3 text-lg font-semibold">{t('netWorth.history')}</h2>
-          <Card className="divide-y">
+          <h2 className="mb-2 px-1 text-headline">{t('netWorth.history')}</h2>
+          <Card className="divide-y divide-border overflow-hidden">
             {data.snapshots.map((s) => (
-              <div key={s.id} className="flex items-center justify-between px-4 py-2.5">
+              <div key={s.id} className="flex min-h-12 items-center justify-between py-1 pr-1 pl-4">
                 <span className="text-sm text-muted-foreground">{formatDate(s.date)}</span>
-                <div className="flex items-center gap-3">
-                  <Amount cents={s.netWorth} tone="signed" className="text-sm font-medium" />
-                  <button
-                    type="button"
+                <div className="flex items-center gap-1">
+                  <Amount cents={s.netWorth} tone="neutral" sign={s.netWorth < 0} className="text-sm font-semibold" />
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => handleDeleteSnapshot(s.id)}
                     disabled={isBusy}
                     aria-label={t('netWorth.deleteSnapshot', { date: s.date })}
-                    className="text-muted-foreground transition-colors hover:text-expense"
+                    className="text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 className="h-4 w-4" />
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}
@@ -251,7 +237,7 @@ function AccountColumn({
   return (
     <div>
       <h3 className="mb-2 text-sm font-semibold text-muted-foreground">{title}</h3>
-      <Card className="divide-y">
+      <Card className="divide-y divide-border overflow-hidden">
         {accounts.map((a) => (
           <div key={a.id} className="flex items-center justify-between px-4 py-2.5">
             <span className="flex items-center gap-2 truncate text-sm">

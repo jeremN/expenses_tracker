@@ -11,7 +11,7 @@ declare module 'cloudflare:workers' {
     expenses_tracker_db: any
     CF_ACCESS_TEAM_DOMAIN?: string
     CF_ACCESS_AUD?: string
-    /** Dev-only. Set in `.dev.vars` to bypass JWT verification. */
+    /** Dev-only. Set in `.env.local` to bypass JWT verification. */
     CF_ACCESS_DEV_USER_EMAIL?: string
   }
 }

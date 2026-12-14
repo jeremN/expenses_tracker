@@ -1,6 +1,7 @@
 import type { RecurringRule, Category } from '@tracker/shared'
 import { Pencil, Trash2, Pause, Play } from 'lucide-react'
-import { Button } from '~/components/ui/button'
+import { RowActions } from '~/components/ui/row-actions'
+import { cn } from '~/lib/utils'
 import { Badge } from '~/components/ui/badge'
 import { Amount } from '~/components/ui/amount'
 import { useTranslation } from '~/i18n'
@@ -22,7 +23,7 @@ export function RecurringList({ rules, onEdit, onDelete, onToggle }: RecurringLi
 
   if (rules.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed p-12 text-center">
         <p className="text-lg font-medium text-muted-foreground">{t('recurring.empty.title')}</p>
         <p className="mt-1 text-sm text-muted-foreground">
           {t('recurring.empty.subtitle')}
@@ -38,95 +39,46 @@ export function RecurringList({ rules, onEdit, onDelete, onToggle }: RecurringLi
   }
 
   return (
-    <div className="space-y-3">
-      {rules.map(({ recurring_rules: rule, categories: category }) => (
-        <div
-          key={rule.id}
-          className={`flex items-center justify-between rounded-lg border bg-card p-4 shadow-soft ${
-            !rule.isActive ? 'opacity-60' : ''
-          }`}
-        >
-          <div className="flex flex-1 items-center gap-4">
-            {/* Description and category */}
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <p className="font-medium truncate">
-                  {rule.description || t('recurring.untitled')}
-                </p>
-                <Badge variant={rule.isActive ? 'income' : 'secondary'}>
-                  {rule.isActive ? t('recurring.status.active') : t('recurring.status.paused')}
-                </Badge>
-              </div>
-              <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                {category && (
-                  <span className="flex items-center gap-1">
-                    {category.color && (
-                      <span
-                        className="inline-block h-2.5 w-2.5 rounded-full"
-                        style={{ backgroundColor: category.color }}
-                      />
-                    )}
-                    {category.name}
-                  </span>
-                )}
-                <span>{t('recurring.starts', { date: rule.startDate })}</span>
-                {rule.endDate && <span>{t('recurring.ends', { date: rule.endDate })}</span>}
-              </div>
-            </div>
-
-            {/* Amount */}
-            <div className="text-right">
+    <ul className="section-rule">
+      {rules.map(({ recurring_rules: rule, categories: category }, idx) => (
+        <li key={rule.id} className={cn('flex items-center gap-2 py-3 pr-2 pl-4', idx > 0 && 'border-t border-border')}>
+          <div className={cn('min-w-0 flex-1', !rule.isActive && 'opacity-60')}>
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="truncate font-medium">{rule.description || t('recurring.untitled')}</p>
               <Amount
                 cents={rule.amount}
                 tone={rule.type === 'income' ? 'income' : 'expense'}
-                className="text-lg font-semibold"
+                className="shrink-0 font-semibold"
               />
             </div>
-
-            {/* Badges */}
-            <div className="flex items-center gap-2">
-              <Badge variant="outline">
-                {rule.type === 'income' ? t('common.income') : t('common.expense')}
-              </Badge>
-              <Badge variant="secondary">
-                {t(freqKey[rule.frequency] ?? rule.frequency)}
-              </Badge>
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-footnote text-muted-foreground">
+              {!rule.isActive && <Badge variant="secondary">{t('recurring.status.paused')}</Badge>}
+              <span className="font-medium text-foreground/80">{t(freqKey[rule.frequency] ?? rule.frequency)}</span>
+              {category && (
+                <span className="flex items-center gap-1">
+                  {category.color && (
+                    <span aria-hidden className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: category.color }} />
+                  )}
+                  {category.name}
+                </span>
+              )}
+              <span>{t('recurring.starts', { date: rule.startDate })}</span>
+              {rule.endDate && <span>{t('recurring.ends', { date: rule.endDate })}</span>}
             </div>
           </div>
-
-          {/* Actions */}
-          <div className="ml-4 flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => onToggle(rule)}
-              aria-label={rule.isActive ? t('recurring.pause') : t('recurring.activate')}
-            >
-              {rule.isActive ? (
-                <Pause className="h-4 w-4" />
-              ) : (
-                <Play className="h-4 w-4" />
-              )}
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => onEdit(rule)}
-              aria-label={t('recurring.editAction')}
-            >
-              <Pencil className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => onDelete(rule)}
-              aria-label={t('recurring.deleteAction')}
-            >
-              <Trash2 className="h-4 w-4 text-destructive" />
-            </Button>
-          </div>
-        </div>
+          <RowActions
+            actions={[
+              {
+                label: rule.isActive ? t('recurring.pause') : t('recurring.activate'),
+                icon: rule.isActive ? Pause : Play,
+                onSelect: () => onToggle(rule),
+              },
+              { label: t('recurring.editAction'), icon: Pencil, onSelect: () => onEdit(rule) },
+              { label: t('recurring.deleteAction'), icon: Trash2, onSelect: () => onDelete(rule), destructive: true },
+            ]}
+          />
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }

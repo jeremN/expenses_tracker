@@ -1,8 +1,6 @@
 import { createFileRoute, useRouter, Link } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { z } from 'zod'
-import { getDB } from '~/server/db'
-import { getBudgetOverview, upsertBudget, deleteBudget } from '@tracker/db'
+import { Schema } from 'effect'
 import { upsertBudgetSchema } from '@tracker/shared'
 import type { BudgetOverviewItem } from '@tracker/shared'
 import { Tags } from 'lucide-react'
@@ -16,6 +14,9 @@ import { useTranslation, type Locale } from '~/i18n'
 import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
+import { runCapability, getBudgetOverviewCap, upsertBudgetCap, deleteBudgetCap } from '~/server/capabilities'
+import { sv } from '~/server/schema-validator'
+import { PageHeader } from '~/components/layout/page-header'
 
 const LOCALE_TAGS: Record<Locale, string> = { en: 'en-US', fr: 'fr-FR' }
 
@@ -44,10 +45,9 @@ interface OverviewRow {
 
 const getBudgetData = createServerFn({ method: 'GET' }).handler(
   withServerFn('server-fn:getBudgetData', async () => {
-    const db = getDB()
     const month = currentMonth()
-    const result = (await getBudgetOverview(db, month)) as { results: OverviewRow[] }
-    const items: BudgetOverviewItem[] = (result.results ?? []).map((r) => ({
+    const rows = await runCapability(getBudgetOverviewCap, { month })
+    const items: BudgetOverviewItem[] = rows.map((r) => ({
       categoryId: r.category_id,
       categoryName: r.category_name,
       categoryColor: r.category_color,
@@ -59,19 +59,12 @@ const getBudgetData = createServerFn({ method: 'GET' }).handler(
 )
 
 const setServerBudget = createServerFn({ method: 'POST' })
-  .validator(upsertBudgetSchema)
-  .handler(withServerFn('server-fn:setServerBudget', async ({ data }) => {
-    const db = getDB()
-    return upsertBudget(db, data.categoryId, data.amount)
-  }))
+  .validator(sv(upsertBudgetSchema))
+  .handler(withServerFn('server-fn:setServerBudget', ({ data }) => runCapability(upsertBudgetCap, data)))
 
 const clearServerBudget = createServerFn({ method: 'POST' })
-  .validator(z.object({ categoryId: z.number() }))
-  .handler(withServerFn('server-fn:clearServerBudget', async ({ data }) => {
-    const db = getDB()
-    await deleteBudget(db, data.categoryId)
-    return { success: true }
-  }))
+  .validator(sv(Schema.Struct({ categoryId: Schema.Number })))
+  .handler(withServerFn('server-fn:clearServerBudget', ({ data }) => runCapability(deleteBudgetCap, data)))
 
 // --- Route ---
 
@@ -135,13 +128,10 @@ function BudgetsPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t('budgets.title')}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t('budgets.subtitle')}</p>
-      </div>
+      <PageHeader title={t('budgets.title')} subtitle={t('budgets.subtitle')} />
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed p-12 text-center">
+        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed p-12 text-center">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-muted-foreground">
             <Tags className="h-5 w-5" />
           </span>
@@ -156,7 +146,7 @@ function BudgetsPage() {
       ) : (
         <>
           {totalBudget > 0 && (
-            <Card className="space-y-3 p-5">
+            <Card className="space-y-3 pt-3 pb-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="text-sm text-muted-foreground">
                   {t('budgets.summary', {

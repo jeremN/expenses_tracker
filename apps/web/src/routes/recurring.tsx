@@ -1,19 +1,10 @@
 import { useState } from 'react'
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { getDB } from '~/server/db'
-import {
-  getRecurringRules,
-  getCategories,
-  createRecurringRule,
-  updateRecurringRule,
-  deleteRecurringRule,
-} from '@tracker/db'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import {
   createRecurringRuleSchema,
   updateRecurringRuleSchema,
-  assertFound,
 } from '@tracker/shared'
 import type { RecurringRule, CreateRecurringRule, Category } from '@tracker/shared'
 import { Plus } from 'lucide-react'
@@ -33,52 +24,37 @@ import { useTranslation } from '~/i18n'
 import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
+import { runCapability, listRecurringRules, listCategories, createRecurringRuleCap, updateRecurringRuleCap, deleteRecurringRuleCap } from '~/server/capabilities'
+import { sv, svWithId } from '~/server/schema-validator'
+import { PageHeader, headerActionClass } from '~/components/layout/page-header'
 
 // --- Server Functions ---
 
 const getServerRecurringRules = createServerFn({ method: 'GET' }).handler(
   withServerFn('server-fn:getServerRecurringRules', async () => {
-    const db = getDB()
     const [rules, categories] = await Promise.all([
-      getRecurringRules(db),
-      getCategories(db),
+      runCapability(listRecurringRules, {}),
+      runCapability(listCategories, {}),
     ])
     return { rules, categories }
   }),
 )
 
 const createServerRecurringRule = createServerFn({ method: 'POST' })
-  .validator(createRecurringRuleSchema)
-  .handler(withServerFn('server-fn:createServerRecurringRule', async ({ data }) => {
-    const db = getDB()
-    return createRecurringRule(db, data)
-  }))
+  .validator(sv(createRecurringRuleSchema))
+  .handler(withServerFn('server-fn:createServerRecurringRule', ({ data }) => runCapability(createRecurringRuleCap, data)))
 
 const updateServerRecurringRule = createServerFn({ method: 'POST' })
-  .validator(updateRecurringRuleSchema.extend({ id: z.number() }))
-  .handler(withServerFn('server-fn:updateServerRecurringRule', async ({ data }) => {
-    const { id, ...rest } = data
-    const db = getDB()
-    return assertFound(await updateRecurringRule(db, id, rest), 'Recurring rule not found')
-  }))
+  .validator(svWithId(updateRecurringRuleSchema))
+  .handler(withServerFn('server-fn:updateServerRecurringRule', ({ data }) => runCapability(updateRecurringRuleCap, data)))
 
 const deleteServerRecurringRule = createServerFn({ method: 'POST' })
-  .validator(z.object({ id: z.number() }))
-  .handler(withServerFn('server-fn:deleteServerRecurringRule', async ({ data }) => {
-    const db = getDB()
-    assertFound(await deleteRecurringRule(db, data.id), 'Recurring rule not found')
-    return { success: true }
-  }))
+  .validator(sv(Schema.Struct({ id: Schema.Number })))
+  .handler(withServerFn('server-fn:deleteServerRecurringRule', ({ data }) => runCapability(deleteRecurringRuleCap, data)))
 
 const toggleServerRecurringRule = createServerFn({ method: 'POST' })
-  .validator(z.object({ id: z.number(), isActive: z.boolean() }))
-  .handler(withServerFn('server-fn:toggleServerRecurringRule', async ({ data }) => {
-    const db = getDB()
-    return assertFound(
-      await updateRecurringRule(db, data.id, { isActive: data.isActive }),
-      'Recurring rule not found',
-    )
-  }))
+  .validator(sv(Schema.Struct({ id: Schema.Number, isActive: Schema.Boolean })))
+  .handler(withServerFn('server-fn:toggleServerRecurringRule', ({ data }) => runCapability(updateRecurringRuleCap, data)))
 
 // --- Route ---
 
@@ -185,18 +161,18 @@ function RecurringPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t('recurring.title')}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t('recurring.subtitle')}
-          </p>
-        </div>
-        <Button onClick={openCreate}>
+      <PageHeader
+        title={t('recurring.title')}
+        subtitle={t('recurring.subtitle')}
+        actions={
+          <>
+        <Button className={headerActionClass} onClick={openCreate}>
           <Plus className="h-4 w-4" />
-          {t('recurring.add')}
+          <span className="max-sm:sr-only">{t('recurring.add')}</span>
         </Button>
-      </div>
+          </>
+        }
+      />
 
       {/* Recurring Rules List */}
       <RecurringList

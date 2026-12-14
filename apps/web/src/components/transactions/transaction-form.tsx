@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form'
-import { useZodResolver } from '~/i18n/use-zod-resolver'
-import { z } from 'zod'
+import { useSchemaResolver } from '~/i18n/use-schema-resolver'
+import { Schema } from 'effect'
 import type { Category, TransactionType } from '@tracker/shared'
 import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
@@ -23,22 +23,23 @@ import { parseToCents } from '~/lib/utils'
 import { useFormat } from '~/lib/format'
 import { useTranslation } from '~/i18n'
 
-// Form-level schema works with a decimal string for amount
-const transactionFormSchema = z.object({
-  type: z.enum(['income', 'expense']),
-  amount: z.string().min(1, 'error.form.amountRequired').refine(
-    (val) => {
-      const num = parseFloat(val)
-      return !isNaN(num) && num > 0
-    },
-    { message: 'error.form.positiveNumber' },
+const transactionFormSchema = Schema.Struct({
+  type: Schema.Literals(["income", "expense"]),
+  amount: Schema.String.check(
+    Schema.makeFilter((s) => s.length >= 1 ? undefined : { path: [], issue: "error.form.amountRequired" }),
+    Schema.makeFilter((s) => {
+      const num = parseFloat(s)
+      return !isNaN(num) && num > 0 ? undefined : { path: [], issue: "error.form.positiveNumber" }
+    }),
   ),
-  description: z.string().optional(),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'error.form.validDate'),
-  categoryId: z.string().optional(),
+  description: Schema.optionalKey(Schema.String),
+  date: Schema.String.check(
+    Schema.makeFilter((s) => /^\d{4}-\d{2}-\d{2}$/.test(s) ? undefined : { path: [], issue: "error.form.validDate" }),
+  ),
+  categoryId: Schema.optionalKey(Schema.String),
 })
 
-type TransactionFormValues = z.infer<typeof transactionFormSchema>
+type TransactionFormValues = typeof transactionFormSchema.Type
 
 interface TransactionFormProps {
   categories: Category[]
@@ -66,7 +67,7 @@ export function TransactionForm({ categories, onSubmit, isSubmitting, defaultVal
   const isEditing = !!defaultValues
 
   const form = useForm<TransactionFormValues>({
-    resolver: useZodResolver(transactionFormSchema),
+    resolver: useSchemaResolver(transactionFormSchema),
     defaultValues: {
       type: defaultValues?.type ?? 'expense',
       amount: defaultValues ? (defaultValues.amount / 100).toString() : '',
@@ -100,23 +101,23 @@ export function TransactionForm({ categories, onSubmit, isSubmitting, defaultVal
           render={({ field }) => (
             <FormItem>
               <FormLabel>{t('transactions.field.type')}</FormLabel>
-              <div className="flex rounded-md border">
-                <Button
-                  type="button"
-                  variant={field.value === 'expense' ? 'default' : 'ghost'}
-                  className="flex-1 rounded-none rounded-l-md"
-                  onClick={() => field.onChange('expense')}
-                >
-                  {t('common.expense')}
-                </Button>
-                <Button
-                  type="button"
-                  variant={field.value === 'income' ? 'default' : 'ghost'}
-                  className="flex-1 rounded-none rounded-r-md"
-                  onClick={() => field.onChange('income')}
-                >
-                  {t('common.income')}
-                </Button>
+              <div role="radiogroup" aria-label={t('transactions.field.type')} className="flex rounded-xl bg-muted p-0.5">
+                {(['expense', 'income'] as const).map((ty) => (
+                  <button
+                    key={ty}
+                    type="button"
+                    role="radio"
+                    aria-checked={field.value === ty}
+                    onClick={() => field.onChange(ty)}
+                    className={
+                      field.value === ty
+                        ? 'h-10 flex-1 rounded-[0.625rem] bg-card text-[0.9375rem] font-semibold shadow-soft dark:bg-accent'
+                        : 'h-10 flex-1 rounded-[0.625rem] text-[0.9375rem] font-medium text-muted-foreground'
+                    }
+                  >
+                    {t(ty === 'expense' ? 'common.expense' : 'common.income')}
+                  </button>
+                ))}
               </div>
               <FormMessage />
             </FormItem>
@@ -139,7 +140,7 @@ export function TransactionForm({ categories, onSubmit, isSubmitting, defaultVal
                     type="text"
                     inputMode="decimal"
                     placeholder="0.00"
-                    className="pl-8 font-mono tabular-nums"
+                    className="pl-8 tabular-nums"
                     {...field}
                   />
                 </div>

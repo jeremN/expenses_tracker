@@ -1,24 +1,40 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter/wght.css";
-@import "@fontsource/ibm-plex-mono/latin-400.css";
-@import "@fontsource/ibm-plex-mono/latin-500.css";
-@import "@fontsource/ibm-plex-mono/latin-600.css";
+@import "@fontsource-variable/fraunces/opsz.css";
+@import "@fontsource-variable/instrument-sans/wght.css";
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Design foundation — "Money pages": the money section of a weekend paper.
+ * Salmon paper and ink by day, a warm night edition after dark; sections are
+ * marked by ink rules rather than boxed in cards. See DESIGN.md.
+ *
+ * Kept from the HIG pass: mobile first, safe areas, 44pt targets.
+ *
+ * - Semantic colors only: every component references a role (background,
+ *   card, label, separator…), never a raw hex, so light/dark swap in one place.
+ * - Dark mode is *selected*, not inverted: base (page) vs elevated (cards,
+ *   sheets) surfaces, brighter foregrounds, accessible system tints.
+ * - Text contrast >= 4.5:1 for body/secondary text in both modes.
+ * - Chart series come from a CVD-validated categorical palette (dataviz
+ *   skill reference palette, validated against the card surfaces below).
+ */
+
 @theme inline {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system,
-    'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, 'SF Mono',
-    Menlo, Consolas, monospace;
+  /* Money pages: Instrument Sans carries the interface and every column of
+     figures; Fraunces (optical sizes) sets headlines and the big numbers. */
+  --font-sans: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
+  --color-rule: var(--rule);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-solid: var(--primary-solid);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -31,6 +47,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-bar: var(--bar);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -46,110 +63,224 @@
   --color-investment-foreground: var(--investment-foreground);
   --color-investment-subtle: var(--investment-subtle);
 
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-chart-6: var(--chart-6);
+  /* Chart chrome + validated categorical series (fixed order, never cycled). */
+  --color-grid: var(--grid);
+  --color-axis: var(--axis);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  --color-series-5: var(--series-5);
+  --color-series-6: var(--series-6);
+  --color-series-7: var(--series-7);
+  --color-series-8: var(--series-8);
+  --color-chart-1: var(--series-1);
+  --color-chart-2: var(--series-2);
+  --color-chart-3: var(--series-3);
+  --color-chart-4: var(--series-4);
+  --color-chart-5: var(--series-5);
+  --color-chart-6: var(--series-6);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
 
-  --shadow-soft: 0 1px 2px -1px oklch(0.2 0.02 262 / 0.08),
-    0 2px 8px -2px oklch(0.2 0.02 262 / 0.06);
-  --shadow-raised: 0 2px 4px -2px oklch(0.2 0.02 262 / 0.1),
-    0 8px 24px -6px oklch(0.2 0.02 262 / 0.1);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 1px rgb(0 0 0 / 0.02);
+  --shadow-raised: 0 4px 12px -2px rgb(0 0 0 / 0.08),
+    0 12px 32px -8px rgb(0 0 0 / 0.12);
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Hairline + soft depth in one shadow, instead of a solid border: it adapts
+     to whatever surface it sits on (values: jakub.kr, "Details that make
+     interfaces feel better"). */
+  --shadow-border: var(--hairline-shadow);
+  --shadow-border-hover: var(--hairline-shadow-hover);
+  --shadow-popover: var(--hairline-shadow), 0 4px 12px -2px rgb(0 0 0 / 0.08), 0 12px 32px -8px rgb(0 0 0 / 0.12);
 }
 
 @layer base {
   :root {
-    --background: oklch(0.985 0.003 255);
-    --foreground: oklch(0.205 0.012 261);
-    --card: oklch(0.999 0.001 255);
-    --card-foreground: oklch(0.205 0.012 261);
-    --popover: oklch(0.999 0.001 255);
-    --popover-foreground: oklch(0.205 0.012 261);
-    --primary: oklch(0.47 0.115 262);
-    --primary-foreground: oklch(0.99 0.002 255);
-    --secondary: oklch(0.965 0.005 258);
-    --secondary-foreground: oklch(0.27 0.012 261);
-    --muted: oklch(0.965 0.005 258);
-    --muted-foreground: oklch(0.482 0.016 258);
-    --accent: oklch(0.955 0.008 258);
-    --accent-foreground: oklch(0.27 0.012 261);
-    --destructive: oklch(0.535 0.2 25);
-    --destructive-foreground: oklch(0.99 0.002 255);
-    --border: oklch(0.916 0.006 256);
-    --input: oklch(0.916 0.006 256);
-    --ring: oklch(0.55 0.15 262);
-    --radius: 0.625rem;
+    color-scheme: light;
+    /* Grouped background (page) + secondary grouped background (cards). */
+    --background: #fff1e5;
+    --foreground: #33302e;
+    --card: #fff1e5;
+    --card-foreground: #33302e;
+    --popover: #fff8f2;
+    --popover-foreground: #33302e;
+    /* Link/tint text (5.6:1 on white) and filled-button fill (4.6:1 w/ white). */
+    --primary: #0f5499;
+    --primary-solid: #33302e;
+    --primary-foreground: #fff1e5;
+    --secondary: #f2dfcf;
+    --secondary-foreground: #33302e;
+    --muted: #f2dfcf;
+    --muted-foreground: #66605c;
+    --accent: #f5e3d4;
+    --accent-foreground: #33302e;
+    --destructive: #a50e3f;
+    --destructive-foreground: #fff1e5;
+    --border: #e6d9ce;
+    --input: #ccc1b7;
+    --ring: #0f5499;
+    --hairline-shadow: 0 0 0 1px rgb(51 48 46 / 0.22);
+    --hairline-shadow-hover: 0 0 0 1px rgb(51 48 46 / 0.4);
+    --radius: 0.375rem;
+    /* Translucent bar material (tab bar / top bar). */
+    --bar: rgb(255 241 229 / 0.92);
 
-    --sidebar: oklch(0.97 0.004 258);
-    --sidebar-foreground: oklch(0.205 0.012 261);
+    --sidebar: #f9e6d6;
+    --sidebar-foreground: #33302e;
 
-    --income: oklch(0.5 0.135 150);
-    --income-foreground: oklch(0.99 0.01 150);
-    --income-subtle: oklch(0.95 0.03 150);
-    --expense: oklch(0.525 0.185 25);
-    --expense-foreground: oklch(0.99 0.01 25);
-    --expense-subtle: oklch(0.955 0.025 25);
-    --investment: oklch(0.505 0.108 72);
-    --investment-foreground: oklch(0.99 0.01 75);
-    --investment-subtle: oklch(0.955 0.035 80);
+    /* Apple "accessible" system tints: >= 4.5:1 on white. */
+    --income: #0a6b45;
+    --income-foreground: #fff1e5;
+    --income-subtle: #e2efdf;
+    --expense: #a50e3f;
+    --expense-foreground: #fff1e5;
+    --expense-subtle: #f8dcdc;
+    --investment: #9a4a00;
+    --investment-foreground: #fff1e5;
+    --investment-subtle: #f7e0c8;
 
-    --chart-1: oklch(0.55 0.13 262);
-    --chart-2: oklch(0.6 0.12 200);
-    --chart-3: oklch(0.62 0.11 75);
-    --chart-4: oklch(0.55 0.14 320);
-    --chart-5: oklch(0.55 0.13 150);
-    --chart-6: oklch(0.6 0.05 258);
+    --rule: #33302e;
+    --grid: #ecdccf;
+    --axis: #33302e;
+    --series-1: #2867b2;
+    --series-2: #d3602b;
+    --series-3: #008c80;
+    --series-4: #a98000;
+    --series-5: #c24d7c;
+    --series-6: #4f8c1e;
+    --series-7: #7058c4;
+    --series-8: #c73b3b;
   }
 
   .dark {
-    --background: oklch(0.171 0.008 262);
-    --foreground: oklch(0.96 0.004 260);
-    --card: oklch(0.208 0.009 262);
-    --card-foreground: oklch(0.96 0.004 260);
-    --popover: oklch(0.225 0.009 262);
-    --popover-foreground: oklch(0.96 0.004 260);
-    --primary: oklch(0.7 0.12 262);
-    --primary-foreground: oklch(0.17 0.01 262);
-    --secondary: oklch(0.262 0.009 262);
-    --secondary-foreground: oklch(0.95 0.004 260);
-    --muted: oklch(0.245 0.008 262);
-    --muted-foreground: oklch(0.712 0.014 258);
-    --accent: oklch(0.278 0.012 262);
-    --accent-foreground: oklch(0.96 0.004 260);
-    --destructive: oklch(0.68 0.18 23);
-    --destructive-foreground: oklch(0.17 0.01 262);
-    --border: oklch(0.282 0.009 262);
-    --input: oklch(0.31 0.009 262);
-    --ring: oklch(0.7 0.13 262);
+    color-scheme: dark;
+    /* Base (page) recedes; elevated (cards, sheets) advance. */
+    --background: #1a1714;
+    --foreground: #f2e6da;
+    --card: #1a1714;
+    --card-foreground: #f2e6da;
+    --popover: #2a2520;
+    --popover-foreground: #f2e6da;
+    --primary: #8cb8ec;
+    --primary-solid: #f2e6da;
+    --primary-foreground: #1a1714;
+    --secondary: #2a2520;
+    --secondary-foreground: #f2e6da;
+    --muted: #2a2520;
+    --muted-foreground: #b3a79b;
+    --accent: #332d27;
+    --accent-foreground: #f2e6da;
+    --destructive: #ff8aa6;
+    --destructive-foreground: #1a1714;
+    --border: #3a332d;
+    --input: #5a5149;
+    --ring: #8cb8ec;
+    --hairline-shadow: 0 0 0 1px rgb(242 230 218 / 0.2);
+    --hairline-shadow-hover: 0 0 0 1px rgb(242 230 218 / 0.36);
+    --bar: rgb(26 23 20 / 0.92);
 
-    --sidebar: oklch(0.155 0.008 262);
-    --sidebar-foreground: oklch(0.96 0.004 260);
+    --sidebar: #14110f;
+    --sidebar-foreground: #f2e6da;
 
-    --income: oklch(0.76 0.15 152);
-    --income-foreground: oklch(0.18 0.03 152);
-    --income-subtle: oklch(0.27 0.045 152);
-    --expense: oklch(0.72 0.16 23);
-    --expense-foreground: oklch(0.18 0.03 25);
-    --expense-subtle: oklch(0.28 0.05 25);
-    --investment: oklch(0.79 0.12 78);
-    --investment-foreground: oklch(0.2 0.03 75);
-    --investment-subtle: oklch(0.29 0.045 78);
+    --income: #5fcb95;
+    --income-foreground: #1a1714;
+    --income-subtle: #1f3328;
+    --expense: #ff8aa6;
+    --expense-foreground: #1a1714;
+    --expense-subtle: #3d2129;
+    --investment: #f0a65a;
+    --investment-foreground: #1a1714;
+    --investment-subtle: #3a2a19;
 
-    --chart-1: oklch(0.7 0.13 262);
-    --chart-2: oklch(0.72 0.12 200);
-    --chart-3: oklch(0.78 0.12 78);
-    --chart-4: oklch(0.72 0.14 320);
-    --chart-5: oklch(0.76 0.14 152);
-    --chart-6: oklch(0.68 0.04 258);
+    --rule: #f2e6da;
+    --grid: #2e2823;
+    --axis: #b3a79b;
+    --series-1: #5b9be6;
+    --series-2: #e97a45;
+    --series-3: #1fb5a5;
+    --series-4: #c2901a;
+    --series-5: #e072a0;
+    --series-6: #63a833;
+    --series-7: #9a86ec;
+    --series-8: #eb6767;
+  }
+}
+
+/* iOS-style text styles (rem-based so browser text scaling works). */
+@utility text-large-title {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: 2.125rem;
+  line-height: 2.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+@utility text-title-2 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: 1.5rem;
+  line-height: 1.875rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+@utility text-title-3 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: 1.3125rem;
+  line-height: 1.625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+@utility text-headline {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: 1.1875rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+@utility text-footnote {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+@utility text-caption {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+/* Big figures: Fraunces at display optical size, proportional lining digits. */
+@utility font-figure {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 500;
+}
+
+/* A section of the page: opened by a heavy ink rule, never boxed. */
+@utility section-rule {
+  border-top: 2px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Safe-area helpers (viewport-fit=cover is set in the root head). */
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Hide scrollbars on horizontally scrolling chip rows. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 
@@ -161,18 +292,40 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    @apply bg-background text-foreground;
-    font-feature-settings: 'cv11', 'ss01';
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    @apply bg-background text-foreground antialiased;
+    overscroll-behavior-y: none;
   }
 
-  /* Numbers read as instruments: monospace, lining, tabular, aligned. */
+  /* Columns of numbers align; big standalone figures opt out with proportional-nums. */
   .tnum {
     font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* Browser surfaces wear the palette instead of shipping defaults. */
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 24%, transparent);
+  }
+  :root {
+    caret-color: var(--primary);
+    accent-color: var(--primary-solid);
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent) transparent;
+  }
+
+  /* Headings balance across lines; running text avoids orphans. */
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
 
   /* Chart bars rise from the baseline. The default (no animation / reduced
@@ -186,6 +339,24 @@
     }
   }
 
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
   /* Respect reduced-motion globally; components add richer alternatives. */
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -195,6 +366,14 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+  }
+
+  /* Forced colors: keep chart marks visible. */
+  @media (forced-colors: active) {
+    [data-mark] {
+      forced-color-adjust: none;
+      outline: 1px solid CanvasText;
     }
   }
 }

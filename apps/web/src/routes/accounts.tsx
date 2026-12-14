@@ -1,34 +1,19 @@
 import { useState } from 'react'
 import { createFileRoute, useRouter, Link } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { z } from 'zod'
-import { getDB } from '~/server/db'
-import {
-  getAccounts,
-  getHoldings,
-  getTransfers,
-  getAccountValuations,
-  createAccount,
-  updateAccount,
-  deleteAccount,
-  reconcileAccount,
-  createHolding,
-  deleteHolding,
-  CASH_FLOW_ACCOUNT_TYPES,
-} from '@tracker/db'
+import { Schema } from 'effect'
+import { CASH_FLOW_ACCOUNT_TYPES } from '@tracker/db'
 import {
   createAccountSchema,
   updateAccountSchema,
   createHoldingSchema,
   reconcileAccountSchema,
-  assertFound,
 } from '@tracker/shared'
 import type { Account, Holding, AssetTransfer, AccountValuationEntry, CreateAccount, CreateHolding, CreateTransfer } from '@tracker/shared'
 import { Plus, Pencil, Trash2, Scale, ArrowLeftRight, History } from 'lucide-react'
 import { TransferForm } from '~/components/accounts/transfer-form'
 import { TransferList } from '~/components/accounts/transfer-list'
 import { ValuationHistory } from '~/components/accounts/valuation-history'
-import { createServerTransfer, deleteServerTransfer } from '~/server/transfer-fns'
 import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
 import { Card } from '~/components/ui/card'
@@ -50,73 +35,70 @@ import { useTranslation } from '~/i18n'
 import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
+import { sv, svWithId } from '~/server/schema-validator'
+import { createServerTransfer, deleteServerTransfer } from '~/server/transfer-fns'
+import {
+  runCapability,
+  listAccounts,
+  listHoldings,
+  listTransfers,
+  listAccountValuations,
+  createAccountCap,
+  updateAccountCap,
+  deleteAccountCap,
+  reconcileAccountCap,
+  createHoldingCap,
+  deleteHoldingCap,
+} from '~/server/capabilities'
+import { PageHeader, headerActionClass } from '~/components/layout/page-header'
+import { RowActions } from '~/components/ui/row-actions'
 
-// --- Server Functions ---
+// --- Server Functions (thin projections of capabilities) ---
 
 const getServerAccounts = createServerFn({ method: 'GET' }).handler(
   withServerFn('server-fn:getServerAccounts', async () => {
-    const db = getDB()
-    const accounts = await getAccounts(db)
+    const [accounts, transfers] = await Promise.all([
+      runCapability(listAccounts, {}),
+      runCapability(listTransfers, { limit: 25 }),
+    ])
     // Holdings only exist on `tracked` accounts.
     const tracked = accounts.filter((a) => a.valuation === 'tracked')
-    const lists = await Promise.all(tracked.map((a) => getHoldings(db, a.id)))
+    const lists = await Promise.all(tracked.map((a) => runCapability(listHoldings, { accountId: a.id })))
     const holdings: Record<number, Holding[]> = {}
     tracked.forEach((a, i) => { holdings[a.id] = lists[i] })
-    const transfers = await getTransfers(db, 25)
     return { accounts, holdings, transfers }
   }),
 )
 
-// Fetched on demand when the History dialog opens (valuation rows grow over
-// time, so they're not loaded with every accounts page render).
+// Fetched on demand when the History dialog opens.
 const getServerAccountValuations = createServerFn({ method: 'GET' })
-  .validator(z.object({ accountId: z.number() }))
-  .handler(withServerFn('server-fn:getServerAccountValuations', async ({ data }) => {
-    return getAccountValuations(getDB(), data.accountId, 60)
-  }))
+  .validator(sv(Schema.Struct({ accountId: Schema.Number })))
+  .handler(withServerFn('server-fn:getServerAccountValuations', ({ data }) =>
+    runCapability(listAccountValuations, { accountId: data.accountId, limit: 60 })))
 
 const createServerAccount = createServerFn({ method: 'POST' })
-  .validator(createAccountSchema)
-  .handler(withServerFn('server-fn:createServerAccount', async ({ data }) => {
-    return createAccount(getDB(), data)
-  }))
+  .validator(sv(createAccountSchema))
+  .handler(withServerFn('server-fn:createServerAccount', ({ data }) => runCapability(createAccountCap, data)))
 
 const updateServerAccount = createServerFn({ method: 'POST' })
-  .validator(z.object({ id: z.number(), data: updateAccountSchema }))
-  .handler(withServerFn('server-fn:updateServerAccount', async ({ data }) => {
-    return assertFound(await updateAccount(getDB(), data.id, data.data), 'Account not found')
-  }))
+  .validator(svWithId(updateAccountSchema))
+  .handler(withServerFn('server-fn:updateServerAccount', ({ data }) => runCapability(updateAccountCap, data)))
 
 const deleteServerAccount = createServerFn({ method: 'POST' })
-  .validator(z.object({ id: z.number() }))
-  .handler(withServerFn('server-fn:deleteServerAccount', async ({ data }) => {
-    assertFound(await deleteAccount(getDB(), data.id), 'Account not found')
-    return { success: true }
-  }))
+  .validator(sv(Schema.Struct({ id: Schema.Number })))
+  .handler(withServerFn('server-fn:deleteServerAccount', ({ data }) => runCapability(deleteAccountCap, data)))
 
 const reconcileServerAccount = createServerFn({ method: 'POST' })
-  .validator(reconcileAccountSchema.extend({ id: z.number() }))
-  .handler(withServerFn('server-fn:reconcileServerAccount', async ({ data }) => {
-    const result = await reconcileAccount(getDB(), data.id, {
-      value: data.value,
-      date: data.date ?? new Date().toISOString().slice(0, 10),
-      note: data.note,
-    })
-    return assertFound(result, 'Account not found')
-  }))
+  .validator(svWithId(reconcileAccountSchema))
+  .handler(withServerFn('server-fn:reconcileServerAccount', ({ data }) => runCapability(reconcileAccountCap, data)))
 
 const createServerHolding = createServerFn({ method: 'POST' })
-  .validator(createHoldingSchema)
-  .handler(withServerFn('server-fn:createServerHolding', async ({ data }) => {
-    return createHolding(getDB(), data)
-  }))
+  .validator(sv(createHoldingSchema))
+  .handler(withServerFn('server-fn:createServerHolding', ({ data }) => runCapability(createHoldingCap, data)))
 
 const deleteServerHolding = createServerFn({ method: 'POST' })
-  .validator(z.object({ id: z.number() }))
-  .handler(withServerFn('server-fn:deleteServerHolding', async ({ data }) => {
-    assertFound(await deleteHolding(getDB(), data.id), 'Holding not found')
-    return { success: true }
-  }))
+  .validator(sv(Schema.Struct({ id: Schema.Number })))
+  .handler(withServerFn('server-fn:deleteServerHolding', ({ data }) => runCapability(deleteHoldingCap, data)))
 
 // --- Route ---
 
@@ -194,7 +176,7 @@ function AccountsPage() {
   }
   function handleUpdate(values: CreateAccount) {
     if (!editTarget) return
-    run(() => updateServerAccount({ data: { id: editTarget.id, data: values } }), 'toast.updated', () => setEditTarget(null))
+    run(() => updateServerAccount({ data: { ...values, id: editTarget.id } }), 'toast.updated', () => setEditTarget(null))
   }
   function handleDelete() {
     if (!deleteTarget) return
@@ -228,26 +210,28 @@ function AccountsPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t('accounts.title')}</h1>
-          <p className="text-sm text-muted-foreground">{t('accounts.subtitle')}</p>
-        </div>
+      <PageHeader
+        title={t('accounts.title')}
+        subtitle={t('accounts.subtitle')}
+        actions={
+          <>
         <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={() => setTransferOpen(true)}>
+          <Button className={headerActionClass} variant="outline" onClick={() => setTransferOpen(true)}>
             <ArrowLeftRight className="h-4 w-4" />
-            {t('transfers.record')}
+            <span className="max-sm:sr-only">{t('transfers.record')}</span>
           </Button>
-          <Button onClick={() => setFormOpen(true)}>
+          <Button className={headerActionClass} onClick={() => setFormOpen(true)}>
             <Plus className="h-4 w-4" />
-            {t('accounts.add')}
+            <span className="max-sm:sr-only">{t('accounts.add')}</span>
           </Button>
         </div>
-      </div>
+          </>
+        }
+      />
 
       {data.accounts.length === 0 ? (
-        <Card className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-          <h2 className="text-lg font-semibold">{t('accounts.empty.title')}</h2>
+        <Card className="flex flex-col items-center gap-3 py-12 text-center">
+          <h2 className="text-headline">{t('accounts.empty.title')}</h2>
           <p className="max-w-md text-sm text-muted-foreground">{t('accounts.empty.subtitle')}</p>
           <Button onClick={() => setFormOpen(true)}>
             <Plus className="h-4 w-4" />
@@ -258,8 +242,8 @@ function AccountsPage() {
         <ul className="space-y-3">
           {data.accounts.map((account) => (
             <li key={account.id}>
-              <Card className="p-4">
-                <div className="flex items-center justify-between gap-3">
+              <Card item className="py-3 md:py-4">
+                <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       {account.color && (
@@ -277,22 +261,23 @@ function AccountsPage() {
                       {account.institution ? ` · ${account.institution}` : ''}
                     </p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-3">
+                  <div className="flex shrink-0 items-center gap-1 md:gap-3">
                     <Amount cents={account.currentValue} tone="neutral" className="font-semibold" />
-                    <div className="flex items-center gap-1">
-                      <IconButton label={t('accounts.historyAction')} onClick={() => openHistory(account)}>
-                        <History className="h-4 w-4" />
-                      </IconButton>
-                      <IconButton label={t('accounts.reconcileAction')} onClick={() => { setReconcileTarget(account); setReconcileValue((account.currentValue / 100).toString()) }}>
-                        <Scale className="h-4 w-4" />
-                      </IconButton>
-                      <IconButton label={t('accounts.editAction')} onClick={() => setEditTarget(account)}>
-                        <Pencil className="h-4 w-4" />
-                      </IconButton>
-                      <IconButton label={t('accounts.deleteAction')} onClick={() => setDeleteTarget(account)} danger>
-                        <Trash2 className="h-4 w-4" />
-                      </IconButton>
-                    </div>
+                    <RowActions
+                      actions={[
+                        { label: t('accounts.historyAction'), icon: History, onSelect: () => openHistory(account) },
+                        {
+                          label: t('accounts.reconcileAction'),
+                          icon: Scale,
+                          onSelect: () => {
+                            setReconcileTarget(account)
+                            setReconcileValue((account.currentValue / 100).toString())
+                          },
+                        },
+                        { label: t('accounts.editAction'), icon: Pencil, onSelect: () => setEditTarget(account) },
+                        { label: t('accounts.deleteAction'), icon: Trash2, onSelect: () => setDeleteTarget(account), destructive: true },
+                      ]}
+                    />
                   </div>
                 </div>
 
@@ -450,25 +435,5 @@ function AccountsPage() {
         </DialogContent>
       </Dialog>
     </div>
-  )
-}
-
-function IconButton({
-  label, onClick, danger, children,
-}: {
-  label: string
-  onClick: () => void
-  danger?: boolean
-  children: React.ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      className={`rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent ${danger ? 'hover:text-expense' : 'hover:text-foreground'}`}
-    >
-      {children}
-    </button>
   )
 }

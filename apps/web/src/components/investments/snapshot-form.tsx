@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form'
-import { useZodResolver } from '~/i18n/use-zod-resolver'
-import { z } from 'zod'
+import { useSchemaResolver } from '~/i18n/use-schema-resolver'
+import { Schema } from 'effect'
 import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
 import {
@@ -15,13 +15,17 @@ import { parseToCents } from '~/lib/utils'
 import type { CreateInvestmentSnapshot } from '@tracker/shared'
 import { useTranslation } from '~/i18n'
 
-const formSchema = z.object({
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'error.form.validDate'),
-  totalValue: z.string().min(1, 'error.form.totalValueRequired'),
-  note: z.string().optional(),
+const formSchema = Schema.Struct({
+  date: Schema.String.check(
+    Schema.makeFilter((s) => /^\d{4}-\d{2}-\d{2}$/.test(s) ? undefined : { path: [], issue: "error.form.validDate" }),
+  ),
+  totalValue: Schema.String.check(
+    Schema.makeFilter((s) => s.length >= 1 ? undefined : { path: [], issue: "error.form.totalValueRequired" }),
+  ),
+  note: Schema.optionalKey(Schema.String),
 })
 
-type FormValues = z.infer<typeof formSchema>
+type FormValues = typeof formSchema.Type
 
 interface SnapshotFormProps {
   onSubmit: (data: CreateInvestmentSnapshot) => void
@@ -39,7 +43,7 @@ function todayString() {
 export function SnapshotForm({ onSubmit, isSubmitting }: SnapshotFormProps) {
   const { t } = useTranslation()
   const form = useForm<FormValues>({
-    resolver: useZodResolver(formSchema),
+    resolver: useSchemaResolver(formSchema),
     defaultValues: {
       date: todayString(),
       totalValue: '',

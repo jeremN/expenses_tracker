@@ -103,6 +103,7 @@ export function FileUpload({ onFileLoaded, isLoading }: FileUploadProps) {
             ref={inputRef}
             type="file"
             accept=".csv"
+            aria-label={t('import.upload.inputLabel')}
             onChange={handleInputChange}
             className="absolute inset-0 cursor-pointer opacity-0"
             disabled={isLoading}
@@ -117,6 +118,7 @@ export function FileUpload({ onFileLoaded, isLoading }: FileUploadProps) {
                   variant="ghost"
                   size="icon"
                   className="h-6 w-6"
+                  aria-label={t('import.upload.clear')}
                   onClick={(e) => {
                     e.stopPropagation()
                     clearFile()

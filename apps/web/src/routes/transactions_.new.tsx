@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { getDB } from '~/server/db'
-import { createTransaction } from '@tracker/db'
 import { createTransactionSchema } from '@tracker/shared'
+import { sv } from '~/server/schema-validator'
 import type { Category, CreateTransaction } from '@tracker/shared'
 import { TransactionForm } from '~/components/transactions/transaction-form'
 import { TransactionFormSkeleton } from '~/components/transactions/transaction-form-skeleton'
@@ -13,13 +12,12 @@ import { useTranslation } from '~/i18n'
 import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
+import { runCapability, createTransactionCap } from '~/server/capabilities'
+import { PageHeader } from '~/components/layout/page-header'
 
 const createServerTransaction = createServerFn({ method: 'POST' })
-  .validator(createTransactionSchema)
-  .handler(withServerFn('server-fn:createServerTransaction', async ({ data }) => {
-    const db = getDB()
-    return createTransaction(db, data)
-  }))
+  .validator(sv(createTransactionSchema))
+  .handler(withServerFn('server-fn:createServerTransaction', ({ data }) => runCapability(createTransactionCap, data)))
 
 // --- Route ---
 
@@ -54,12 +52,7 @@ function NewTransactionPage() {
 
   return (
     <div className="mx-auto max-w-lg space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t('transactions.new.title')}</h1>
-        <p className="text-sm text-muted-foreground">
-          {t('transactions.new.subtitle')}
-        </p>
-      </div>
+      <PageHeader title={t('transactions.new.title')} subtitle={t('transactions.new.subtitle')} />
 
       <TransactionForm
         categories={categories}

@@ -4,9 +4,12 @@ import { render, screen } from '@testing-library/react'
 import type { AccountValuationEntry } from '@tracker/shared'
 import { ValuationHistory } from './valuation-history'
 
-vi.mock('~/i18n', () => ({ useTranslation: () => ({ t: (k: string) => k }) }))
+vi.mock('~/i18n', () => ({ useTranslation: () => ({ t: (k: string) => k, locale: 'en' }) }))
 vi.mock('~/lib/format', () => ({
-  useFormat: () => ({ formatMoney: (c: number) => `$${(c / 100).toFixed(2)}` }),
+  useFormat: () => ({
+    formatMoney: (c: number) => `$${(c / 100).toFixed(2)}`,
+    formatMoneyCompact: (c: number) => `$${Math.round(c / 100)}`,
+  }),
 }))
 
 const val = (date: string, value: number, id = value): AccountValuationEntry => ({

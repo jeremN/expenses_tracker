@@ -15,7 +15,7 @@ export function SnapshotHistory({ snapshots, onDelete }: SnapshotHistoryProps) {
 
   if (snapshots.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed p-12 text-center">
         <p className="text-lg font-medium text-muted-foreground">
           {t('investments.empty.title')}
         </p>
@@ -27,36 +27,26 @@ export function SnapshotHistory({ snapshots, onDelete }: SnapshotHistoryProps) {
   }
 
   return (
-    <div className="space-y-2">
-      {snapshots.map((snapshot) => (
-        <div
+    <ul>
+      {snapshots.map((snapshot, idx) => (
+        <li
           key={snapshot.id}
-          className="flex items-center justify-between rounded-lg border bg-card p-4 shadow-sm"
+          className={`flex min-h-12 items-center gap-3 py-1 pr-1 ${idx > 0 ? 'border-t border-border' : ''}`}
         >
-          <div className="flex items-center gap-4">
-            <div className="text-sm text-muted-foreground font-mono">
-              {formatDate(snapshot.date)}
-            </div>
-            <div className="font-semibold tabular-nums">
-              {formatMoney(snapshot.totalValue)}
-            </div>
-            {snapshot.note && (
-              <div className="text-sm text-muted-foreground">
-                {snapshot.note}
-              </div>
-            )}
-          </div>
-
+          <span className="w-24 shrink-0 text-sm text-muted-foreground">{formatDate(snapshot.date)}</span>
+          <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{snapshot.note}</span>
+          <span className="shrink-0 font-semibold tabular-nums">{formatMoney(snapshot.totalValue)}</span>
           <Button
             variant="ghost"
             size="icon"
+            className="text-muted-foreground hover:text-destructive"
             onClick={() => onDelete(snapshot)}
             aria-label={t('investments.deleteAction', { date: snapshot.date })}
           >
-            <Trash2 className="h-4 w-4 text-destructive" />
+            <Trash2 className="h-4 w-4" />
           </Button>
-        </div>
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }

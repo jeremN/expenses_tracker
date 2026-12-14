@@ -27,11 +27,11 @@ describe('formatMoney', () => {
 })
 
 describe('formatDate', () => {
-  it('formats short date per locale', () => {
-    expect(formatDate('2026-05-16', 'en')).toBe('5/16/2026')
-    expect(formatDate('2026-05-16', 'fr')).toBe('16/05/2026')
+  it('formats a medium date per locale', () => {
+    expect(formatDate('2026-05-16', 'en')).toBe('May 16, 2026')
+    expect(formatDate('2026-05-16', 'fr')).toBe('16 mai 2026')
   })
   it('does not shift the day across timezones', () => {
-    expect(formatDate('2026-01-01', 'en')).toBe('1/1/2026')
+    expect(formatDate('2026-01-01', 'en')).toBe('Jan 1, 2026')
   })
 })

@@ -12,6 +12,7 @@ import {
 import { Download, Loader2 } from 'lucide-react'
 import { ThemeSwitch } from '~/components/theme-switch'
 import { useTranslation, useLocale, type Locale, type Currency, CURRENCIES } from '~/i18n'
+import { PageHeader } from '~/components/layout/page-header'
 
 export const Route = createFileRoute('/settings')({
   component: SettingsPage,
@@ -30,14 +31,11 @@ function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t('settings.title')}</h1>
-        <p className="text-sm text-muted-foreground">{t('settings.subtitle')}</p>
-      </div>
+      <PageHeader title={t('settings.title')} subtitle={t('settings.subtitle')} />
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t('settings.appearance.title')}</CardTitle>
+          <CardTitle className="text-headline">{t('settings.appearance.title')}</CardTitle>
           <CardDescription>{t('settings.appearance.description')}</CardDescription>
         </CardHeader>
         <CardContent>
@@ -47,7 +45,7 @@ function SettingsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t('settings.language.title')}</CardTitle>
+          <CardTitle className="text-headline">{t('settings.language.title')}</CardTitle>
           <CardDescription>{t('settings.language.description')}</CardDescription>
         </CardHeader>
         <CardContent>
@@ -68,7 +66,7 @@ function SettingsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t('settings.currency.title')}</CardTitle>
+          <CardTitle className="text-headline">{t('settings.currency.title')}</CardTitle>
           <CardDescription>{t('settings.currency.description')}</CardDescription>
         </CardHeader>
         <CardContent>
@@ -92,7 +90,7 @@ function SettingsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t('settings.export.title')}</CardTitle>
+          <CardTitle className="text-headline">{t('settings.export.title')}</CardTitle>
           <CardDescription>{t('settings.export.description')}</CardDescription>
         </CardHeader>
         <CardContent>

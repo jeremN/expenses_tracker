@@ -31,10 +31,14 @@ export const transactions = sqliteTable('transactions', {
   date: text('date').notNull(), // YYYY-MM-DD
   categoryId: integer('category_id').references(() => categories.id),
   recurringId: integer('recurring_id').references(() => recurringRules.id),
+  // Parts of one split purchase share the id of the row that was split
+  // (that row included). NULL for ordinary transactions.
+  splitGroup: integer('split_group'),
   createdAt: text('created_at').default(sql`(current_timestamp)`).notNull(),
   updatedAt: text('updated_at').default(sql`(current_timestamp)`).notNull(),
 }, (table) => [
   uniqueIndex('uniq_recurring_date').on(table.recurringId, table.date),
+  index('idx_transactions_split_group').on(table.splitGroup),
   index('idx_transactions_date').on(table.date),
   index('idx_transactions_category_id').on(table.categoryId),
   index('idx_transactions_type').on(table.type),
@@ -164,4 +168,46 @@ export const assetTransfers = sqliteTable('asset_transfers', {
   index('idx_asset_transfers_date').on(table.date),
   index('idx_asset_transfers_from').on(table.fromAccountId),
   index('idx_asset_transfers_to').on(table.toAccountId),
+])
+
+// ── Gazette ──────────────────────────────────────────────────────────────
+// Daily closing quotes for the tickers held in tracked accounts. One row per
+// symbol and trading day; prices are the provider's quote currency (not
+// cents: a ticker's currency may differ from the app's).
+export const marketQuotes = sqliteTable('market_quotes', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  symbol: text('symbol').notNull(),
+  date: text('date').notNull(), // YYYY-MM-DD, the trading day of `close`
+  name: text('name'),
+  currency: text('currency'),
+  close: real('close').notNull(),
+  previousClose: real('previous_close').notNull(),
+  changePct: real('change_pct').notNull(), // (close − previous) / previous × 100
+  createdAt: text('created_at').default(sql`(current_timestamp)`).notNull(),
+}, (table) => [
+  uniqueIndex('uniq_market_quote_symbol_date').on(table.symbol, table.date),
+  index('idx_market_quotes_date').on(table.date),
+])
+
+// An article the Gazette wrote about one significant move. `sources` is a JSON
+// array of { title, url, publisher, publishedAt } — only headlines that were
+// fetched, never URLs the model produced. One article per symbol and day.
+export const gazetteArticles = sqliteTable('gazette_articles', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  symbol: text('symbol').notNull(),
+  name: text('name').notNull(),
+  date: text('date').notNull(), // trading day of the move
+  changePct: real('change_pct').notNull(),
+  positionValue: integer('position_value'), // cents held when written
+  headline: text('headline').notNull(),
+  dek: text('dek').notNull(), // one-sentence standfirst
+  body: text('body').notNull(), // short paragraphs separated by blank lines; [n] cites sources[n-1]
+  explained: integer('explained', { mode: 'boolean' }).notNull(), // false: no source explains the move
+  sources: text('sources').notNull().default('[]'),
+  locale: text('locale').notNull().default('fr'),
+  model: text('model'),
+  createdAt: text('created_at').default(sql`(current_timestamp)`).notNull(),
+}, (table) => [
+  uniqueIndex('uniq_gazette_symbol_date').on(table.symbol, table.date),
+  index('idx_gazette_date').on(table.date),
 ])

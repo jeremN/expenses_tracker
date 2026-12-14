@@ -1,19 +1,11 @@
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { getDB } from '~/server/db'
-import { getMonthlySummary, getCategoryBreakdown } from '@tracker/db'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '~/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '~/components/ui/select'
+import { Card } from '~/components/ui/card'
+import { cn } from '~/lib/utils'
 import {
   MonthlyTrendChart,
   type MonthlySummaryRow,
@@ -26,24 +18,19 @@ import { Skeleton } from '~/components/ui/skeleton'
 import { RouteError } from '~/components/route-error'
 import { useTranslation } from '~/i18n'
 import { withServerFn } from '~/server/logger'
+import { runCapability, getMonthlySummaryCap, getCategoryBreakdownCap } from '~/server/capabilities'
+import { sv } from '~/server/schema-validator'
+import { PageHeader } from '~/components/layout/page-header'
 
 // --- Server Functions ---
 
 const getMonthlyStats = createServerFn({ method: 'GET' })
-  .validator(z.object({ year: z.string().regex(/^\d{4}$/) }))
-  .handler(withServerFn('server-fn:getMonthlyStats', async ({ data }) => {
-    const db = getDB()
-    const result = await getMonthlySummary(db, data.year)
-    return (result.results ?? []) as unknown as MonthlySummaryRow[]
-  }))
+  .validator(sv(Schema.Struct({ year: Schema.String.check(Schema.isPattern(/^\d{4}$/)) })))
+  .handler(withServerFn('server-fn:getMonthlyStats', ({ data }) => runCapability(getMonthlySummaryCap, data)))
 
 const getCategoryStats = createServerFn({ method: 'GET' })
-  .validator(z.object({ month: z.string().regex(/^\d{4}-\d{2}$/) }))
-  .handler(withServerFn('server-fn:getCategoryStats', async ({ data }) => {
-    const db = getDB()
-    const result = await getCategoryBreakdown(db, data.month)
-    return (result.results ?? []) as unknown as CategoryBreakdownRow[]
-  }))
+  .validator(sv(Schema.Struct({ month: Schema.String.check(Schema.isPattern(/^\d{4}-\d{2}$/)) })))
+  .handler(withServerFn('server-fn:getCategoryStats', ({ data }) => runCapability(getCategoryBreakdownCap, data)))
 
 // --- Helpers ---
 
@@ -57,8 +44,6 @@ function getCurrentMonth(): string {
   const m = String(now.getMonth() + 1).padStart(2, '0')
   return `${y}-${m}`
 }
-
-const MONTH_VALUES = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']
 
 // --- Route ---
 
@@ -135,115 +120,76 @@ function StatsPage() {
     }
   }
 
-  // Derive month parts for the select
+  function shiftMonth(delta: number) {
+    const [y, m] = selectedMonth.split('-').map(Number)
+    const d = new Date(y, m - 1 + delta, 1)
+    changeMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`)
+  }
+
   const [monthYear, monthNum] = selectedMonth.split('-')
 
-  function handleMonthSelect(mm: string) {
-    changeMonth(`${monthYear}-${mm}`)
-  }
-
-  function handleMonthYearChange(delta: number) {
-    const newYear = Number(monthYear) + delta
-    changeMonth(`${newYear}-${monthNum}`)
-  }
-
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t('stats.title')}</h1>
-        <p className="text-sm text-muted-foreground">
-          {t('stats.subtitle')}
-        </p>
-      </div>
+    <div className="space-y-5 sm:space-y-6">
+      <PageHeader title={t('stats.title')} subtitle={t('stats.subtitle')} />
 
-      {/* Monthly Trends Section */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-lg">{t('stats.monthlyTrends')}</CardTitle>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => changeYear(year - 1)}
-                disabled={isLoadingMonthly}
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-              <span className="text-sm font-medium w-12 text-center tabular-nums">
-                {year}
-              </span>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => changeYear(year + 1)}
-                disabled={isLoadingMonthly}
-              >
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {isLoadingMonthly ? (
-            <div className="flex items-center justify-center py-12 text-muted-foreground">
-              {t('common.loading')}
-            </div>
-          ) : (
-            <MonthlyTrendChart data={monthlyData} />
-          )}
-        </CardContent>
+      <Card className="pt-3 pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-headline">{t('stats.monthlyTrends')}</h2>
+          <PeriodStepper
+            label={String(year)}
+            onPrev={() => changeYear(year - 1)}
+            onNext={() => changeYear(year + 1)}
+            disabled={isLoadingMonthly}
+          />
+        </div>
+        {/* Refetch keeps the frame: previous render dims, no skeleton flash. */}
+        <div className={cn('mt-2 transition-opacity', isLoadingMonthly && 'opacity-50')} aria-busy={isLoadingMonthly}>
+          <MonthlyTrendChart data={monthlyData} year={year} />
+        </div>
       </Card>
 
-      {/* Category Breakdown Section */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-lg">{t('stats.categoryBreakdown')}</CardTitle>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => handleMonthYearChange(-1)}
-                disabled={isLoadingCategory}
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-              <Select value={monthNum} onValueChange={handleMonthSelect}>
-                <SelectTrigger className="w-[130px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {MONTH_VALUES.map((mm) => (
-                    <SelectItem key={mm} value={mm}>
-                      {t(`common.month.full.${mm}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <span className="text-sm font-medium tabular-nums">{monthYear}</span>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => handleMonthYearChange(1)}
-                disabled={isLoadingCategory}
-              >
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {isLoadingCategory ? (
-            <div className="flex items-center justify-center py-12 text-muted-foreground">
-              {t('common.loading')}
-            </div>
-          ) : (
-            <CategoryBreakdownChart data={categoryData} />
-          )}
-        </CardContent>
+      <Card className="pt-3 pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-headline">{t('stats.categoryBreakdown')}</h2>
+          <PeriodStepper
+            label={`${t(`common.month.full.${monthNum}`)} ${monthYear}`}
+            onPrev={() => shiftMonth(-1)}
+            onNext={() => shiftMonth(1)}
+            disabled={isLoadingCategory}
+          />
+        </div>
+        <div className={cn('mt-2 transition-opacity', isLoadingCategory && 'opacity-50')} aria-busy={isLoadingCategory}>
+          <CategoryBreakdownChart data={categoryData} />
+        </div>
       </Card>
+    </div>
+  )
+}
+
+/** Compact ‹ period › control in a pill; arrows are 44pt targets on phones. */
+function PeriodStepper({
+  label,
+  onPrev,
+  onNext,
+  disabled,
+}: {
+  label: string
+  onPrev: () => void
+  onNext: () => void
+  disabled?: boolean
+}) {
+  const { t } = useTranslation()
+  return (
+    <div className="flex shrink-0 items-center rounded-full bg-muted">
+      <Button variant="ghost" size="icon" className="rounded-full text-foreground" onClick={onPrev} disabled={disabled} aria-label={t('stats.previousPeriod')}>
+        <ChevronLeft className="h-4 w-4" />
+      </Button>
+      <span className="min-w-12 text-center text-sm font-semibold capitalize tabular-nums" aria-live="polite">
+        {label}
+      </span>
+      <Button variant="ghost" size="icon" className="rounded-full text-foreground" onClick={onNext} disabled={disabled} aria-label={t('stats.nextPeriod')}>
+        <ChevronRight className="h-4 w-4" />
+      </Button>
     </div>
   )
 }

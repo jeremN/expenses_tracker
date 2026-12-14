@@ -1,14 +1,8 @@
 import { useState } from 'react'
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { z } from 'zod'
-import { getDB } from '~/server/db'
-import {
-  getInvestmentSnapshots,
-  createInvestmentSnapshot,
-  deleteInvestmentSnapshot,
-} from '@tracker/db'
-import { createInvestmentSnapshotSchema, assertFound } from '@tracker/shared'
+import { Schema } from 'effect'
+import { createInvestmentSnapshotSchema } from '@tracker/shared'
 import type { InvestmentSnapshot } from '@tracker/shared'
 import { Plus, TrendingUp, TrendingDown } from 'lucide-react'
 import { Button } from '~/components/ui/button'
@@ -35,30 +29,23 @@ import { useTranslation } from '~/i18n'
 import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
 import { withServerFn } from '~/server/logger'
+import { runCapability, listInvestmentSnapshots, createInvestmentSnapshotCap, deleteInvestmentSnapshotCap } from '~/server/capabilities'
+import { sv } from '~/server/schema-validator'
+import { PageHeader, headerActionClass } from '~/components/layout/page-header'
 
 // --- Server Functions ---
 
 const getServerSnapshots = createServerFn({ method: 'GET' }).handler(
-  withServerFn('server-fn:getServerSnapshots', async () => {
-    const db = getDB()
-    return getInvestmentSnapshots(db)
-  }),
+  withServerFn('server-fn:getServerSnapshots', () => runCapability(listInvestmentSnapshots, {})),
 )
 
 const createServerSnapshot = createServerFn({ method: 'POST' })
-  .validator(createInvestmentSnapshotSchema)
-  .handler(withServerFn('server-fn:createServerSnapshot', async ({ data }) => {
-    const db = getDB()
-    return createInvestmentSnapshot(db, data)
-  }))
+  .validator(sv(createInvestmentSnapshotSchema))
+  .handler(withServerFn('server-fn:createServerSnapshot', ({ data }) => runCapability(createInvestmentSnapshotCap, data)))
 
 const deleteServerSnapshot = createServerFn({ method: 'POST' })
-  .validator(z.object({ id: z.number() }))
-  .handler(withServerFn('server-fn:deleteServerSnapshot', async ({ data }) => {
-    const db = getDB()
-    assertFound(await deleteInvestmentSnapshot(db, data.id), 'Investment snapshot not found')
-    return { success: true }
-  }))
+  .validator(sv(Schema.Struct({ id: Schema.Number })))
+  .handler(withServerFn('server-fn:deleteServerSnapshot', ({ data }) => runCapability(deleteInvestmentSnapshotCap, data)))
 
 // --- Route ---
 
@@ -154,47 +141,47 @@ function InvestmentsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t('investments.title')}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t('investments.subtitle')}
-          </p>
-        </div>
-        <Button onClick={() => setFormOpen(true)}>
+      <PageHeader
+        title={t('investments.title')}
+        subtitle={t('investments.subtitle')}
+        actions={
+          <>
+        <Button className={headerActionClass} onClick={() => setFormOpen(true)}>
           <Plus className="h-4 w-4" />
-          {t('investments.addSnapshot')}
+          <span className="max-sm:sr-only">{t('investments.addSnapshot')}</span>
         </Button>
-      </div>
+          </>
+        }
+      />
 
       {/* Portfolio Summary Card */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base font-medium">{t('investments.summary.title')}</CardTitle>
+          <CardTitle className="text-headline">{t('investments.summary.title')}</CardTitle>
         </CardHeader>
         <CardContent>
           {latestSnapshot ? (
-            <div className="flex items-baseline gap-6">
-              <div>
+            <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
+              <div className="min-w-0">
                 <p className="text-sm text-muted-foreground">{t('investments.summary.currentValue')}</p>
-                <p className="font-mono text-3xl font-semibold tabular-nums">
+                <p className="font-figure text-[3.25rem] leading-none tracking-[-0.035em] proportional-nums">
                   {formatMoney(latestSnapshot.totalValue)}
                 </p>
               </div>
               {gainLossPercent !== null && (
                 <div>
                   <p className="text-sm text-muted-foreground">{t('investments.summary.gainLoss')}</p>
-                  <div className="flex items-center gap-1">
+                  <div
+                    className={`mt-0.5 inline-flex items-center gap-1 font-semibold ${
+                      gainLossPercent >= 0 ? 'text-income' : 'text-expense'
+                    }`}
+                  >
                     {gainLossPercent >= 0 ? (
-                      <TrendingUp className="h-4 w-4 text-income" />
+                      <TrendingUp className="h-4 w-4" aria-hidden />
                     ) : (
-                      <TrendingDown className="h-4 w-4 text-expense" />
+                      <TrendingDown className="h-4 w-4" aria-hidden />
                     )}
-                    <p
-                      className={`font-mono text-xl font-semibold tabular-nums ${
-                        gainLossPercent >= 0 ? 'text-income' : 'text-expense'
-                      }`}
-                    >
+                    <p className="text-[0.9375rem] font-semibold tabular-nums">
                       {gainLossPercent >= 0 ? '+' : ''}
                       {gainLossPercent.toFixed(2)}%
                     </p>
@@ -214,10 +201,10 @@ function InvestmentsPage() {
       <GrowthChart snapshots={snapshots} />
 
       {/* Snapshot History */}
-      <div>
-        <h2 className="mb-3 text-lg font-semibold">{t('investments.history.title')}</h2>
+      <section className="section-rule pt-3">
+        <h2 className="mb-1 text-headline">{t('investments.history.title')}</h2>
         <SnapshotHistory snapshots={snapshots} onDelete={setDeleteTarget} />
-      </div>
+      </section>
 
       {/* Create Snapshot Dialog */}
       <Dialog open={formOpen} onOpenChange={(open) => {

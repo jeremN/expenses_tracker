@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { groupAccountsByKind, latestNetWorthDelta, withValuationDeltas, toValuationSeries } from './net-worth.helpers'
+import { groupAccountsByKind, latestNetWorthDelta, withValuationDeltas, toValuationSeries, allocationByClass } from './net-worth.helpers'
 import type { Account, NetWorthSnapshot, AccountValuationEntry } from '@tracker/shared'
 
 const account = (over: Partial<Account>): Account => ({
@@ -111,5 +111,26 @@ describe('toValuationSeries', () => {
   it('handles empty and single-entry inputs', () => {
     expect(toValuationSeries([])).toEqual([])
     expect(toValuationSeries([val('2026-07-01', 5)]).map((p) => p.value)).toEqual([5])
+  })
+})
+
+describe('allocationByClass', () => {
+  it('groups active assets by class, biggest first, with fixed palette slots', () => {
+    const slices = allocationByClass([
+      account({ id: 1, type: 'checking', currentValue: 1000 }),
+      account({ id: 2, type: 'savings', currentValue: 3000 }),
+      account({ id: 3, type: 'brokerage', currentValue: 6000 }),
+      account({ id: 4, type: 'crypto', currentValue: 500, isActive: false }),
+      account({ id: 5, kind: 'liability', type: 'loan', currentValue: 9000 }),
+    ])
+    expect(slices.map((s) => [s.key, s.value, s.slot])).toEqual([
+      ['investments', 6000, 1],
+      ['cash', 4000, 0],
+    ])
+    expect(slices[0].share).toBeCloseTo(0.6)
+  })
+
+  it('is empty without positive assets', () => {
+    expect(allocationByClass([account({ currentValue: 0 })])).toEqual([])
   })
 })

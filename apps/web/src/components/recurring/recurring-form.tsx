@@ -1,5 +1,5 @@
 import { useForm } from 'react-hook-form'
-import { useZodResolver } from '~/i18n/use-zod-resolver'
+import { useSchemaResolver } from '~/i18n/use-schema-resolver'
 import { createRecurringRuleSchema } from '@tracker/shared'
 import type { CreateRecurringRule, RecurringRule, Category } from '@tracker/shared'
 import { Button } from '~/components/ui/button'
@@ -36,7 +36,7 @@ export function RecurringForm({
   isSubmitting,
 }: RecurringFormProps) {
   const form = useForm<CreateRecurringRule>({
-    resolver: useZodResolver(createRecurringRuleSchema),
+    resolver: useSchemaResolver(createRecurringRuleSchema),
     defaultValues: {
       type: defaultValues?.type ?? 'expense',
       amount: defaultValues?.amount ?? 0,

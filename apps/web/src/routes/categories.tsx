@@ -1,11 +1,5 @@
 import { useState } from 'react'
 import { createFileRoute, useRouter } from '@tanstack/react-router'
-import { createServerFn } from '@tanstack/react-start'
-import { getDB } from '~/server/db'
-import { createCategory, updateCategory, deleteCategory } from '@tracker/db'
-import { z } from 'zod'
-import { createCategorySchema, updateCategorySchema, assertFound } from '@tracker/shared'
-import { withServerFn } from '~/server/logger'
 import type { Category, CreateCategory } from '@tracker/shared'
 import { Plus } from 'lucide-react'
 import { Button } from '~/components/ui/button'
@@ -20,35 +14,36 @@ import { CategoryForm } from '~/components/categories/category-form'
 import { CategoryList } from '~/components/categories/category-list'
 import { Skeleton } from '~/components/ui/skeleton'
 import { RouteError } from '~/components/route-error'
-import { getServerCategories } from '~/server/shared-fns'
 import { useTranslation } from '~/i18n'
 import { toast } from 'sonner'
 import { translateApiError } from '~/i18n/errors'
+import { createServerFn } from '@tanstack/react-start'
+import { Schema } from 'effect'
+import { createCategorySchema, updateCategorySchema } from '@tracker/shared'
+import { withServerFn } from '~/server/logger'
+import { sv, svWithId } from '~/server/schema-validator'
+import { getServerCategories } from '~/server/shared-fns'
+import {
+  runCapability,
+  createCategoryCap,
+  updateCategoryCap,
+  deleteCategoryCap,
+} from '~/server/capabilities'
+import { PageHeader, headerActionClass } from '~/components/layout/page-header'
 
-// --- Server Functions ---
+// --- Server Functions (thin projections of capabilities) ---
 
 const createServerCategory = createServerFn({ method: 'POST' })
-  .validator(createCategorySchema)
-  .handler(withServerFn('server-fn:createServerCategory', async ({ data }) => {
-    const db = getDB()
-    return await createCategory(db, data)
-  }))
+  .validator(sv(createCategorySchema))
+  .handler(withServerFn('server-fn:createServerCategory', ({ data }) => runCapability(createCategoryCap, data)))
 
 const updateServerCategory = createServerFn({ method: 'POST' })
-  .validator(updateCategorySchema.extend({ id: z.number() }))
-  .handler(withServerFn('server-fn:updateServerCategory', async ({ data }) => {
-    const { id, ...rest } = data
-    const db = getDB()
-    return assertFound(await updateCategory(db, id, rest), 'Category not found')
-  }))
+  .validator(svWithId(updateCategorySchema))
+  .handler(withServerFn('server-fn:updateServerCategory', ({ data }) => runCapability(updateCategoryCap, data)))
 
 const deleteServerCategory = createServerFn({ method: 'POST' })
-  .validator(z.object({ id: z.number() }))
-  .handler(withServerFn('server-fn:deleteServerCategory', async ({ data }) => {
-    const db = getDB()
-    assertFound(await deleteCategory(db, data.id), 'Category not found')
-    return { success: true }
-  }))
+  .validator(sv(Schema.Struct({ id: Schema.Number })))
+  .handler(withServerFn('server-fn:deleteServerCategory', ({ data }) => runCapability(deleteCategoryCap, data)))
 
 // --- Route ---
 
@@ -144,18 +139,18 @@ function CategoriesPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t('categories.title')}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t('categories.subtitle')}
-          </p>
-        </div>
-        <Button onClick={openCreate}>
+      <PageHeader
+        title={t('categories.title')}
+        subtitle={t('categories.subtitle')}
+        actions={
+          <>
+        <Button className={headerActionClass} onClick={openCreate}>
           <Plus className="h-4 w-4" />
-          {t('categories.add')}
+          <span className="max-sm:sr-only">{t('categories.add')}</span>
         </Button>
-      </div>
+          </>
+        }
+      />
 
       {/* Category List */}
       <CategoryList

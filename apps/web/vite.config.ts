@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite'
-import { cloudflare } from '@cloudflare/vite-plugin'
+import { varlockCloudflareVitePlugin } from '@varlock/cloudflare-integration'
 import tailwindcss from '@tailwindcss/vite'
 import tsConfigPaths from 'vite-tsconfig-paths'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
@@ -10,7 +10,8 @@ export default defineConfig({
     port: 3000,
   },
   plugins: [
-    cloudflare({ viteEnvironment: { name: 'ssr' } }),
+    // Wraps @cloudflare/vite-plugin; validates .env.schema and injects env as Worker bindings.
+    varlockCloudflareVitePlugin({ viteEnvironment: { name: 'ssr' } }),
     tailwindcss(),
     tsConfigPaths(),
     tanstackStart(),
