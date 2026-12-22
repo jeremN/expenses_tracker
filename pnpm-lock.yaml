@@ -7,7 +7,7 @@ settings:
 overrides:
   esbuild: '>=0.25.0'
   effect: 4.2.1
-  drizzle-orm: 1.0.0-rc.5
+  drizzle-orm: 1.0.0-rc.6
 
 importers:
 
@@ -27,7 +27,7 @@ importers:
         version: 2.0.0-beta.88(@cloudflare/workers-types@5.20261216.1)(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0(@opentelemetry/api@1.10.0)))(@types/node@26.6.12)(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0(@opentelemetry/api@1.10.0)))(@types/react@19.3.4)(effect@4.2.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       '@alchemy.run/drizzle':
         specifier: 2.0.0-beta.88
-        version: 2.0.0-beta.88(3ak4ppw7fj5imkhsoktzoqf7rm)
+        version: 2.0.0-beta.88(obvqk5znmwtkgxy6rzkep54vi4)
       '@anthropic-ai/sdk':
         specifier: ^1.23.0
         version: 1.23.0(zod@4.6.7)
@@ -101,8 +101,8 @@ importers:
         specifier: ^4.4.0
         version: 4.4.0
       drizzle-orm:
-        specifier: 1.0.0-rc.5
-        version: 1.0.0-rc.5(@cloudflare/workers-types@5.20261216.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@effect/sql-sqlite-do@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7)
+        specifier: 1.0.0-rc.6
+        version: 1.0.0-rc.6(@cloudflare/workers-types@5.20261216.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@effect/sql-sqlite-do@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7)
       effect:
         specifier: 4.2.1
         version: 4.2.1
@@ -198,8 +198,8 @@ importers:
   packages/db:
     dependencies:
       drizzle-orm:
-        specifier: 1.0.0-rc.5
-        version: 1.0.0-rc.5(@cloudflare/workers-types@5.20261216.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@effect/sql-sqlite-do@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7)
+        specifier: 1.0.0-rc.6
+        version: 1.0.0-rc.6(@cloudflare/workers-types@5.20261216.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@effect/sql-sqlite-do@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7)
     devDependencies:
       '@libsql/client':
         specifier: ^0.18.0
@@ -209,7 +209,7 @@ importers:
         version: 1.10.0
       drizzle-kit:
         specifier: 1.0.0-rc.6
-        version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261216.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@effect/sql-sqlite-do@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7))
+        version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@cloudflare/workers-types@5.20261216.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@effect/sql-sqlite-do@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7))
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -293,7 +293,7 @@ packages:
       '@effect/sql-pg': ~4.2.0
       alchemy: 2.0.0-beta.88
       drizzle-kit: 1.0.0-rc.5
-      drizzle-orm: 1.0.0-rc.5
+      drizzle-orm: 1.0.0-rc.6
       effect: 4.2.1
     peerDependenciesMeta:
       '@alchemy.run/cloudflare':
@@ -2632,7 +2632,7 @@ packages:
     resolution: {integrity: sha512-8glQN7iFK3e1aOIoRit1NtslcsqE/rnlqNw/1jUC5Ph4RFVh/E5Jricxd6Nu2ugj2HlFZlZ6O4006AwqJ9e24g==}
     hasBin: true
     peerDependencies:
-      drizzle-orm: 1.0.0-rc.5
+      drizzle-orm: 1.0.0-rc.6
     peerDependenciesMeta:
       drizzle-orm:
         optional: true
@@ -2642,7 +2642,7 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
-      drizzle-orm: 1.0.0-rc.5
+      drizzle-orm: 1.0.0-rc.6
       oxc-parser: ^0.157.0
     peerDependenciesMeta:
       drizzle-orm:
@@ -2650,14 +2650,14 @@ packages:
       oxc-parser:
         optional: true
 
-  drizzle-orm@1.0.0-rc.5:
-    resolution: {integrity: sha512-7BMYTsAZbQ9DcQCtLG4G202Hq6nc/e8o1EBKN6nBweRI8EGPFe/VdyvWQCsU9fuZSiRjNpELolUSi//JFBq+lw==}
+  drizzle-orm@1.0.0-rc.6:
+    resolution: {integrity: sha512-z/2UDIuD/IbA862MbficiLc0BZodaWoXqSrv3Opdi1k0lx5oK4iX+rayJ1RwHbwFvvDGJpVP2mTYwxefar1xEg==}
+    engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       '@aws-sdk/client-rds-data': '>=3'
       '@aws/aurora-dsql-node-postgres-connector': '>=0.1.9'
       '@aws/aurora-dsql-postgresjs-connector': '>=0.3.0'
       '@cloudflare/workers-types': '>=4'
-      '@drizzle-team/minipg': '>=0.4.2'
       '@effect/sql-d1': '>=4.0.0'
       '@effect/sql-libsql': '>=4.0.0'
       '@effect/sql-mysql2': '>=4.0.0'
@@ -2683,10 +2683,9 @@ packages:
       '@tursodatabase/serverless': '>=1.4.0'
       '@tursodatabase/sync': '>=0.7.1'
       '@types/better-sqlite3': '*'
-      '@types/mssql': ^9.1.4
+      '@types/mssql': '>=9.1.11'
       '@types/pg': '*'
       '@types/sql.js': '*'
-      '@upstash/redis': '>=1.34.7'
       '@vercel/postgres': '>=0.8.0'
       '@xata.io/client': '*'
       arktype: '>=2.0.0'
@@ -2694,7 +2693,7 @@ packages:
       bun-types: '*'
       effect: 4.2.1
       expo-sqlite: '>=14.0.0'
-      mssql: ^11.0.1
+      mssql: '>=11.0.1'
       mysql2: '>=2'
       pg: '>=8'
       postgres: '>=3'
@@ -2711,8 +2710,6 @@ packages:
       '@aws/aurora-dsql-postgresjs-connector':
         optional: true
       '@cloudflare/workers-types':
-        optional: true
-      '@drizzle-team/minipg':
         optional: true
       '@effect/sql-d1':
         optional: true
@@ -2769,8 +2766,6 @@ packages:
       '@types/pg':
         optional: true
       '@types/sql.js':
-        optional: true
-      '@upstash/redis':
         optional: true
       '@vercel/postgres':
         optional: true
@@ -4150,17 +4145,17 @@ snapshots:
       effect: 4.2.1
       rolldown: 1.2.16
 
-  '@alchemy.run/drizzle@2.0.0-beta.88(3ak4ppw7fj5imkhsoktzoqf7rm)':
+  '@alchemy.run/drizzle@2.0.0-beta.88(obvqk5znmwtkgxy6rzkep54vi4)':
     dependencies:
       '@alchemy.run/sql': 2.0.0-beta.88(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0(@opentelemetry/api@1.10.0)))(@types/react@19.3.4)(effect@4.2.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1)
       '@effect/sql-d1': 4.2.1(effect@4.2.1)
       '@effect/sql-sqlite-do': 4.2.1(effect@4.2.1)
       alchemy: 2.0.0-beta.88(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0(@opentelemetry/api@1.10.0)))(@types/react@19.3.4)(effect@4.2.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1)
-      drizzle-orm: 1.0.0-rc.5(@cloudflare/workers-types@5.20261216.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@effect/sql-sqlite-do@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7)
+      drizzle-orm: 1.0.0-rc.6(@cloudflare/workers-types@5.20261216.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@effect/sql-sqlite-do@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7)
       effect: 4.2.1
     optionalDependencies:
       '@alchemy.run/cloudflare': 2.0.0-beta.88(@cloudflare/workers-types@5.20261216.1)(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0(@opentelemetry/api@1.10.0)))(@types/node@26.6.12)(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0(@opentelemetry/api@1.10.0)))(@types/react@19.3.4)(effect@4.2.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.1))(effect@4.2.1)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-      drizzle-kit: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261216.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@effect/sql-sqlite-do@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7))
+      drizzle-kit: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.6(@cloudflare/workers-types@5.20261216.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@effect/sql-sqlite-do@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7))
     transitivePeerDependencies:
       - '@types/pg'
       - mysql2
@@ -6297,16 +6292,16 @@ snapshots:
 
   dotenv@16.3.1: {}
 
-  drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261216.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@effect/sql-sqlite-do@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7)):
+  drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.6(@cloudflare/workers-types@5.20261216.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@effect/sql-sqlite-do@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7)):
     optionalDependencies:
-      drizzle-orm: 1.0.0-rc.5(@cloudflare/workers-types@5.20261216.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@effect/sql-sqlite-do@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7)
+      drizzle-orm: 1.0.0-rc.6(@cloudflare/workers-types@5.20261216.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@effect/sql-sqlite-do@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7)
     optional: true
 
-  drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261216.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@effect/sql-sqlite-do@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7)):
+  drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@cloudflare/workers-types@5.20261216.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@effect/sql-sqlite-do@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7)):
     optionalDependencies:
-      drizzle-orm: 1.0.0-rc.5(@cloudflare/workers-types@5.20261216.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@effect/sql-sqlite-do@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7)
+      drizzle-orm: 1.0.0-rc.6(@cloudflare/workers-types@5.20261216.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@effect/sql-sqlite-do@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7)
 
-  drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261216.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@effect/sql-sqlite-do@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7):
+  drizzle-orm@1.0.0-rc.6(@cloudflare/workers-types@5.20261216.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@effect/sql-sqlite-do@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(@opentelemetry/api@1.10.0)(effect@4.2.1)(zod@4.6.7):
     optionalDependencies:
       '@cloudflare/workers-types': 5.20261216.1
       '@effect/sql-d1': 4.2.1(effect@4.2.1)
