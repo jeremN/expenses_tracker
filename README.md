@@ -36,6 +36,8 @@ packages/
 
 The query layer in `packages/db` is not coupled to D1 specifically — it uses Drizzle's `BaseSQLiteDatabase` type, so it can work with any SQLite backend (better-sqlite3, libSQL, etc.). This was done on purpose: the monorepo setup exists because I might experiment with desktop or mobile clients in other languages later. The REST API at `/api/*` is there for that reason too.
 
+A native Mac app (SwiftUI, local data) lives in [`apps/mac`](apps/mac/README.md). It shares no code with the web app, only the database tables.
+
 ## Getting started
 
 Prerequisites: [Node.js](https://nodejs.org/) 26 (LTS, see `.nvmrc`), [pnpm](https://pnpm.io/) 12+.

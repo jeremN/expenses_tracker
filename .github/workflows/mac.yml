@@ -1,0 +1,37 @@
+name: Mac app
+
+on:
+  pull_request:
+    paths: ['apps/mac/**', '.github/workflows/mac.yml']
+  push:
+    branches: [master]
+    paths: ['apps/mac/**', '.github/workflows/mac.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: apps/mac
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test
+        run: swift test
+      - name: Build the app
+        run: scripts/build-app.sh
+      # Opens every page on demo data; a page that crashes the app fails the job.
+      - name: Launch it and capture each page
+        run: scripts/capture-pages.sh "$RUNNER_TEMP/pages"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pages
+          path: ${{ runner.temp }}/pages
+          retention-days: 7
