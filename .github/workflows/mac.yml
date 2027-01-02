@@ -1,0 +1,36 @@
+name: Mac app
+
+on:
+  pull_request:
+    paths: ['apps/mac/**', '.github/workflows/mac.yml']
+  push:
+    branches: [master]
+    paths: ['apps/mac/**', '.github/workflows/mac.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: apps/mac
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test
+        run: swift test
+      - name: Build the app
+        run: scripts/build-app.sh
+      - name: Launch it on an empty database
+        run: |
+          TRACKER_DATA_DIR="$RUNNER_TEMP/data" "dist/Expenses Tracker.app/Contents/MacOS/ExpensesTracker" &
+          pid=$!
+          sleep 8
+          kill -0 "$pid"
+          kill "$pid"
+          test -f "$RUNNER_TEMP/data/expenses.db"
