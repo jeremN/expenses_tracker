@@ -140,8 +140,8 @@ public struct BankCSV {
     /// Ambiguous dates read as day first.
     public static func date(_ text: String) -> String? {
         // Drop a time of day, if any.
-        let day = text.trimmingCharacters(in: .whitespaces).prefix { $0 != " " && $0 != "T" }
-        let parts = day.split(whereSeparator: { "/-.".contains($0) }).map(String.init)
+        let dateOnly = text.trimmingCharacters(in: .whitespaces).prefix { $0 != " " && $0 != "T" }
+        let parts = dateOnly.split(whereSeparator: { "/-.".contains($0) }).map(String.init)
         guard parts.count == 3, let a = Int(parts[0]), let b = Int(parts[1]), let c = Int(parts[2]) else { return nil }
         let year: Int, month: Int, day: Int
         if parts[0].count == 4 {
