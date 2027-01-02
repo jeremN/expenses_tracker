@@ -15,6 +15,8 @@ public struct ColumnMapping: Equatable {
     public var debit: Int?
     public var credit: Int?
 
+    public init() {}
+
     public var isComplete: Bool { date != nil && (amount != nil || (debit != nil && credit != nil)) }
 }
 

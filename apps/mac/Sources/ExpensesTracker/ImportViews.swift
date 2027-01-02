@@ -73,7 +73,7 @@ struct BankImportView: View {
             Text(title).font(.caption).foregroundStyle(Theme.secondary)
             Picker(title, selection: Binding(get: { mapping[keyPath: path] }, set: { mapping[keyPath: path] = $0 })) {
                 Text("—").tag(Int?.none)
-                ForEach(Array(csv.headers.enumerated()), id: \.offset) { Text($1).tag(Int?.some($0)) }
+                ForEach(Array(csv.headers.enumerated()), id: \.offset) { index, name in Text(name).tag(Int?.some(index)) }
             }
             .labelsHidden()
         }

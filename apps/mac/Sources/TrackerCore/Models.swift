@@ -168,6 +168,11 @@ public struct NetWorth: Equatable {
     public var assets: Int
     public var liabilities: Int
     public var total: Int { assets - liabilities }
+
+    public init(assets: Int, liabilities: Int) {
+        self.assets = assets
+        self.liabilities = liabilities
+    }
 }
 
 public struct NetWorthSnapshot: Identifiable, Hashable {

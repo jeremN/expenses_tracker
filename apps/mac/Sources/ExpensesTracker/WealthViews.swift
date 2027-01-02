@@ -74,13 +74,18 @@ struct NetWorthView: View {
         }
     }
 
-    private var shares: [(type: AccountType, value: Int, ratio: Double)] {
+    private struct Share {
+        var type: AccountType
+        var value: Int
+        var ratio: Double
+    }
+
+    private var shares: [Share] {
         let assets = accounts.filter { $0.isActive && $0.kind == .asset && $0.value > 0 }
-        return Dictionary(grouping: assets, by: \.type)
-            .map { type, list in
-                let value = list.reduce(0) { $0 + $1.value }
-                return (type, value, Double(value) / Double(now.assets))
-            }
+        var totals: [AccountType: Int] = [:]
+        for account in assets { totals[account.type, default: 0] += account.value }
+        return totals
+            .map { Share(type: $0.key, value: $0.value, ratio: Double($0.value) / Double(now.assets)) }
             .sorted { $0.value > $1.value }
     }
 
