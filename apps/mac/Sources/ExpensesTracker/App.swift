@@ -34,7 +34,7 @@ struct ExpensesTrackerApp: App {
 }
 
 enum AppSection: String, CaseIterable, Identifiable {
-    case home, transactions, budgets, recurring, netWorth, accounts, categories, bankImport, data
+    case home, transactions, budgets, recurring, stats, recap, netWorth, accounts, gazette, categories, bankImport, data
     var id: Self { self }
 
     var title: String {
@@ -43,8 +43,11 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .transactions: "Transactions"
         case .budgets: "Budgets"
         case .recurring: "Récurrents"
+        case .stats: "Stats"
+        case .recap: "Bilan du mois"
         case .netWorth: "Patrimoine net"
         case .accounts: "Comptes"
+        case .gazette: "La Gazette"
         case .categories: "Catégories"
         case .bankImport: "Importer un relevé"
         case .data: "Données"
@@ -57,8 +60,11 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .transactions: "arrow.left.arrow.right"
         case .budgets: "target"
         case .recurring: "repeat"
+        case .stats: "chart.bar"
+        case .recap: "doc.text"
         case .netWorth: "chart.line.uptrend.xyaxis"
         case .accounts: "building.columns"
+        case .gazette: "newspaper"
         case .categories: "tag"
         case .bankImport: "square.and.arrow.down"
         case .data: "externaldrive"
@@ -71,8 +77,8 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     private let groups: [(String, [AppSection])] = [
-        ("Argent", [.home, .transactions, .budgets, .recurring]),
-        ("Patrimoine", [.netWorth, .accounts]),
+        ("Argent", [.home, .transactions, .budgets, .recurring, .stats, .recap]),
+        ("Patrimoine", [.netWorth, .accounts, .gazette]),
         ("Outils", [.categories, .bankImport, .data]),
     ]
 
@@ -110,6 +116,8 @@ struct RootView: View {
                 case .category(let item): CategoryForm(store: store, item: item)
                 case .account(let item): AccountForm(store: store, item: item)
                 case .reconcile(let item): ReconcileForm(store: store, account: item)
+                case .holding(let account, let item): HoldingForm(store: store, account: account, item: item)
+                case .gazetteKeys: GazetteKeysForm()
                 }
             }
             .alert(model.notice?.title ?? "", isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })) {
@@ -128,8 +136,11 @@ struct RootView: View {
         case .transactions: TransactionsView(store: store)
         case .budgets: BudgetsView(store: store)
         case .recurring: RecurringView(store: store)
+        case .stats: StatsView(store: store)
+        case .recap: RecapView(store: store)
         case .netWorth: NetWorthView(store: store)
         case .accounts: AccountsView(store: store)
+        case .gazette: GazetteView(store: store)
         case .categories: CategoriesView(store: store)
         case .bankImport: BankImportView(store: store)
         case .data: DataView(store: store)

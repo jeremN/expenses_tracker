@@ -107,6 +107,8 @@ struct TransactionsView: View {
 
 struct MonthStepper: View {
     @Binding var month: String
+    /// The last month one can go to.
+    var latest: String?
 
     var body: some View {
         HStack(spacing: 4) {
@@ -114,7 +116,7 @@ struct MonthStepper: View {
                 .accessibilityLabel("Mois précédent")
             Text(Format.month(month)).font(.system(.headline, design: .serif)).frame(minWidth: 130)
             Button { month = Day.adding(months: 1, toMonth: month) } label: { Image(systemName: "chevron.right") }
-                .accessibilityLabel("Mois suivant")
+                .accessibilityLabel("Mois suivant").disabled(latest.map { month >= $0 } ?? false)
         }
         .buttonStyle(.borderless)
     }

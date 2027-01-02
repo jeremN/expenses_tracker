@@ -193,6 +193,7 @@ struct AccountForm: View {
     @State private var value: String
     @State private var institution: String
     @State private var isActive: Bool
+    @State private var isTracked: Bool
 
     init(store: Store, item: Account?) {
         self.store = store
@@ -203,16 +204,19 @@ struct AccountForm: View {
         _value = State(initialValue: item.map { Format.plain($0.value) } ?? "")
         _institution = State(initialValue: item?.institution ?? "")
         _isActive = State(initialValue: item?.isActive ?? true)
+        _isTracked = State(initialValue: item?.isTracked ?? false)
     }
 
     private var cents: Int? { trimmed(value) == nil ? 0 : BankCSV.cents(value) }
+    private var tracks: Bool { kind == .asset && isTracked }
 
     var body: some View {
         FormSheet(title: item == nil ? "Nouveau compte" : "Modifier le compte", canSave: trimmed(name) != nil && (cents ?? -1) >= 0, save: save) {
             TextField("Nom", text: $name, prompt: Text("ex. Compte courant principal"))
             Picker("Nature", selection: $kind) { ForEach(AccountKind.allCases) { Text($0.title).tag($0) } }.pickerStyle(.segmented)
             Picker("Type", selection: $type) { ForEach(AccountType.allCases) { Text($0.title).tag($0) } }
-            if item?.isTracked == true {
+            if kind == .asset { Toggle("Suivre par positions", isOn: $isTracked) }
+            if tracks {
                 LabeledContent("Valeur", value: "Somme des positions")
             } else {
                 AmountField(title: kind == .asset ? "Valeur actuelle" : "Montant dû", text: $value)
@@ -226,7 +230,7 @@ struct AccountForm: View {
         guard let name = trimmed(name), let cents else { return false }
         return model.perform {
             try store.saveAccount(id: item?.id, AccountDraft(name: name, kind: kind, type: type, value: cents,
-                                                             institution: trimmed(institution), isActive: isActive))
+                                                             institution: trimmed(institution), isActive: isActive, isTracked: tracks))
         }
     }
 }
@@ -259,5 +263,77 @@ struct ReconcileForm: View {
 
     private func save() -> Bool {
         model.perform { try store.reconcile(accountId: account.id, value: cents, date: Day.string(from: date)) }
+    }
+}
+
+struct HoldingForm: View {
+    @EnvironmentObject private var model: AppModel
+    let store: Store
+    let account: Account
+    let item: Holding?
+    @State private var name: String
+    @State private var symbol: String
+    @State private var quantity: String
+    @State private var cost: String
+    @State private var value: String
+
+    init(store: Store, account: Account, item: Holding?) {
+        self.store = store
+        self.account = account
+        self.item = item
+        _name = State(initialValue: item?.name ?? "")
+        _symbol = State(initialValue: item?.symbol ?? "")
+        _quantity = State(initialValue: item?.quantity.map { $0.formatted(.number.grouping(.never).precision(.fractionLength(0...8)).locale(Format.locale)) } ?? "")
+        _cost = State(initialValue: item?.costBasis.map(Format.plain) ?? "")
+        _value = State(initialValue: item.map { Format.plain($0.value) } ?? "")
+    }
+
+    private var units: Double? { trimmed(quantity).flatMap { Double($0.replacingOccurrences(of: ",", with: ".")) } }
+    private var cents: Int { BankCSV.cents(value) ?? -1 }
+    private var invested: Int? { trimmed(cost) == nil ? nil : BankCSV.cents(cost) }
+
+    private var isValid: Bool {
+        trimmed(name) != nil && cents >= 0 && (trimmed(quantity) == nil || (units ?? -1) >= 0) && (trimmed(cost) == nil || (invested ?? -1) >= 0)
+    }
+
+    var body: some View {
+        FormSheet(title: item == nil ? "Nouvelle position" : "Modifier la position", canSave: isValid, save: save) {
+            LabeledContent("Compte", value: account.name)
+            TextField("Nom", text: $name, prompt: Text("ex. Airbus"))
+            TextField("Symbole", text: $symbol, prompt: Text("facultatif, ex. AIR:XPAR"))
+            TextField("Quantité", text: $quantity, prompt: Text("facultatif"))
+            AmountField(title: "Valeur actuelle", text: $value)
+            TextField("Montant investi", text: $cost, prompt: Text("facultatif")).monospacedDigit()
+            Text("La valeur du compte devient la somme de ses positions. Le symbole sert à la Gazette.").font(.caption).foregroundStyle(Theme.secondary)
+        }
+    }
+
+    private func save() -> Bool {
+        guard let name = trimmed(name) else { return false }
+        let draft = HoldingDraft(name: name, symbol: trimmed(symbol)?.uppercased(), quantity: units, costBasis: invested, value: cents)
+        return model.perform { try store.saveHolding(id: item?.id, accountId: account.id, draft) }
+    }
+}
+
+struct GazetteKeysForm: View {
+    @EnvironmentObject private var model: AppModel
+    @State private var market = ""
+    @State private var writer = ""
+
+    var body: some View {
+        FormSheet(title: "Clés de la Gazette", canSave: true, save: { model.saveKeys(market: trimmed(market), writer: trimmed(writer)) }) {
+            SecureField("Twelve Data", text: $market, prompt: Text("cours de bourse"))
+            SecureField("API Claude", text: $writer, prompt: Text("facultatif, écrit les articles"))
+            Text("""
+                Gardées dans le trousseau de ce Mac. Une fois par jour, l'app envoie vos symboles à Twelve Data. Pour chaque grand \
+                mouvement, elle cherche le nom de la valeur sur Google Actualités, puis envoie à Claude son cours et la valeur de votre position.
+                """).font(.caption).foregroundStyle(Theme.secondary)
+            Link("Créer une clé Twelve Data", destination: URL(string: "https://twelvedata.com")!)
+            Link("Créer une clé de l'API Claude", destination: URL(string: "https://platform.claude.com")!)
+        }
+        .onAppear {
+            market = model.marketKey ?? ""
+            writer = model.writerKey ?? ""
+        }
     }
 }

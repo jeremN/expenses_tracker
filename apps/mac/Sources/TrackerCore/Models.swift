@@ -153,14 +153,17 @@ public struct AccountDraft {
     public var value: Int
     public var institution: String?
     public var isActive: Bool
+    public var isTracked: Bool
 
-    public init(name: String, kind: AccountKind, type: AccountType, value: Int, institution: String? = nil, isActive: Bool = true) {
+    public init(name: String, kind: AccountKind, type: AccountType, value: Int, institution: String? = nil, isActive: Bool = true,
+                isTracked: Bool = false) {
         self.name = name
         self.kind = kind
         self.type = type
         self.value = value
         self.institution = institution
         self.isActive = isActive
+        self.isTracked = isTracked
     }
 }
 

@@ -17,3 +17,15 @@ INSERT INTO accounts (name, kind, type, current_value, institution) VALUES ('Com
 WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 8)
 INSERT INTO net_worth_snapshots (date, total_assets, total_liabilities, net_worth)
   SELECT date('now', '-' || i || ' months'), 3754500 - i * 90000, 640000 + i * 20000, 3114500 - i * 110000 + (i % 3) * 30000 FROM n;
+UPDATE accounts SET valuation = 'tracked' WHERE name = 'Actions';
+INSERT INTO holdings (account_id, symbol, name, quantity, cost_basis, market_value)
+  SELECT id, 'ACME', 'Acme Industries', 42, 1100000, 1420000 FROM accounts WHERE name = 'Actions' UNION ALL
+  SELECT id, NULL, 'Fonds monde', 12.5, 800000, 760000 FROM accounts WHERE name = 'Actions';
+INSERT INTO market_quotes (symbol, date, currency, close, previous_close, change_pct) VALUES ('ACME', date('now', '-1 day'), 'EUR', 338.1, 352.2, -4.0);
+INSERT INTO gazette_articles (symbol, name, date, change_pct, position_value, headline, dek, body, explained, sources) VALUES
+  ('ACME', 'Acme Industries', date('now', '-1 day'), -4.0, 1420000, 'Acme recule après des livraisons décevantes',
+   'Exemple fictif : le titre perd 4 % sur la séance.',
+   'Le titre Acme a cédé 4 % après des livraisons sous les attentes [1].' || char(10, 10) || 'Votre position de 14 200 € a perdu environ 592 € sur la séance.',
+   1, '[{"title":"Acme livre moins que prévu","url":"https://example.com/acme","publisher":"Exemple"}]'),
+  ('ACME', 'Acme Industries', date('now', '-9 days'), 3.4, 1480000, 'Acme progresse sans raison claire',
+   'Exemple fictif : aucune annonce ce jour-là.', 'Aucun titre publié n''explique la hausse.', 0, '[]');

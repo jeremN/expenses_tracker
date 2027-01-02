@@ -11,20 +11,29 @@ extension Store {
         }
     }
 
-    /// Editing leaves the value of a tracked account alone: its holdings set it.
+    /// A tracked account takes its value from its holdings, and keeps the one it
+    /// has until the first is added.
     @discardableResult
     public func saveAccount(id: Int? = nil, _ draft: AccountDraft) throws -> Int {
-        let values = [SQLValue(draft.name), SQLValue(draft.kind.rawValue), SQLValue(draft.type.rawValue), SQLValue(draft.value),
-                      SQLValue(draft.institution), SQLValue(draft.isActive)]
-        if let id {
+        let values = [SQLValue(draft.name), SQLValue(draft.kind.rawValue), SQLValue(draft.type.rawValue),
+                      SQLValue(draft.institution), SQLValue(draft.isActive), SQLValue(draft.isTracked ? "tracked" : "manual")]
+        return try db.transaction {
+            guard let id else {
+                return try db.insert("""
+                    INSERT INTO accounts (name, kind, type, institution, is_active, valuation, current_value) VALUES (?, ?, ?, ?, ?, ?, ?)
+                    """, values + [SQLValue(draft.value)])
+            }
             try db.query("""
-                UPDATE accounts SET name = ?, kind = ?, type = ?,
-                current_value = CASE WHEN valuation = 'tracked' THEN current_value ELSE ? END,
-                institution = ?, is_active = ?, updated_at = current_timestamp WHERE id = ?
+                UPDATE accounts SET name = ?, kind = ?, type = ?, institution = ?, is_active = ?, valuation = ?,
+                updated_at = current_timestamp WHERE id = ?
                 """, values + [SQLValue(id)])
+            if !draft.isTracked {
+                try db.query("UPDATE accounts SET current_value = ? WHERE id = ?", [SQLValue(draft.value), SQLValue(id)])
+            } else if try !db.query("SELECT 1 AS found FROM holdings WHERE account_id = ? LIMIT 1", [SQLValue(id)]).isEmpty {
+                try sumHoldings(accountId: id)
+            }
             return id
         }
-        return try db.insert("INSERT INTO accounts (name, kind, type, current_value, institution, is_active) VALUES (?, ?, ?, ?, ?, ?)", values)
     }
 
     /// Its holdings and history go; transfers stay, with this side left blank.

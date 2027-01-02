@@ -102,6 +102,8 @@ struct AccountsView: View {
     let store: Store
     @State private var accounts: [Account] = []
     @State private var toDelete: Account?
+    @State private var holdings: [Int: [Holding]] = [:]
+    @State private var holdingToDelete: Holding?
 
     var body: some View {
         Page {
@@ -119,17 +121,54 @@ struct AccountsView: View {
                     PageSection(title: kind == .asset ? "Ce que vous avez" : "Ce que vous devez") {
                         ForEach(group) { account in
                             row(account)
+                            if account.isTracked { positions(account) }
                             Hairline()
                         }
                     }
                 }
             }
         }
-        .task(id: model.revision) { accounts = model.load([]) { try store.accounts() } }
+        .task(id: model.revision) {
+            accounts = model.load([]) { try store.accounts() }
+            holdings = Dictionary(grouping: model.load([]) { try store.holdings() }, by: \.accountId)
+        }
         .confirmationDialog("Supprimer « \(toDelete?.name ?? "") » ?",
                             isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }), presenting: toDelete) { account in
             Button("Supprimer", role: .destructive) { model.perform { try store.deleteAccount(account.id) } }
         } message: { _ in Text("Ses positions et son historique sont supprimés aussi.") }
+        .confirmationDialog("Supprimer « \(holdingToDelete?.name ?? "") » ?",
+                            isPresented: Binding(get: { holdingToDelete != nil }, set: { if !$0 { holdingToDelete = nil } }),
+                            presenting: holdingToDelete) { holding in
+            Button("Supprimer", role: .destructive) { model.perform { try store.deleteHolding(holding) } }
+        } message: { _ in Text("La valeur du compte est recalculée sans cette position.") }
+    }
+
+    private func positions(_ account: Account) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(holdings[account.id] ?? []) { holding in
+                HStack(spacing: 14) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(holding.name)
+                        Text([holding.symbol, holding.quantity.map { "\(Format.quantity($0)) parts" }].compactMap { $0 }.joined(separator: " · "))
+                            .font(.caption).foregroundStyle(Theme.secondary)
+                    }
+                    Spacer()
+                    if let gain = holding.gain, let cost = holding.costBasis, cost > 0 {
+                        Text("\(gain < 0 ? "−" : "+")\(model.short(abs(gain))) (\(Format.change(Double(gain) / Double(cost) * 100)))")
+                            .font(.callout).monospacedDigit().foregroundStyle(gain < 0 ? Theme.expense : Theme.income)
+                    }
+                    Money(holding.value).frame(width: 110, alignment: .trailing)
+                    Menu {
+                        Button("Modifier…") { model.sheet = .holding(account, holding) }
+                        Button("Supprimer…", role: .destructive) { holdingToDelete = holding }
+                    } label: { Image(systemName: "ellipsis.circle") }
+                    .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                    .accessibilityLabel("Actions pour \(holding.name)")
+                }
+            }
+            Button("Ajouter une position") { model.sheet = .holding(account, nil) }.buttonStyle(.link)
+        }
+        .padding(.leading, 24)
     }
 
     private func row(_ account: Account) -> some View {

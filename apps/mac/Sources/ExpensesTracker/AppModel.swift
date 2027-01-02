@@ -10,6 +10,8 @@ final class AppModel: ObservableObject {
         case category(TrackerCore.Category?)
         case account(Account?)
         case reconcile(Account)
+        case holding(Account, Holding?)
+        case gazetteKeys
 
         var id: String {
             switch self {
@@ -18,6 +20,8 @@ final class AppModel: ObservableObject {
             case .category(let c): "category-\(c?.id ?? 0)"
             case .account(let a): "account-\(a?.id ?? 0)"
             case .reconcile(let a): "reconcile-\(a.id)"
+            case .holding(let a, let h): "holding-\(a.id)-\(h?.id ?? 0)"
+            case .gazetteKeys: "gazette-keys"
             }
         }
     }
@@ -38,6 +42,12 @@ final class AppModel: ObservableObject {
     @Published private(set) var today = Day.string(from: Date())
     @AppStorage("hidesAmounts") var hidesAmounts = false { willSet { objectWillChange.send() } }
 
+    /// Nil until the user adds one. The Gazette stays off without the first.
+    @Published private(set) var marketKey: String?
+    @Published private(set) var writerKey: String?
+    @Published private(set) var gazetteRunning = false
+    @Published private(set) var gazetteStatus: String?
+
     let store: Store?
     let openError: String?
     private let folder: URL
@@ -54,6 +64,10 @@ final class AppModel: ObservableObject {
             store = nil
             openError = error.localizedDescription
         }
+        // Trying the app on other data never touches the real keys.
+        let usesKeychain = environment["TRACKER_DATA_DIR"] == nil
+        marketKey = environment["TWELVE_DATA_API_KEY"] ?? (usesKeychain ? Keychain.read("twelve-data") : nil)
+        writerKey = environment["ANTHROPIC_API_KEY"] ?? (usesKeychain ? Keychain.read("claude") : nil)
         startDay()
     }
 
@@ -69,6 +83,53 @@ final class AppModel: ObservableObject {
             try store.dailyBackup(today: day)
             try store.generateRecurring(today: day)
         }
+        if UserDefaults.standard.string(forKey: "gazetteDay") != day { Task { await checkGazette() } }
+    }
+
+    // MARK: Gazette
+
+    func saveKeys(market: String?, writer: String?) -> Bool {
+        guard Keychain.write("twelve-data", market), Keychain.write("claude", writer) else {
+            notice = Notice(title: "Clés non enregistrées", message: "Le trousseau du Mac a refusé l'écriture.")
+            return false
+        }
+        marketKey = market
+        writerKey = writer
+        Task { await checkGazette() }
+        return true
+    }
+
+    /// Runs by itself once a day, and when asked. Does nothing without a market data key.
+    func checkGazette() async {
+        guard let store, let marketKey, !gazetteRunning else { return }
+        gazetteRunning = true
+        defer { gazetteRunning = false }
+        do {
+            let run = try await store.runGazette(today: today, services: .live(marketKey: marketKey, writerKey: writerKey))
+            if run.errors.isEmpty { UserDefaults.standard.set(today, forKey: "gazetteDay") }
+            gazetteStatus = status(run)
+        } catch { gazetteStatus = error.localizedDescription }
+        revision += 1
+    }
+
+    private func status(_ run: GazetteRun) -> String {
+        if let error = run.errors.first { return error }
+        var parts: [String] = []
+        if run.written > 0 { parts.append(run.written == 1 ? "Un nouvel article." : "\(run.written) nouveaux articles.") }
+        if run.pending > 0 {
+            parts.append(writerKey == nil ? "Des mouvements attendent leur article : ajoutez une clé de l'API Claude." : "D'autres articles suivront à la prochaine vérification.")
+        }
+        if !run.unknown.isEmpty { parts.append("Cours introuvables : \(run.unknown.joined(separator: ", ")).") }
+        return parts.isEmpty ? "Rien de nouveau au-delà de 3 %." : parts.joined(separator: " ")
+    }
+
+    // MARK: Hidden amounts
+
+    func short(_ cents: Int) -> String { hidesAmounts ? "•••• €" : Format.moneyShort(cents) }
+
+    /// Text that may quote amounts, such as an article.
+    func masked(_ text: String) -> String {
+        hidesAmounts ? text.replacing(#/\d[\d\s.,\u{00A0}\u{202F}]*(€|euros?)/#) { _ in "•••• €" } : text
     }
 
     /// Runs a write, refreshes every screen and reports a failure to the user.

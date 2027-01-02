@@ -59,6 +59,23 @@ enum Format {
         return short ? date.formatted(style.month(.abbreviated)) : date.formatted(style.month(.wide).year())
     }
 
+    static func monthName(_ month: String) -> String {
+        Day.date(from: month + "-01")?.formatted(Date.FormatStyle(locale: locale).month(.wide)) ?? month
+    }
+
+    /// A move in percent, signed: `−3,42 %`.
+    static func change(_ percent: Double) -> String {
+        let sign = percent > 0 ? "+" : percent < 0 ? "−" : ""
+        return sign + abs(percent).formatted(.number.precision(.fractionLength(2)).locale(locale)) + "\u{00A0}%"
+    }
+
+    static func price(_ value: Double, currency: String?) -> String {
+        guard let currency else { return value.formatted(.number.precision(.fractionLength(2)).locale(locale)) }
+        return value.formatted(.currency(code: currency).locale(locale))
+    }
+
+    static func quantity(_ value: Double) -> String { value.formatted(.number.precision(.fractionLength(0...8)).locale(locale)) }
+
     static func percent(_ ratio: Double) -> String {
         ratio.formatted(.percent.precision(.fractionLength(0)).locale(locale))
     }

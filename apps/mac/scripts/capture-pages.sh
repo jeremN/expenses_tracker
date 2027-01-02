@@ -20,4 +20,4 @@ show() { # show <section> <image name>
 
 show home empty
 sqlite3 "$TRACKER_DATA_DIR/expenses.db" < scripts/demo.sql
-for section in home transactions budgets recurring netWorth accounts categories bankImport data; do show "$section" "$section"; done
+for section in home transactions budgets recurring stats recap netWorth accounts gazette categories bankImport data; do show "$section" "$section"; done
