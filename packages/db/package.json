@@ -9,7 +9,7 @@
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
-    "drizzle-orm": "1.0.0-rc.5"
+    "drizzle-orm": "1.0.0-rc.6"
   },
   "devDependencies": {
     "@libsql/client": "^0.18.0",
