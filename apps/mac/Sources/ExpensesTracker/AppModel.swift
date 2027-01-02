@@ -11,7 +11,7 @@ final class AppModel: ObservableObject {
         case account(Account?)
         case reconcile(Account)
         case holding(Account, Holding?)
-        case gazetteKeys
+        case gazetteSettings
 
         var id: String {
             switch self {
@@ -21,7 +21,7 @@ final class AppModel: ObservableObject {
             case .account(let a): "account-\(a?.id ?? 0)"
             case .reconcile(let a): "reconcile-\(a.id)"
             case .holding(let a, let h): "holding-\(a.id)-\(h?.id ?? 0)"
-            case .gazetteKeys: "gazette-keys"
+            case .gazetteSettings: "gazette-settings"
             }
         }
     }
@@ -44,7 +44,7 @@ final class AppModel: ObservableObject {
 
     /// Nil until the user adds one. The Gazette stays off without the first.
     @Published private(set) var marketKey: String?
-    @Published private(set) var writerKey: String?
+    @Published private(set) var writer = ArticleWriter.nobody
     @Published private(set) var gazetteRunning = false
     @Published private(set) var gazetteStatus: String?
 
@@ -67,7 +67,11 @@ final class AppModel: ObservableObject {
         // Trying the app on other data never touches the real keys.
         let usesKeychain = environment["TRACKER_DATA_DIR"] == nil
         marketKey = environment["TWELVE_DATA_API_KEY"] ?? (usesKeychain ? Keychain.read("twelve-data") : nil)
-        writerKey = environment["ANTHROPIC_API_KEY"] ?? (usesKeychain ? Keychain.read("claude") : nil)
+        if UserDefaults.standard.bool(forKey: "gazetteUsesClaudeCode") {
+            writer = .claudeCode
+        } else if let key = environment["ANTHROPIC_API_KEY"] ?? (usesKeychain ? Keychain.read("claude") : nil) {
+            writer = .api(key: key)
+        }
         startDay()
     }
 
@@ -88,13 +92,16 @@ final class AppModel: ObservableObject {
 
     // MARK: Gazette
 
-    func saveKeys(market: String?, writer: String?) -> Bool {
-        guard Keychain.write("twelve-data", market), Keychain.write("claude", writer) else {
+    func saveGazette(market: String?, writer: ArticleWriter) -> Bool {
+        var key: String?
+        if case .api(let value) = writer { key = value }
+        guard Keychain.write("twelve-data", market), Keychain.write("claude", key) else {
             notice = Notice(title: "Clés non enregistrées", message: "Le trousseau du Mac a refusé l'écriture.")
             return false
         }
         marketKey = market
-        writerKey = writer
+        self.writer = writer
+        UserDefaults.standard.set(writer == .claudeCode, forKey: "gazetteUsesClaudeCode")
         Task { await checkGazette() }
         return true
     }
@@ -105,7 +112,7 @@ final class AppModel: ObservableObject {
         gazetteRunning = true
         defer { gazetteRunning = false }
         do {
-            let run = try await store.runGazette(today: today, services: .live(marketKey: marketKey, writerKey: writerKey))
+            let run = try await store.runGazette(today: today, services: .live(marketKey: marketKey, writer: writer))
             if run.errors.isEmpty { UserDefaults.standard.set(today, forKey: "gazetteDay") }
             gazetteStatus = status(run)
         } catch { gazetteStatus = error.localizedDescription }
@@ -117,7 +124,7 @@ final class AppModel: ObservableObject {
         var parts: [String] = []
         if run.written > 0 { parts.append(run.written == 1 ? "Un nouvel article." : "\(run.written) nouveaux articles.") }
         if run.pending > 0 {
-            parts.append(writerKey == nil ? "Des mouvements attendent leur article : ajoutez une clé de l'API Claude." : "D'autres articles suivront à la prochaine vérification.")
+            parts.append(writer == .nobody ? "Des mouvements attendent leur article : choisissez qui les écrit dans les réglages." : "D'autres articles suivront à la prochaine vérification.")
         }
         if !run.unknown.isEmpty { parts.append("Cours introuvables : \(run.unknown.joined(separator: ", ")).") }
         return parts.isEmpty ? "Rien de nouveau au-delà de 3 %." : parts.joined(separator: " ")

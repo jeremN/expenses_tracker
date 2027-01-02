@@ -117,7 +117,7 @@ struct RootView: View {
                 case .account(let item): AccountForm(store: store, item: item)
                 case .reconcile(let item): ReconcileForm(store: store, account: item)
                 case .holding(let account, let item): HoldingForm(store: store, account: account, item: item)
-                case .gazetteKeys: GazetteKeysForm()
+                case .gazetteSettings: GazetteForm()
                 }
             }
             .alert(model.notice?.title ?? "", isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })) {

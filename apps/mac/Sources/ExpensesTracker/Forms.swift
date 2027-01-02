@@ -315,25 +315,68 @@ struct HoldingForm: View {
     }
 }
 
-struct GazetteKeysForm: View {
+struct GazetteForm: View {
+    private enum Choice: Hashable { case nobody, claudeCode, api }
+
     @EnvironmentObject private var model: AppModel
     @State private var market = ""
-    @State private var writer = ""
+    @State private var choice = Choice.nobody
+    @State private var key = ""
+    private let hasClaudeCode = ClaudeCode.find() != nil
+
+    private var writer: ArticleWriter? {
+        switch choice {
+        case .nobody: .nobody
+        case .claudeCode: hasClaudeCode ? .claudeCode : nil
+        case .api: trimmed(key).map { .api(key: $0) }
+        }
+    }
 
     var body: some View {
-        FormSheet(title: "Clés de la Gazette", canSave: true, save: { model.saveKeys(market: trimmed(market), writer: trimmed(writer)) }) {
-            SecureField("Twelve Data", text: $market, prompt: Text("cours de bourse"))
-            SecureField("API Claude", text: $writer, prompt: Text("facultatif, écrit les articles"))
-            Text("""
-                Gardées dans le trousseau de ce Mac. Une fois par jour, l'app envoie vos symboles à Twelve Data. Pour chaque grand \
+        FormSheet(title: "Réglages de la Gazette", canSave: writer != nil, save: save) {
+            Section("Cours de bourse") {
+                SecureField("Clé Twelve Data", text: $market)
+                Link("Créer une clé Twelve Data", destination: URL(string: "https://twelvedata.com")!)
+            }
+            Section("Articles") {
+                Picker("Écrits avec", selection: $choice) {
+                    Text("Personne").tag(Choice.nobody)
+                    Text("Mon abonnement Claude").tag(Choice.claudeCode)
+                    Text("Une clé de l'API Claude").tag(Choice.api)
+                }
+                switch choice {
+                case .nobody: note("Seuls les cours sont suivis.")
+                case .claudeCode:
+                    note(hasClaudeCode
+                        ? "Claude Code écrit les articles avec le compte connecté sur ce Mac. Ils comptent dans les limites de votre abonnement."
+                        : "Claude Code est introuvable. Installez-le, puis lancez « claude » une fois dans le Terminal pour vous connecter.")
+                    if !hasClaudeCode { Link("Installer Claude Code", destination: URL(string: "https://code.claude.com/docs")!) }
+                case .api:
+                    SecureField("Clé de l'API Claude", text: $key)
+                    Link("Créer une clé", destination: URL(string: "https://platform.claude.com")!)
+                }
+            }
+            note("""
+                Les clés restent dans le trousseau de ce Mac. Une fois par jour, l'app envoie vos symboles à Twelve Data. Pour chaque grand \
                 mouvement, elle cherche le nom de la valeur sur Google Actualités, puis envoie à Claude son cours et la valeur de votre position.
-                """).font(.caption).foregroundStyle(Theme.secondary)
-            Link("Créer une clé Twelve Data", destination: URL(string: "https://twelvedata.com")!)
-            Link("Créer une clé de l'API Claude", destination: URL(string: "https://platform.claude.com")!)
+                """)
         }
         .onAppear {
             market = model.marketKey ?? ""
-            writer = model.writerKey ?? ""
+            switch model.writer {
+            case .nobody: choice = .nobody
+            case .claudeCode: choice = .claudeCode
+            case .api(let value):
+                choice = .api
+                key = value
+            }
         }
+    }
+
+    private func note(_ text: String) -> some View { Text(text).font(.caption).foregroundStyle(Theme.secondary) }
+
+    private func save() -> Bool {
+        guard let writer else { return false }
+        return model.saveGazette(market: trimmed(market), writer: writer)
     }
 }

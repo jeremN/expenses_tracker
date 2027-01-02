@@ -74,6 +74,32 @@ final class GazetteTests: XCTestCase {
         XCTAssertTrue(JSONSerialization.isValidJSONObject(Writer.body(move, headlines: [])))
     }
 
+    func testClaudeCodeWritesWithThePlan() async throws {
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let command = home.appendingPathComponent(".local/bin/claude")
+        try FileManager.default.createDirectory(at: command.deletingLastPathComponent(), withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: home) }
+        // Answers like the real command, with what it was given in the article.
+        try #"""
+            #!/bin/sh
+            printf '{"type":"result","is_error":false,"result":"","structured_output":{"headline":"%s","dek":"%s","body":"B [1]","explained":true,"cited":[1]}}' \
+              "$(head -n 1)" "${ANTHROPIC_API_KEY:-none}"
+            """#.write(to: command, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: command.path)
+        XCTAssertEqual(ClaudeCode.find(home: home), command)
+
+        setenv("ANTHROPIC_API_KEY", "billed", 1)
+        defer { unsetenv("ANTHROPIC_API_KEY") }
+        let move = Move(quote: Quote(symbol: "A", date: "2027-01-05", currency: nil, close: 9, previousClose: 10), ticker: Ticker(symbol: "A", name: "A", value: 1))
+        let source = Headline(title: "T", url: "https://example.com")
+        let draft = try await ClaudeCode.write(move, headlines: [source], executable: command)
+        XCTAssertEqual(draft, ArticleDraft(headline: "Write the article in French.", dek: "none", body: "B [1]", explained: true, sources: [source]))
+
+        let failure = #"{"type":"result","subtype":"success","is_error":true,"result":"Not signed in"}"#
+        XCTAssertThrowsError(try ClaudeCode.parse(Data(failure.utf8), headlines: [])) { XCTAssertEqual($0.localizedDescription, "Claude Code : Not signed in") }
+        XCTAssertThrowsError(try ClaudeCode.parse(Data(), headlines: []))
+    }
+
     @MainActor
     func testRunCatchesUpAndRetriesWhatFailed() async throws {
         try hold(" acme ", 9000)

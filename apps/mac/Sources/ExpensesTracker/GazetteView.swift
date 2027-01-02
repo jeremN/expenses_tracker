@@ -66,7 +66,7 @@ struct GazetteView: View {
             if model.gazetteRunning { ProgressView().controlSize(.small) }
             Text(model.gazetteRunning ? "La Gazette enquête…" : model.gazetteStatus ?? "").foregroundStyle(Theme.secondary)
             Spacer()
-            Button("Clés d'accès…") { model.sheet = .gazetteKeys }
+            Button("Réglages…") { model.sheet = .gazetteSettings }
             if model.marketKey != nil && !tickers.isEmpty {
                 Button("Vérifier") { Task { await model.checkGazette() } }.disabled(model.gazetteRunning)
             }
@@ -77,8 +77,8 @@ struct GazetteView: View {
         PageSection(title: "Activer la Gazette") {
             Text("La Gazette suit le cours de vos lignes et explique les mouvements de 3 % ou plus. Sans clé, l'app ne se connecte à rien.")
             Text("Twelve Data fournit les cours : l'offre gratuite couvre les actions américaines, les places européennes demandent une offre payante.")
-            Text("Une clé de l'API Claude, facultative et payante à l'usage, sert à écrire les articles.")
-            Button("Ajouter mes clés…") { model.sheet = .gazetteKeys }.buttonStyle(.borderedProminent)
+            Text("Les articles peuvent être écrits avec votre abonnement Claude, par Claude Code, ou avec une clé de l'API Claude.")
+            Button("Configurer…") { model.sheet = .gazetteSettings }.buttonStyle(.borderedProminent)
         }
     }
 

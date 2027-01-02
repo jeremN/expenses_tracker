@@ -5,14 +5,14 @@ public struct GazetteError: LocalizedError, Equatable {
     public var errorDescription: String? { message }
 }
 
-/// The three outside services of the Gazette. Nothing else in the app uses the network.
+/// The outside services of the Gazette. Nothing else in the app uses the network.
 public struct GazetteServices {
     public typealias Bars = (currency: String?, days: [(date: String, close: Double)])
 
     /// Daily closes by symbol, for at most `symbolsPerMinute` symbols.
     public var bars: (_ symbols: [String]) async throws -> [String: Bars]
     public var headlines: (_ ticker: Ticker, _ days: Int) async throws -> [Headline]
-    /// Nil when there is no key to write with.
+    /// Nil when nobody writes the articles.
     public var write: ((_ move: Move, _ headlines: [Headline]) async throws -> ArticleDraft)?
     public var pause: () async throws -> Void
 
@@ -29,11 +29,11 @@ public struct GazetteServices {
         self.pause = pause
     }
 
-    public static func live(marketKey: String, writerKey: String?) -> GazetteServices {
+    public static func live(marketKey: String, writer: ArticleWriter) -> GazetteServices {
         GazetteServices(
             bars: { try await TwelveData.fetch($0, key: marketKey) },
             headlines: { try await News.fetch($0, days: $1) },
-            write: writerKey.map { key in { try await Writer.write($0, headlines: $1, key: key) } },
+            write: writer.write,
             pause: { try await Task.sleep(for: .seconds(61)) })
     }
 }
@@ -150,7 +150,7 @@ enum Writer {
         return try parse(data, status: status, headlines: headlines)
     }
 
-    static func body(_ move: Move, headlines: [Headline]) -> [String: Any] {
+    static var schema: [String: Any] {
         let text = { (description: String) in ["type": "string", "description": description] }
         let properties: [String: Any] = [
             "headline": text("Newspaper headline, at most 90 characters, no trailing period."),
@@ -159,8 +159,11 @@ enum Writer {
             "explained": ["type": "boolean", "description": "true only if at least one headline plausibly explains the move."],
             "cited": ["type": "array", "items": ["type": "integer"], "description": "The 1-based numbers of the headlines cited in the body."] as [String: Any],
         ]
-        let schema: [String: Any] = ["type": "object", "properties": properties, "additionalProperties": false,
+        return ["type": "object", "properties": properties, "additionalProperties": false,
                                      "required": ["headline", "dek", "body", "explained", "cited"]]
+    }
+
+    static func body(_ move: Move, headlines: [Headline]) -> [String: Any] {
         return [
             "model": Gazette.model,
             "max_tokens": 16000,
@@ -183,12 +186,17 @@ enum Writer {
         var error: Failure?
     }
 
-    private struct Output: Decodable {
+    struct Output: Decodable {
         var headline: String
         var dek: String
         var body: String
         var explained: Bool
         var cited: [Int]
+
+        func draft(headlines: [Headline]) -> ArticleDraft {
+            let (text, sources) = Gazette.resolveCitations(body: body, cited: cited, headlines: headlines)
+            return ArticleDraft(headline: headline, dek: dek, body: text, explained: explained && !sources.isEmpty, sources: sources)
+        }
     }
 
     static func parse(_ data: Data, status: Int, headlines: [Headline]) throws -> ArticleDraft {
@@ -205,7 +213,6 @@ enum Writer {
         guard let output = attempts.lazy.compactMap({ try? JSONDecoder().decode(Output.self, from: Data($0.utf8)) }).first else {
             throw GazetteError(message: "L'article est arrivé illisible.")
         }
-        let (body, sources) = Gazette.resolveCitations(body: output.body, cited: output.cited, headlines: headlines)
-        return ArticleDraft(headline: output.headline, dek: output.dek, body: body, explained: output.explained && !sources.isEmpty, sources: sources)
+        return output.draft(headlines: headlines)
     }
 }
