@@ -38,7 +38,7 @@ The query layer in `packages/db` is not coupled to D1 specifically — it uses D
 
 ## Getting started
 
-Prerequisites: [Node.js](https://nodejs.org/) 18+, [pnpm](https://pnpm.io/) 9+.
+Prerequisites: [Node.js](https://nodejs.org/) 26 (LTS, see `.nvmrc`), [pnpm](https://pnpm.io/) 12+.
 
 ```bash
 pnpm install
