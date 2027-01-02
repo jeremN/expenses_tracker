@@ -7,6 +7,8 @@ overrides:
   effect: "4.2.2"
   # Pinned by @alchemy.run/drizzle, which needs exactly this version.
   drizzle-orm: "1.0.0-rc.5"
+  # wrangler and miniflare pin a vulnerable patch; drop once they move past it.
+  "ws@8.23.1": "8.23.4"
 
 # Native binaries: the only dependencies allowed to run install scripts.
 allowBuilds:
