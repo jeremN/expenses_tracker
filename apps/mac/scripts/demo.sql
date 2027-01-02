@@ -29,3 +29,8 @@ INSERT INTO gazette_articles (symbol, name, date, change_pct, position_value, he
    1, '[{"title":"Acme livre moins que prévu","url":"https://example.com/acme","publisher":"Exemple"}]'),
   ('ACME', 'Acme Industries', date('now', '-9 days'), 3.4, 1480000, 'Acme progresse sans raison claire',
    'Exemple fictif : aucune annonce ce jour-là.', 'Aucun titre publié n''explique la hausse.', 0, '[]');
+INSERT INTO asset_transfers (date, amount, note, from_account_id, to_account_id) VALUES
+  (date('now', '-6 days'), 30000, 'Épargne mensuelle', (SELECT id FROM accounts WHERE name = 'Compte courant'), (SELECT id FROM accounts WHERE name = 'Livret')),
+  (date('now', '-20 days'), 15000, NULL, NULL, (SELECT id FROM accounts WHERE name = 'Livret'));
+INSERT INTO investment_snapshots (date, total_value, note) VALUES (date('now', '-4 months'), 1910000, NULL),
+  (date('now', '-2 months'), 2050000, 'Versement de 1 000 €'), (date('now', '-3 days'), 2180000, NULL);

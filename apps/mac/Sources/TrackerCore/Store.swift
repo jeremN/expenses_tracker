@@ -3,11 +3,15 @@ import Foundation
 public enum StoreError: LocalizedError, Equatable {
     case notAnExport
     case notFound
+    case invalidTransfer
+    case invalidSplit
 
     public var errorDescription: String? {
         switch self {
         case .notAnExport: return "Ce fichier n'est pas un export de la base Expenses Tracker."
         case .notFound: return "Cet élément n'existe plus."
+        case .invalidTransfer: return "Ce virement n'est pas possible entre ces comptes."
+        case .invalidSplit: return "Les parts doivent faire le total de la transaction."
         }
     }
 }

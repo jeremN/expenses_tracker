@@ -11,6 +11,9 @@ final class AppModel: ObservableObject {
         case account(Account?)
         case reconcile(Account)
         case holding(Account, Holding?)
+        case transfer
+        case investment
+        case split(TrackerCore.Transaction)
         case gazetteSettings
 
         var id: String {
@@ -21,6 +24,9 @@ final class AppModel: ObservableObject {
             case .account(let a): "account-\(a?.id ?? 0)"
             case .reconcile(let a): "reconcile-\(a.id)"
             case .holding(let a, let h): "holding-\(a.id)-\(h?.id ?? 0)"
+            case .transfer: "transfer"
+            case .investment: "investment"
+            case .split(let t): "split-\(t.id)"
             case .gazetteSettings: "gazette-settings"
             }
         }

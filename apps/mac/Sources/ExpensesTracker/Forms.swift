@@ -380,3 +380,128 @@ struct GazetteForm: View {
         return model.saveGazette(market: trimmed(market), writer: writer)
     }
 }
+
+struct TransferForm: View {
+    @EnvironmentObject private var model: AppModel
+    let store: Store
+    @State private var accounts: [Account] = []
+    @State private var from: Int?
+    @State private var to: Int?
+    @State private var amount = ""
+    @State private var date = Date()
+    @State private var note = ""
+    @State private var countsAsCashFlow = false
+
+    private var cents: Int { BankCSV.cents(amount) ?? 0 }
+    private var isExternal: Bool { (from == nil) != (to == nil) }
+
+    var body: some View {
+        FormSheet(title: "Enregistrer un virement", canSave: cents > 0 && from != to, save: save) {
+            side("Depuis", $from)
+            side("Vers", $to)
+            Button("Inverser les comptes") { (from, to) = (to, from) }.buttonStyle(.link)
+            AmountField(text: $amount)
+            DatePicker("Date", selection: $date, displayedComponents: .date)
+            TextField("Note", text: $note, prompt: Text("facultatif, ex. Épargne mensuelle"))
+            if isExternal {
+                Toggle("Compter comme \(to == nil ? "dépense" : "revenu")", isOn: $countsAsCashFlow)
+                Text("« Externe » désigne un compte que vous ne suivez pas ici. Votre patrimoine change alors du montant.")
+                    .font(.caption).foregroundStyle(Theme.secondary)
+            }
+            Text("Les comptes suivis par positions n'apparaissent pas : leur valeur vient de leurs positions.")
+                .font(.caption).foregroundStyle(Theme.secondary)
+        }
+        .onAppear {
+            accounts = model.load([]) { try store.accounts() }.filter { $0.isActive && !$0.isTracked }
+            from = accounts.first?.id
+            to = accounts.dropFirst().first?.id
+        }
+    }
+
+    private func side(_ title: String, _ selection: Binding<Int?>) -> some View {
+        Picker(title, selection: selection) {
+            Text("Externe").tag(Int?.none)
+            ForEach(accounts) { Text($0.name).tag(Int?.some($0.id)) }
+        }
+    }
+
+    private func save() -> Bool {
+        let draft = TransferDraft(date: Day.string(from: date), amount: cents, fromId: from, toId: to, note: trimmed(note),
+                                  countsAsCashFlow: isExternal && countsAsCashFlow)
+        return model.perform { try store.addTransfer(draft) }
+    }
+}
+
+struct InvestmentForm: View {
+    @EnvironmentObject private var model: AppModel
+    let store: Store
+    @State private var value = ""
+    @State private var date = Date()
+    @State private var note = ""
+
+    private var cents: Int { BankCSV.cents(value) ?? -1 }
+
+    var body: some View {
+        FormSheet(title: "Relevé d'investissement", canSave: cents >= 0, save: save) {
+            AmountField(title: "Valeur totale du portefeuille", text: $value)
+            DatePicker("Date", selection: $date, displayedComponents: .date)
+            TextField("Note", text: $note, prompt: Text("facultatif, ex. Versement de 500 €"))
+        }
+    }
+
+    private func save() -> Bool {
+        model.perform { try store.addInvestmentSnapshot(date: Day.string(from: date), value: cents, note: trimmed(note)) }
+    }
+}
+
+struct SplitForm: View {
+    private struct Part: Identifiable {
+        let id = UUID()
+        var category: Int?
+        var amount = ""
+        var cents: Int { BankCSV.cents(amount) ?? 0 }
+    }
+
+    @EnvironmentObject private var model: AppModel
+    let store: Store
+    let item: TrackerCore.Transaction
+    @State private var categories: [TrackerCore.Category] = []
+    @State private var parts: [Part]
+
+    init(store: Store, item: TrackerCore.Transaction) {
+        self.store = store
+        self.item = item
+        _parts = State(initialValue: [Part(category: item.categoryId, amount: Format.plain(item.amount)), Part()])
+    }
+
+    private var left: Int { item.amount - parts.reduce(0) { $0 + $1.cents } }
+
+    var body: some View {
+        FormSheet(title: "Répartir la transaction", canSave: left == 0 && parts.allSatisfy { $0.cents > 0 }, save: save) {
+            LabeledContent(item.description ?? "Sans titre") { Money(item.amount) }
+            ForEach($parts) { $part in
+                HStack {
+                    Picker("Catégorie", selection: $part.category) {
+                        Text("Aucune").tag(Int?.none)
+                        ForEach(categories) { Text($0.name).tag(Int?.some($0.id)) }
+                    }
+                    .labelsHidden()
+                    TextField("Montant", text: $part.amount, prompt: Text("0,00 €")).labelsHidden().monospacedDigit().frame(width: 100)
+                    Button { parts.removeAll { $0.id == part.id } } label: { Image(systemName: "minus.circle") }
+                        .buttonStyle(.borderless).disabled(parts.count < 3).accessibilityLabel("Retirer cette part")
+                }
+            }
+            HStack {
+                Button("Ajouter une part") { parts.append(Part(amount: left > 0 ? Format.plain(left) : "")) }.disabled(parts.count >= 10)
+                Spacer()
+                Text(left == 0 ? "Tout est réparti" : left > 0 ? "\(Format.money(left)) à répartir" : "\(Format.money(-left)) de trop")
+                    .monospacedDigit().foregroundStyle(left == 0 ? Theme.income : Theme.warning)
+            }
+        }
+        .onAppear { categories = model.load([]) { try store.categories() } }
+    }
+
+    private func save() -> Bool {
+        model.perform { try store.splitTransaction(item.id, into: parts.map { ($0.category, $0.cents) }) }
+    }
+}

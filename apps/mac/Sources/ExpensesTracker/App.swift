@@ -34,7 +34,7 @@ struct ExpensesTrackerApp: App {
 }
 
 enum AppSection: String, CaseIterable, Identifiable {
-    case home, transactions, budgets, recurring, stats, recap, netWorth, accounts, gazette, categories, bankImport, data
+    case home, transactions, budgets, recurring, stats, recap, netWorth, accounts, transfers, investments, gazette, categories, bankImport, data
     var id: Self { self }
 
     var title: String {
@@ -47,6 +47,8 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .recap: "Bilan du mois"
         case .netWorth: "Patrimoine net"
         case .accounts: "Comptes"
+        case .transfers: "Virements"
+        case .investments: "Investissements"
         case .gazette: "La Gazette"
         case .categories: "Catégories"
         case .bankImport: "Importer un relevé"
@@ -64,6 +66,8 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .recap: "doc.text"
         case .netWorth: "chart.line.uptrend.xyaxis"
         case .accounts: "building.columns"
+        case .transfers: "arrow.left.arrow.right.circle"
+        case .investments: "chart.xyaxis.line"
         case .gazette: "newspaper"
         case .categories: "tag"
         case .bankImport: "square.and.arrow.down"
@@ -78,7 +82,7 @@ struct RootView: View {
 
     private let groups: [(String, [AppSection])] = [
         ("Argent", [.home, .transactions, .budgets, .recurring, .stats, .recap]),
-        ("Patrimoine", [.netWorth, .accounts, .gazette]),
+        ("Patrimoine", [.netWorth, .accounts, .transfers, .investments, .gazette]),
         ("Outils", [.categories, .bankImport, .data]),
     ]
 
@@ -117,6 +121,9 @@ struct RootView: View {
                 case .account(let item): AccountForm(store: store, item: item)
                 case .reconcile(let item): ReconcileForm(store: store, account: item)
                 case .holding(let account, let item): HoldingForm(store: store, account: account, item: item)
+                case .transfer: TransferForm(store: store)
+                case .investment: InvestmentForm(store: store)
+                case .split(let item): SplitForm(store: store, item: item)
                 case .gazetteSettings: GazetteForm()
                 }
             }
@@ -140,6 +147,8 @@ struct RootView: View {
         case .recap: RecapView(store: store)
         case .netWorth: NetWorthView(store: store)
         case .accounts: AccountsView(store: store)
+        case .transfers: TransfersView(store: store)
+        case .investments: InvestmentsView(store: store)
         case .gazette: GazetteView(store: store)
         case .categories: CategoriesView(store: store)
         case .bankImport: BankImportView(store: store)

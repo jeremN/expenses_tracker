@@ -64,7 +64,10 @@ struct TransactionsView: View {
             }
             .scrollContentBackground(.hidden)
             .contextMenu(forSelectionType: Int.self) { ids in
-                if ids.count == 1 { Button("Modifier…") { edit(ids) } }
+                if ids.count == 1, let row = rows.first(where: { ids.contains($0.id) }) {
+                    Button("Modifier…") { edit(ids) }
+                    splitActions(row)
+                }
                 if !ids.isEmpty { Button("Supprimer…", role: .destructive) { toDelete = ids } }
             } primaryAction: { edit($0) }
             .onDeleteCommand { toDelete = selection }
@@ -76,6 +79,7 @@ struct TransactionsView: View {
 
             HStack(spacing: 16) {
                 Text(rows.count == 1 ? "1 transaction" : "\(rows.count) transactions")
+                if selection.count == 1, let row = rows.first(where: { selection.contains($0.id) }) { splitActions(row) }
                 Spacer()
                 Money(sum(.income), type: .income)
                 Money(sum(.expense), type: .expense)
@@ -99,6 +103,11 @@ struct TransactionsView: View {
     }
 
     private func sum(_ type: FlowType) -> Int { rows.filter { $0.type == type }.reduce(0) { $0 + $1.amount } }
+
+    @ViewBuilder private func splitActions(_ row: TrackerCore.Transaction) -> some View {
+        Button("Répartir…") { model.sheet = .split(row) }
+        if let group = row.splitGroup { Button("Regrouper les parts") { model.perform { try store.joinSplit(group) } } }
+    }
 
     private func edit(_ ids: Set<Int>) {
         if let row = rows.first(where: { ids.contains($0.id) }) { model.sheet = .transaction(row) }

@@ -109,6 +109,7 @@ struct AccountsView: View {
         Page {
             HStack {
                 Spacer()
+                if accounts.contains(where: { $0.isActive && !$0.isTracked }) { Button("Virement…") { model.sheet = .transfer } }
                 Button("Ajouter un compte") { model.sheet = .account(nil) }
             }
             if accounts.isEmpty {
