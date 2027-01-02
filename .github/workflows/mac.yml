@@ -29,7 +29,7 @@ jobs:
       # Opens every page on demo data; a page that crashes the app fails the job.
       - name: Launch it and capture each page
         run: scripts/capture-pages.sh "$RUNNER_TEMP/pages"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: pages
