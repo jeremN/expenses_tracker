@@ -27,7 +27,10 @@ final class AppModel: ObservableObject {
         var message: String
     }
 
-    @Published var section: AppSection? = .home
+    /// The app reopens on the last page shown.
+    @Published var section: AppSection? = UserDefaults.standard.string(forKey: "section").flatMap(AppSection.init) ?? .home {
+        didSet { UserDefaults.standard.set(section?.rawValue, forKey: "section") }
+    }
     @Published var sheet: Sheet?
     @Published var notice: Notice?
     /// Goes up after every write, so each screen reads the database again.

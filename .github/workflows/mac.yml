@@ -26,11 +26,12 @@ jobs:
         run: swift test
       - name: Build the app
         run: scripts/build-app.sh
-      - name: Launch it on an empty database
-        run: |
-          TRACKER_DATA_DIR="$RUNNER_TEMP/data" "dist/Expenses Tracker.app/Contents/MacOS/ExpensesTracker" &
-          pid=$!
-          sleep 8
-          kill -0 "$pid"
-          kill "$pid"
-          test -f "$RUNNER_TEMP/data/expenses.db"
+      # Opens every page on demo data; a page that crashes the app fails the job.
+      - name: Launch it and capture each page
+        run: scripts/capture-pages.sh "$RUNNER_TEMP/pages"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pages
+          path: ${{ runner.temp }}/pages
+          retention-days: 7
