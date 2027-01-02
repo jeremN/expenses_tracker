@@ -1,3 +1,14 @@
 packages:
   - "apps/*"
   - "packages/*"
+
+overrides:
+  esbuild: ">=0.25.0"
+  effect: "4.2.2"
+  # Pinned by @alchemy.run/drizzle, which needs exactly this version.
+  drizzle-orm: "1.0.0-rc.5"
+
+# Native binaries: the only dependencies allowed to run install scripts.
+allowBuilds:
+  esbuild: true
+  workerd: true
