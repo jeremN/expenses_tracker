@@ -40,7 +40,7 @@ A native Mac app (SwiftUI, local data) lives in [`apps/mac`](apps/mac/README.md)
 
 ## Getting started
 
-Prerequisites: [Node.js](https://nodejs.org/) 18+, [pnpm](https://pnpm.io/) 9+.
+Prerequisites: [Node.js](https://nodejs.org/) 26 (LTS, see `.nvmrc`), [pnpm](https://pnpm.io/) 12+.
 
 ```bash
 pnpm install

@@ -12,12 +12,8 @@
     "turbo": "^2.11.17",
     "typescript": "^6.0.3"
   },
-  "pnpm": {
-    "overrides": {
-      "esbuild": ">=0.25.0",
-      "effect": "4.2.1",
-      "drizzle-orm": "1.0.0-rc.5"
-    }
-  },
-  "packageManager": "pnpm@9.15.0"
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=26"
+  }
 }
